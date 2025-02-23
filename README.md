@@ -1,0 +1,1 @@
+# ing-sw-2025-lanciano-maio-mariano-paleari
