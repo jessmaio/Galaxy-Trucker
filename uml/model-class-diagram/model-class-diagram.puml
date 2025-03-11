@@ -1,0 +1,505 @@
+ @startuml Model Class Diagram
+
+'Classes
+
+enum Direction {
+    UP
+    DOWN
+    LEFT
+    RIGHT
+}
+
+enum ResourceType {
+    INCOMING_FIRE
+    CREW
+    ENGINE_POWER
+    FIREPOWER
+    FLIGHT_DAYS
+    GOOD
+    CREDIT
+    BATTERY
+    COMPONENT
+    CONNECTOR
+}
+
+enum ResourceCategory {
+    GRANTABLE
+    DERIVED
+}
+
+abstract class Resource {
+    type: ResourceType
+    category: ResourceCategory
+    icon: any
+    quantity: int
+
+    count(player: Player): int
+}
+
+abstract class GrantableResource {
+    grant(player: Player): void
+    revoke(player: Player): Resource
+}
+
+enum IncomingFireType {
+    METEOR_SMALL
+    METEOR_BIG
+    CANNON_LIGHT
+    CANNON_HEAVY
+}
+
+class IncomingFire {
+    incomingFireType: IncomingFireType
+    direction: Direction
+    file: int
+}
+
+enum CrewType {
+    HUMAN
+    ALIEN
+}
+
+class Crew {
+    crewType: CrewType
+}
+
+class EnginePower {
+    
+}
+
+class Firepower {
+    
+}
+
+class FlightDays {
+
+}
+
+enum GoodType {
+    ANY
+    BLUE
+    GREEN
+    YELLOW
+    RED
+}
+
+class Good {
+    goodType: GoodType
+}
+
+class Credit {
+    
+}
+
+class Battery {
+    
+}
+
+enum ConnectorType {
+    NONE
+    ONE
+    TWO
+    UNIVERSAL
+}
+
+class Connector {
+    connectorType: ConnectorType
+    exposed: boolean
+}
+
+enum ComponentType {
+    ANY
+    SEWER_PIPES
+    CANNON
+    ENGINE
+    CABIN
+    BATTERY
+    SHIELD
+    CARGO_HOLD
+    LIFE_SUPPORT_SYSTEM
+}
+
+class Component {
+    componentType: ComponentType
+    componentIconCovered: any
+    componentIcon: any
+    row: int
+    column: int
+    connectors: Map<Direction, Connector>
+
+    discover(): void
+    rotate(direction: Direction): void
+    checkIntegrity(tiles: Tile[][]): boolean
+    checkGeneralConstraints(tiles: Tile[][]): boolean
+    checkSpecificConstraints(tiles: Tile[][]): boolean
+    destroy(tiles: Tile[][]): Component
+}
+
+class SewerPipes {
+
+}
+
+enum CannonType {
+    SINGLE
+    DOUBLE
+}
+
+class Cannon {
+    cannonType: CannonType
+    orientation: Direction
+    firepower: Map<Direction, float>
+    requiredResource: Resource
+
+    activate(): boolean
+}
+
+enum EngineType {
+    SINGLE
+    DOUBLE
+}
+
+class Engine {
+    engineType: EngineType
+    orientation: Direction
+    thrust: int
+    requiredResource: Resource
+
+    activate(): boolean
+}
+
+enum CabinType {
+    STANDARD
+    CENTRAL
+}
+
+class Cabin {
+    cabinType: CabinType
+    housingSpace: int
+    crew: Crew[]
+    connectedToAlienModule: Set<AlienColor>
+}
+
+enum BatteryType {
+    DOUBLE
+    TRIPLE
+}
+
+class BatteryUnit {
+    batteryType: BatteryType
+    slots: int
+    batteries: Battery[]
+}
+
+class Shield {
+    directions: Set<Direction>
+    requiredResource: Resource
+
+    activate(): boolean
+}
+
+enum CargoHoldType {
+    STANDARD
+    SPECIAL
+}
+
+class CargoHold {
+    cargoHoldType: CargoHoldType
+    slots: int
+    goods: Good[]
+}
+
+enum AlienColor {
+    PURPLE
+    BROWN
+}
+
+class LifeSupportSystem {
+    alienColor: AlienColor
+}
+
+enum TileType {
+    EMPTY
+    BUILDING
+    BLOCKED
+}
+
+class Tile {
+    type: TileType
+    component: Component
+
+    checkIntegrity(tiles: Tile[][]): boolean
+}
+
+class Spaceship {
+    startingRow: int
+    startingColumn: int
+    tiles: Tile[][]
+    cannonsList: Cannon[]
+    enginesList: Engine[]
+    cabinsList: Cabin[]
+    batteriesList: BatteryUnit[]
+    shieldsList: Shield[]
+    cargoHoldsList: CargoHold[]
+
+    addComponent(component: Component, row: int, column: int): void
+    removeComponent(row: int, column: int): void
+    checkIntegrity(): Tile[]
+}
+
+class User {
+    id: int
+    nickname: String
+}
+
+enum PlayerColor {
+    RED
+    YELLOW
+    GREEN
+    BLUE
+}
+
+class Player {
+    user: User
+    color: PlayerColor
+    lap: int
+    position: int
+    credits: int
+    landed: boolean
+    spaceship: Spaceship
+    reservedComponents: Component[]
+    discardPile: Component[]
+}
+
+struct BoardPosition {
+    left: int
+    top: int
+    rotation: int
+}
+
+class Board {
+    path: BoardPosition[]
+    startingPositions: int[]
+    hourglassSlots: BoardPosition[]
+    finishOrderRewards: int[]
+    finishOrderIcon: any
+    bestShipAwardPoints: int
+    bestShipAwardIcon: any
+    goodsValue: Map<Good, int>
+    lostComponentPenalty: int
+    lostComponentIcon: any
+}
+
+enum CardRequirementType {
+    OPTIONAL
+    MANDATORY
+}
+
+enum CardRequirementCriterion {
+    COUNT
+    LTE
+    GTE
+}
+
+abstract class CardRequirement {
+    type: CardRequirementType
+    criterion: CardRequirementCriterion
+    icon: any
+    resource: Resource
+
+    check(player: Player): int
+}
+
+class CountCardRequirement {
+    
+}
+
+class LTECardRequirement {
+    
+}
+
+class GTECardRequirement {
+    
+}
+
+class CardEffect {
+    requirement: CardRequirement
+    bonus: Resource[]
+    malus: Resource[]
+    victoryCost: Resource[]
+    
+    evaluate(player: Player): number
+    applyBonus(player: Player): void
+    applyMalus(player: Player): void
+    applyVictoryCost(player: Player): void
+}
+
+enum GameLevel {
+    FIRST_FLIGHT
+    ONE
+    TWO
+    THREE
+}
+
+abstract class Card {
+    iconCovered: any
+    icon: any
+    name: string
+    level: GameLevel
+    effects: CardEffect[]
+
+    discover(game: Game): void
+}
+
+class LandingCard {
+    
+}
+
+class EnemyCard {
+    
+}
+
+class ExchangeCard {
+    
+}
+
+
+class ChainedCard {
+    
+}
+
+class CounterCard {
+    
+}
+
+class MeteorsCard {
+    
+}
+
+class EpidemicCard {
+    
+}
+
+class Game {
+    level: GameLevel
+    players: Player[]
+    components: Component[]
+    piles: Card[][]
+    deck: Card[]
+    goods: Good[]
+    board: Board
+}
+
+
+
+'Relations
+
+Game --> GameLevel
+Game *-- "2..4" Player
+Game "0..*" o-- "1..*" Card : piles
+Game "0..*" o-- "1..*" Card : deck
+Game "0..*" o-- "1..*" Component
+Game o-- "4" Good
+Game "0..*" o-- "1..*" Board
+
+Board o-- "4" Good
+Board o-- "4..*" BoardPosition
+
+Player "0..1" o-- User
+Player --> PlayerColor
+Player o-- Spaceship
+Player "0..1" o-- "0..2" Component : reservedComponents
+Player "0..1" o-- "0..*" Component : discardPile
+
+Spaceship *-- "1..*" Tile
+Spaceship "0..1" o-- "0..*" Cannon
+Spaceship "0..1" o-- "0..*" Engine
+Spaceship "0..1" o-- "0..*" Cabin
+Spaceship "0..1" o-- "0..*" BatteryUnit
+Spaceship "0..1" o-- "0..*" Shield
+Spaceship "0..1" o-- "0..*" CargoHold
+
+Tile --> TileType
+Tile "0..1" o-- "0..1" Component
+
+Component --> ComponentType
+Component --> Direction
+Component --> Connector
+Component <|-- SewerPipes
+Component <|-- Cannon
+Component <|-- Engine
+Component <|-- Cabin
+Component <|-- BatteryUnit
+Component <|-- Shield
+Component <|-- CargoHold
+Component <|-- LifeSupportSystem
+
+Cannon --> CannonType
+Cannon --> Direction
+Cannon o-- "0..1" Resource
+
+Engine --> EngineType
+Engine --> Direction
+Engine o-- "0..1" Resource
+
+Cabin --> CabinType
+Cabin --> AlienColor
+Cabin o-- "0..2" Crew
+
+BatteryUnit --> BatteryType
+BatteryUnit o-- "0..3" Battery
+
+Shield --> Direction
+Shield o-- "0..1" Resource
+
+CargoHold --> CargoHoldType
+CargoHold o-- "0..3" Good
+
+LifeSupportSystem --> AlienColor
+
+Resource --> ResourceType
+Resource --> ResourceCategory
+Resource <|-- IncomingFire
+Resource <|-- EnginePower
+Resource <|-- Firepower
+Resource <|-- Connector
+Resource <|-- Component
+Resource <|-- GrantableResource
+
+GrantableResource <|-- Crew
+GrantableResource <|-- FlightDays
+GrantableResource <|-- Good
+GrantableResource <|-- Credit
+GrantableResource <|-- Battery
+
+IncomingFire --> IncomingFireType
+IncomingFire --> Direction
+
+Crew --> CrewType
+
+Good --> GoodType
+
+Connector --> ConnectorType
+
+Card --> GameLevel
+Card *-- "0..*" CardEffect
+Card <|-- LandingCard
+Card <|-- EnemyCard
+Card <|-- ExchangeCard
+Card <|-- ChainedCard
+Card <|-- CounterCard
+Card <|-- MeteorsCard
+Card <|-- EpidemicCard
+
+CardEffect *-- "0..1" CardRequirement
+CardEffect o-- "0..*" Resource : bonus
+CardEffect o-- "0..*" Resource : malus
+CardEffect o-- "0..*" Resource : victoryCost
+
+CardRequirement --> CardRequirementType
+CardRequirement --> CardRequirementCriterion
+CardRequirement <|-- GTECardRequirement
+CardRequirement <|-- LTECardRequirement
+CardRequirement <|-- CountCardRequirement
+CardRequirement o-- Resource
+
+@enduml
