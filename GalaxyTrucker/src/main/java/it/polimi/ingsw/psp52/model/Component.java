@@ -127,16 +127,6 @@ public class Component {
         return neighbor;
     }
 
-    // TODO: put in connectors as connector.matches(connector)
-    private boolean matchedConnectors(Connector c1, Connector c2) {
-        if (c1 == null || c2 == null) return true;
-
-        // Either the two connectors are of equal type or one of the two is universal and the other isn't a smooth side
-        return (c1.connectorType == c2.connectorType ||
-                (c1.connectorType == ConnectorType.UNIVERSAL && c2.connectorType != ConnectorType.NONE) ||
-                (c1.connectorType == ConnectorType.UNIVERSAL && c2.connectorType != ConnectorType.NONE));
-    }
-
     public boolean canStoreResource(Resource resource) {
         return false;
     }
