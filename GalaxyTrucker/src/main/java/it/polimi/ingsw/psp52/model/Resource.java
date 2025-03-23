@@ -1,25 +1,26 @@
 package it.polimi.ingsw.psp52.model;
 
 public abstract class Resource {
-    protected String type;
-    protected String icon;
+    private String type;
+    private String icon;
+
 
     public Resource(String type, String icon) {
         this.type = type;
         this.icon = icon;
     }
 
-    public abstract float count(Player player);
+    public abstract int count(Player player);
 
     public void grant(Player player, int quantity){
         // Implementazione generica per tutte le risorse
     };
 
-    public Resource revoke(Player player){
-        return null;
+    public void revoke(Player player, int quantity){
+        // Implementazione generica per tutte le risorse
     };
 
-    public abstract Resource clone();
+    /*public abstract Resource clone();*/
 
     public String getType() {
         return type;

@@ -1,41 +1,16 @@
 package it.polimi.ingsw.psp52.model;
 
-public class Connector extends Resource {
+public class Connector {
     private ConnectorType connectorType;
     private boolean exposed;
 
     public Connector(ConnectorType connectortype, boolean exposed) {
-        super("Connector", "");
         this.connectorType = connectortype;
         this.exposed = exposed;
     }
 
-    private Connector(Connector other) {
-        super(other.type, other.icon);
-        this.connectorType = other.connectorType;
-        this.exposed = other.exposed;
-    }
-
-    @Override
-    public Connector clone() {
-        return new Connector(this);
-    }
-
-    @Override
-    public float count(Player player) {
-        // Implementazione specifica per Connector
-        return 0; // TODO
-    }
-
-    @Override
-    public void grant(Player player, int quantity) {
-        // Implementazione specifica per Connector
-    }
-
-    @Override
-    public Resource revoke(Player player) {
-        // Implementazione specifica per Connector
-        return null; // TODO
+    public ConnectorType getType() {
+        return connectorType;
     }
 
     public boolean matches(Connector connector) {
