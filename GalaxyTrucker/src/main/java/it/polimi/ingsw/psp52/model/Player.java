@@ -1,66 +1,93 @@
 package it.polimi.ingsw.psp52.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Player {
-    User user;
-    PlayerColor color;
-    int lap;
-    int position;
-    int credits;
-    boolean landed;
-    Spaceship spaceship;
-    Component[] reservedComponents;
-    ArrayList<Component> discardPile;
-    ArrayList<Resource> GrantedResources;
-    ArrayList<Resource> RevokedResources;
+    private User user;
+    private PlayerColor color;
+    private boolean abandoned = false;
+    private int lap = 0;
+    private int position;
+    private int credits = 0;
+    private boolean landed = false;
+    private Spaceship spaceship;
+    private Component[] reservedComponents = new Component[2];
+    private List<Component> discardPile = new ArrayList<Component>();
+    private List<Resource> grantedResources = new ArrayList<Resource>();
+    private List<Resource> revokedResources = new ArrayList<Resource>();
+    private Component hand = null;
 
-    public Player(User user, PlayerColor color, int position, boolean landed, int startingRow, int startingCol, int rows, int cols, String icon, int numRsvComps) {
+    public Player(User user, PlayerColor color, int position, boolean landed, int startingRow, int startingCol, int rows, int cols, String icon) {
         this.user = user;
         this.color = color;
-        this.lap = 0;
         this.position = position;
-        this.credits = 0;
-        this.landed = landed;
         this.spaceship = new Spaceship(startingRow, startingCol, rows, cols, icon);
-        this.reservedComponents = new Component[numRsvComps];
-        this.discardPile = null;
-        this.GrantedResources = null;
-        this.RevokedResources = null;
     }
 
     public boolean addGrantedResource(Resource resource) {
-        if(GrantedResources == null){
-            this.GrantedResources = new ArrayList<Resource>();
-        }
-        return GrantedResources.add(resource);
+        return grantedResources.add(resource);
     }
 
     public boolean addRevokedResource(Resource resource) {
-        if(RevokedResources == null){
-            this.RevokedResources = new ArrayList<Resource>();
-        }
-        return RevokedResources.add(resource);
+        return revokedResources.add(resource);
     }
 
-    public void changePosition(int flightDays){
-        this.position += flightDays;
+    public boolean discardComponent(int row, int column){
+        Component component = this.spaceship.tiles[row][column].removeComponent(this.spaceship.tiles);
+        if(component != null){
+            this.discardPile.add(component);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean reserveComponent(){
+        for(int i = 0; i < this.reservedComponents.length; i++){
+            if(this.hand != null && this.reservedComponents[i] == null){
+                this.reservedComponents[i] = this.hand;
+                this.hand = null;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean takeReservedComponent(int index){
+        if(this.reservedComponents[index] != null && this.hand == null){
+            this.hand = this.reservedComponents[index];
+            this.reservedComponents[index] = null;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean addComponent(int row, int column){
+        if(this.hand != null && this.spaceship.tiles[row][column].addComponent(this.spaceship.tiles, this.hand)){
+            this.hand = null;
+            return true;
+        }
+        return false;
+    }
+
+    public void abandonTrip(){
+        this.abandoned = true;
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
     }
 
     public int getPosition() {
         return this.position;
     }
 
-    public void addCredit(int credits){
-        this.credits += credits;
+    public void setCredit(int credits){
+        this.credits = credits;
     }
 
     public int getCredits() {
         return this.credits;
-    }
-
-    public List<Resource> selectResource(){
-
     }
 
     public User getUser() {
@@ -79,6 +106,10 @@ public class Player {
         return this.lap;
     }
 
+    public void setLap(int lap) {
+        this.lap = lap;
+    }
+
     public void setLanded(boolean landed) {
         this.landed = landed;
     }
@@ -87,21 +118,16 @@ public class Player {
         return this.landed;
     }
 
-    public void addReservedComponent(Component component){
-        if(this.reservedComponents[0] == null){
-            this.reservedComponents[0] = component;
-        }
-        this.reservedComponents[1] = component;
+    public Component getHand() {
+        return hand;
+    }
+
+    public void setHand(Component hand) {
+        this.hand = hand;
     }
 
     public Component[] getReservedComponents() {
         return reservedComponents;
     }
 
-    public boolean addToDiscardPile(Component component){
-        if(this.discardPile == null){
-            this.discardPile = new ArrayList<Component>();
-        }
-        return this.discardPile.add(component);
-    }
 }

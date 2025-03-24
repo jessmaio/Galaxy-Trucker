@@ -1,12 +1,13 @@
 package it.polimi.ingsw.psp52.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Spaceship {
-    int startingRow;
-    int startingCol;
-    Tile[][] tiles;
-    String icon;
+    private final int startingRow;
+    private final int startingCol;
+    private Tile[][] tiles;
+    private String icon;
 
     public Spaceship(int startingRow, int startingCol, int rows, int cols, String icon) {
         this.startingRow = startingRow;
@@ -15,40 +16,11 @@ public class Spaceship {
         this.icon = icon;
     }
 
-    public boolean addComponent(Component component, int row, int column){
-        return this.tiles[row][column].addComponent(this.tiles, component);
-    }
-
-    public Component removeComponent(int row, int column){
-        return this.tiles[row][column].removeComponent(this.tiles);
-    }
-
-    public List<Tile> canStoreResource(Resource resource){
-        List<Tile> canStoreResourceList = new ArrayList<Tile>();
-        for(int i = 0; i < tiles.length; i++){
-            for(int j = 0; j < tiles[i].length; j++){
-                if(tiles[i][j].canStoredResource(resource) == true){
-                    canStoreResourceList.add(this.tiles[i][j]);
-                }
-            }
-        }
-        return canStoreResourceList;
-    }
-
-    public float countStoredResource(Resource resource){
-        float count = 0;
-        for(int i = 0; i < tiles.length; i++){
-            for(int j = 0; j < tiles[i].length; j++){
-                count += tiles[i][j].countStoredResource(resource);
-            }
-        }
-    }
-
     public List<Tile> checkIntegrity(){
         List<Tile> checkIntegrityList = new ArrayList<Tile>();
         for(int i = 0; i < tiles.length; i++){
             for(int j = 0; j < tiles[i].length; j++){
-                if(this.tiles[i][j].checkIntergity(this.tiles) == false){
+                if(!this.tiles[i][j].checkIntergity(this.tiles)){
                     checkIntegrityList.add(this.tiles[i][j]);
                 }
             }
@@ -60,4 +32,11 @@ public class Spaceship {
         return tiles;
     }
 
+    public int getStartingCol() {
+        return startingCol;
+    }
+
+    public int getStartingRow() {
+        return startingRow;
+    }
 }
