@@ -1,7 +1,9 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.model.components.Component;
+
 public class BuildingTile extends Tile {
-    Component component;
+    private Component component;
 
     public BuildingTile(int row, int column) {
         super(row, column);
@@ -13,15 +15,23 @@ public class BuildingTile extends Tile {
     }
 
     @Override
-    protected boolean canStoreComponent() {
-        return component != null;
-    }
-
-    @Override
     public boolean addComponent(Tile[][] tiles, Component component) {
-        if (!canStoreComponent()) return false;
+        if (!isPlaceable()) return false;
         this.component = component;
-        this.component.connect(tiles, row, column);
+        this.component.connect(getRow(), getColumn());
+        setPlaceable(false);
+        if (getRow() > 0) {
+            tiles[getRow() - 1][getColumn()].setPlaceable(true);
+        }
+        if (getRow() < tiles.length - 1) {
+            tiles[getRow() + 1][getColumn()].setPlaceable(true);
+        }
+        if (getColumn() > 0) {
+            tiles[getRow()][getColumn() - 1].setPlaceable(true);
+        }
+        if (getColumn() < tiles[getRow()].length - 1) {
+            tiles[getRow()][getColumn() + 1].setPlaceable(true);
+        }
         return true;
     }
 
@@ -35,27 +45,5 @@ public class BuildingTile extends Tile {
     @Override
     public boolean checkIntegrity(Tile[][] tiles) {
         return component == null || component.checkIntegrity(tiles);
-    }
-
-    @Override
-    public boolean canStoreResource(Resource resource) {
-        return component != null && component.canStoreResource(resource);
-    }
-
-    @Override
-    public int countStoredResource(Resource resource) {
-        if (component == null) return 0;
-        return component.countStoredResource(resource);
-    }
-
-    @Override
-    public boolean addResource(Resource resource) {
-        return component != null && component.addResource(resource);
-    }
-
-    @Override
-    public Resource removeResource(Resource resource) {
-        if (component == null) return null;
-        return component.removeResource(resource);
     }
 }

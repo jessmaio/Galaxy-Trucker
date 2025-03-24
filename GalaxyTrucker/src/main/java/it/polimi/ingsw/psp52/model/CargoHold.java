@@ -1,82 +1,70 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Objects;
-import java.util.stream.IntStream;
 
 public class CargoHold extends Component {
-    String cargoHoldType;
-    Good[] slots;
+    private final String cargoHoldType;
+    private final int maxCapacity;
+    private int capacity;
+    private final Good[] goods;
 
     public CargoHold(String icon,
-                     boolean connected,
                      Direction orientation,
                      EnumMap<Direction, Connector> connectors,
                      String cargoHoldType,
-                     int slotsSize) {
-        super("CargoHold", icon, connected, orientation, connectors);
+                     int maxCapacity) {
+        super("Cargo Hold", icon, orientation, connectors);
         this.cargoHoldType = cargoHoldType;
-        this.slots = new Good[slotsSize];
+        this.maxCapacity = maxCapacity;
+        this.capacity = 0;
+        this.goods = new Good[maxCapacity];
     }
 
-    @Override
-    public boolean canStoreResource(Resource resource) {
-        if (resource.getType().equals("Good")) {
-            Good good = (Good) resource;
-            return cargoHoldType.equals("Special") || good.getGoodType() != GoodType.RED;
-        }
-        return false;
+    public int getMaxCapacity() {
+        return maxCapacity;
     }
 
-    @Override
-    public int hasStorageSpace() {
-        return slots.length - Arrays.stream(slots).filter(Objects::nonNull).toList().size();
+    public boolean canStore(GoodType goodType) {
+        return cargoHoldType.equals("Special") || goodType != GoodType.RED;
     }
 
-    @Override
-    public float countStoredResource(Resource resource) {
-        return getStoredResources().stream().filter((g) -> {
-            if (g != null && g.getType().equals(resource.getType())) {
-                Good good = (Good) resource;
-                return good.getGoodType() == g.getGoodType();
-            }
-            return false;
-        }).count();
+    public List<Good> getGoods() {
+        return Arrays.stream(goods).filter(Objects::nonNull).toList();
     }
 
-    @Override
-    public List<Resource> getStoredResources() {
-        return Arrays.stream(slots).toList();
-    }
-
-    @Override
-    public boolean addResource(Resource resource) {
-        if (canStoreResource(resource) && hasStorageSpace() > 0) {
-            int storedResources = slots.length - hasStorageSpace();
-            if (storedResources < slots.length - 1) {
-                slots[Arrays.asList(slots).indexOf(null)] = (Good) resource;
-                return true;
+    public boolean addGood(Good good) {
+        if (canStore(good.getGoodType()) && capacity < maxCapacity) {
+            for (int i = 0; i < maxCapacity; i++) {
+                if (goods[i] == null) {
+                    goods[i] = good;
+                    capacity++;
+                    return true;
+                }
             }
         }
         return false;
     }
 
-    @Override
-    public Resource removeResource(Resource resource) {
-        if (canStoreResource(resource) && hasStorageSpace() < slots.length) {
-            Good good = (Good) resource;
-            Good finalGood = good;
-            int index = IntStream.range(0, slots.length)
-                    .filter(i -> slots[i].getGoodType().equals(finalGood.getGoodType())) // TODO: add 'any' remover in game logic
-                    .findFirst()
-                    .orElse(-1);
-            if (index >= 0) {
-                good = slots[index];
-                slots[index] = null;
-                return good;
-            }
+    public Good removeGood(int index) {
+        if (index < 0 || index >= goods.length) {
+            return null;
+        }
+        if (goods[index] != null) {
+            Good good = goods[index];
+            goods[index] = null;
+            capacity--;
+            return good;
         }
         return null;
+    }
+
+    @Override
+    public boolean testType(ComponentVisitor visitor) {
+        return visitor.isCargoHold(this);
     }
 }

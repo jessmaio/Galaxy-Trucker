@@ -1,0 +1,36 @@
+package it.polimi.ingsw.psp52.model.components;
+
+import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+
+import java.util.EnumMap;
+
+public class Shield extends Component {
+    private final EnumMap<Direction, Boolean> shieldedDirections = new EnumMap<>(Direction.class);
+    private final int requiredCharge;
+
+    public Shield(String icon,
+                  Direction orientation,
+                  EnumMap<Direction, Connector> connectors,
+                  EnumMap<Direction, Boolean> shieldedDirections,
+                  int requiredCharge) {
+        super("Shield", icon, orientation, connectors);
+        // Deep copy
+        this.shieldedDirections.putAll(shieldedDirections);
+        this.requiredCharge = requiredCharge;
+    }
+
+    private boolean alwaysActive() {
+        return requiredCharge == 0;
+    }
+
+    public boolean activate(Player player, Direction direction) {
+        // Can actually shield direction, then always active or ask player
+        return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery()));
+    }
+
+    @Override
+    public boolean testType(ComponentVisitor visitor) {
+        return visitor.isShield(this);
+    }
+}

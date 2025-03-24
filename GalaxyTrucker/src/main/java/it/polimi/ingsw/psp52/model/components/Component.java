@@ -1,39 +1,48 @@
-package it.polimi.ingsw.psp52.model;
+package it.polimi.ingsw.psp52.model.components;
 
-import java.util.ArrayList;
+import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.Tile;
+import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+
 import java.util.EnumMap;
-import java.util.Map;
+import java.util.Objects;
 
-public class Component {
-    String type;
-    String icon;
-    boolean connected;
-    Direction orientation;
-    Integer row;
-    Integer column;
-    EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+public abstract class Component {
+    private final String name;
+    private final String icon;
+    private boolean discovered;
+    private Direction orientation;
+    private boolean connected;
+    private Integer row;
+    private Integer column;
+    private final EnumMap<Direction, Connector> connectors;
 
-    public Component(String type,
+    public Component(String name,
                      String icon,
-                     boolean connected,
                      Direction orientation,
                      EnumMap<Direction, Connector> connectors) {
-        this.type = type;
+        this.name = name;
         this.icon = icon;
-        this.connected = connected;
+        discovered = false;
         this.orientation = orientation;
-        // Deep copy
-        for (Map.Entry<Direction, Connector> entry : connectors.entrySet()) {
-            this.connectors.put(entry.getKey(), entry.getValue().clone());
-        }
+        this.connected = false;
+        this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
     }
 
-    public String getType() {
-        return type;
+    public String getName() {
+        return name;
+    }
+
+    public Direction getOrientation() {
+        return orientation;
+    }
+
+    public EnumMap<Direction, Connector> getConnectors() {
+        return connectors;
     }
 
     public void discover() {
-
+        discovered = true;
     }
 
     public void rotate(Direction direction) {
@@ -68,11 +77,11 @@ public class Component {
         }
     }
 
-    public void connect(Tile[][] tiles, int row, int column) {
+    public void connect(int row, int column) {
         this.row = row;
         this.column = column;
 
-        // TODO: see if it's connected to the main body of the ship
+        connected = true;
     }
 
     public boolean checkIntegrity(Tile[][] tiles) {
@@ -99,10 +108,10 @@ public class Component {
     private boolean canConnect(Tile[][] tiles, Direction direction) {
         Component neighbor = getNeighborComponent(tiles, direction);
         return switch (direction) {
-            case UP -> neighbor == null || matchedConnectors(connectors.get(Direction.UP), neighbor.connectors.get(Direction.DOWN));
-            case DOWN -> neighbor == null || matchedConnectors(connectors.get(Direction.DOWN), neighbor.connectors.get(Direction.UP));
-            case LEFT -> neighbor == null || matchedConnectors(connectors.get(Direction.LEFT), neighbor.connectors.get(Direction.RIGHT));
-            case RIGHT -> neighbor == null || matchedConnectors(connectors.get(Direction.RIGHT), neighbor.connectors.get(Direction.LEFT));
+            case UP -> neighbor == null || connectors.get(Direction.UP).matches(neighbor.connectors.get(Direction.DOWN));
+            case DOWN -> neighbor == null || connectors.get(Direction.DOWN).matches(neighbor.connectors.get(Direction.UP));
+            case LEFT -> neighbor == null || connectors.get(Direction.LEFT).matches(neighbor.connectors.get(Direction.RIGHT));
+            case RIGHT -> neighbor == null || connectors.get(Direction.RIGHT).matches(neighbor.connectors.get(Direction.LEFT));
         };
     }
 
@@ -127,31 +136,5 @@ public class Component {
         return neighbor;
     }
 
-    public boolean canStoreResource(Resource resource) {
-        return false;
-    }
-
-    protected int hasStorageSpace() {
-        return 0;
-    }
-
-    public float countStoredResource(Resource resource) {
-        return 0;
-    }
-
-    public List<Resource> getStoredResources() {
-        return new ArrayList<Resource>();
-    }
-
-    public boolean addResource(Resource resource) {
-        return false;
-    }
-
-    public Resource removeResource(Resource resource) {
-        return null;
-    }
-
-    public boolean canShield(Direction direction) {
-        return false;
-    }
+    public abstract boolean testType(ComponentVisitor visitor);
 }
