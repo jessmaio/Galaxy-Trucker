@@ -1,0 +1,177 @@
+<mxfile host="65bd71144e">
+    <diagram name="Page-1" id="2YBvvXClWsGukQMizWep">
+        <mxGraphModel dx="1973" dy="779" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-1" value="Client" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="1" vertex="1">
+                    <mxGeometry x="440" y="40" width="100" height="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-2" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="mwg7LpXLfQSk2W525gWK-1" vertex="1">
+                    <mxGeometry x="45" y="60" width="10" height="600" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-45" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="mwg7LpXLfQSk2W525gWK-1" vertex="1">
+                    <mxGeometry x="50" y="120" width="10" height="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-46" value="checkValidComponent(index)" style="html=1;align=center;spacingLeft=2;endArrow=classic;rounded=0;edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;endFill=1;" parent="mwg7LpXLfQSk2W525gWK-1" source="mwg7LpXLfQSk2W525gWK-2" target="mwg7LpXLfQSk2W525gWK-45" edge="1">
+                    <mxGeometry x="0.0526" y="75" relative="1" as="geometry">
+                        <mxPoint x="55" y="90" as="sourcePoint"/>
+                        <Array as="points">
+                            <mxPoint x="85" y="100"/>
+                            <mxPoint x="85" y="140"/>
+                        </Array>
+                        <mxPoint x="60" y="120" as="targetPoint"/>
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-3" value="Server" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="1" vertex="1">
+                    <mxGeometry x="680" y="40" width="100" height="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-4" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="mwg7LpXLfQSk2W525gWK-3" vertex="1">
+                    <mxGeometry x="45" y="60" width="10" height="600" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-33" value="Before this interaction the server sent the client an array of components which are displayed in a grid and are indentified with the index they occupy in the array.&lt;br&gt;&lt;br&gt;&lt;br&gt;The player calls the view function drawComponent passing the index of the desired component. The client checks if the component can be drawn (i.e. if the client-side player model has an empty hand and if the component actually exists).&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;If the check is positive, the client sends the DrawComponent message to the server, with the specified index.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;The server performs a similar check, checking if the index corresponds to a valid component and the player&#39;s hand is empty.&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;The client-side check doesn&#39;t &quot;overload&quot; the server with unnecessary requests while the server-side check ensures that the game status remains coherent and prevents race conditions between clients.&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;The server updates its model (removing the component from the &quot;table&quot; and assigning it to the player&#39;s hand) and updates the hand of the player who has drawn the component (message UpdateHand) and the components on the &quot;table&quot; for all players (message UpdateComponent).&lt;/span&gt;&lt;/div&gt;" style="text;align=left;verticalAlign=top;resizable=1;points=[];autosize=1;strokeColor=none;fillColor=none;movable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;html=1;html=1;whiteSpace=wrap" parent="1" vertex="1">
+                    <mxGeometry x="40" y="760" width="760" height="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-40" value="" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;" parent="1" vertex="1">
+                    <mxGeometry x="280" y="40" width="20" height="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-42" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="mwg7LpXLfQSk2W525gWK-40" vertex="1">
+                    <mxGeometry x="5" y="60" width="10" height="600" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-41" value="Player" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="210" y="40" width="60" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-42" target="mwg7LpXLfQSk2W525gWK-2" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="400" y="120"/>
+                            <mxPoint x="400" y="120"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-44" value="drawComponent(index)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-43" vertex="1" connectable="0">
+                    <mxGeometry x="0.0087" relative="1" as="geometry">
+                        <mxPoint y="-10" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-48" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;" parent="1" vertex="1">
+                    <mxGeometry x="-80" y="200" width="1000" height="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-51" value="{valid}" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="-70" y="250" width="60" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-45" target="mwg7LpXLfQSk2W525gWK-4" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="630" y="240"/>
+                            <mxPoint x="630" y="240"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-53" value="DrawComponent(index)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-52" vertex="1" connectable="0">
+                    <mxGeometry x="-0.0165" relative="1" as="geometry">
+                        <mxPoint y="-10" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-54" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="-80" y="636" width="1000" height="8" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-55" target="mwg7LpXLfQSk2W525gWK-45" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="400"/>
+                            <mxPoint x="620" y="400"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-59" value="UpdateHand()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-58" vertex="1" connectable="0">
+                    <mxGeometry x="0.0108" y="1" relative="1" as="geometry">
+                        <mxPoint x="-4" y="-11" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-67" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-55" target="mwg7LpXLfQSk2W525gWK-64" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="410" y="480"/>
+                            <mxPoint x="410" y="480"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-68" value="UpdateComponents()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-67" vertex="1" connectable="0">
+                    <mxGeometry x="-0.6646" y="-1" relative="1" as="geometry">
+                        <mxPoint x="-10" y="-9" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-55" target="mwg7LpXLfQSk2W525gWK-45" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="620" y="560"/>
+                            <mxPoint x="620" y="560"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-71" value="Error()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-70" vertex="1" connectable="0">
+                    <mxGeometry x="-0.0099" relative="1" as="geometry">
+                        <mxPoint x="-6" y="-10" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-55" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="1" vertex="1">
+                    <mxGeometry x="730" y="280" width="10" height="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-56" value="checkValidComponent(index)" style="html=1;align=left;spacingLeft=2;endArrow=classic;rounded=0;edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;endFill=1;" parent="1" source="mwg7LpXLfQSk2W525gWK-4" target="mwg7LpXLfQSk2W525gWK-55" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="735" y="260" as="sourcePoint"/>
+                        <Array as="points">
+                            <mxPoint x="760" y="260"/>
+                            <mxPoint x="760" y="300"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-57" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;" parent="1" vertex="1">
+                    <mxGeometry x="-40" y="320" width="920" height="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-62" value="updateModel()" style="html=1;align=left;spacingLeft=2;endArrow=classic;rounded=0;edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;endFill=1;" parent="1" source="mwg7LpXLfQSk2W525gWK-55" target="mwg7LpXLfQSk2W525gWK-55" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="745" y="270" as="sourcePoint"/>
+                        <Array as="points">
+                            <mxPoint x="770" y="340"/>
+                            <mxPoint x="770" y="380"/>
+                        </Array>
+                        <mxPoint x="750" y="310" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-63" value="Other clients" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};size=40;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="40" width="100" height="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-64" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="mwg7LpXLfQSk2W525gWK-63" vertex="1">
+                    <mxGeometry x="45" y="70" width="10" height="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-69" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="-40" y="516" width="920" height="8" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-72" value="{can take&lt;div&gt;component}&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="-30" y="360" width="90" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-73" value="else" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="-40" y="524" width="50" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;curved=0;" parent="1" source="mwg7LpXLfQSk2W525gWK-55" target="mwg7LpXLfQSk2W525gWK-45" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="740" y="510" as="sourcePoint"/>
+                        <mxPoint x="105" y="510" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="620" y="440"/>
+                            <mxPoint x="620" y="440"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="mwg7LpXLfQSk2W525gWK-75" value="UpdateComponents()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="mwg7LpXLfQSk2W525gWK-74" vertex="1" connectable="0">
+                    <mxGeometry x="-0.6646" y="-1" relative="1" as="geometry">
+                        <mxPoint x="-77" y="-9" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
