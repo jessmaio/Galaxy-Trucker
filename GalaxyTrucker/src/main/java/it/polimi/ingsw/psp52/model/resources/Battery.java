@@ -20,7 +20,7 @@ public class Battery extends Resource {
     public int count(Player player) {
         //ottiene il numero di batterie presenti nella nave
         // lo fa sommando il numero di batterie presenti in ogni BatteryUnit
-        return player.getSpaceship().getBatteryUnits().stream()
+        return player.getController().getBatteryUnits().stream()
                 .map(bu -> bu.getBatteries().size()).toList().size();
     }
 

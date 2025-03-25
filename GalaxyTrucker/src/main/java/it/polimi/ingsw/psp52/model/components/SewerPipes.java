@@ -1,7 +1,7 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
 
 import java.util.EnumMap;
 

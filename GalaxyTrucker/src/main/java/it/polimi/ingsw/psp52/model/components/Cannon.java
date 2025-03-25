@@ -4,7 +4,7 @@ import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.resources.Battery;
-import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
 
 import java.util.EnumMap;
 

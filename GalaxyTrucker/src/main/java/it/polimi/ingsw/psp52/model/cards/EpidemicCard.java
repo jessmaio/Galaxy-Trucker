@@ -15,7 +15,7 @@ public class EpidemicCard extends Card {
     @Override
     public void discover(Game game) {
         for (Player p : game.getPlayers()) {
-            List<Cabin> cabins = p.getSpaceship().getCabins();
+            List<Cabin> cabins = p.getController().getCabins();
             for (Cabin c1 : cabins) {
                 for (Cabin c2 : cabins) {
                     if (c1.isConnectedTo(c2)) {

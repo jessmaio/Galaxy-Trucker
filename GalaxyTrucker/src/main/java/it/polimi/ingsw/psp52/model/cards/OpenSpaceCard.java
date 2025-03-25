@@ -12,7 +12,7 @@ public class OpenSpaceCard extends Card {
     @Override
     public void discover(Game game){
         for (Player p : game.getPlayers()){
-            int enginePower = p.getSpaceship().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+            int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
             if (enginePower == 0) {
                 p.abandonTrip();
             }

@@ -31,7 +31,7 @@ public class Crew extends Resource {
         // Ottiene il numero di membri dell'equipaggio presenti nella nave
         // Lo fa sommando il numero di membri presenti in ogni Cabin
 
-        return player.getSpaceship().getCabins().stream()
+        return player.getController().getCabins().stream()
                 .map(c -> c.getCrew().size()).toList().size();
     }
 

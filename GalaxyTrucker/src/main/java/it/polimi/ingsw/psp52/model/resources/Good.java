@@ -28,12 +28,7 @@ public class Good extends Resource {
         //ottiene il numero di merci presenti nella nave
         // lo fa sommando il numero di merci presenti in ogni CargoHold
 
-        int GoodNum = 0;
-
-        for (CargoHold cargoHold : player.getSpaceship().getCargoHolds()) {
-            GoodNum += cargoHold.getGoods().size();
-        }
-        return player.getSpaceship().getCargoHolds().size();
+        return player.getController().getCargoHolds().stream().flatMap((ch) -> ch.getGoods().stream()).toList().size();
     }
 
     @Override
@@ -62,7 +57,7 @@ public class Good extends Resource {
         // allora lancia il metodo battery.revoke(player, quantity- goods.size())
 
 
-        List<Good> goods = player.getSpaceship().getCargoHolds().stream()
+        List<Good> goods = player.getController().getCargoHolds().stream()
                 .flatMap(ch -> ch.getGoods().stream())
                 .sorted(Comparator.comparingInt(g -> g.getGoodType().getValue()))
                 .toList();

@@ -38,7 +38,7 @@ public class CombatZoneCard extends Card {
         int min = Integer.MAX_VALUE;
         Player target = null;
         for (Player p : players) {
-            int amount = p.getSpaceship().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+            int amount = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
             if (amount < min) {
                 target = p;
                 min = amount;
@@ -51,7 +51,7 @@ public class CombatZoneCard extends Card {
         float min = Float.MAX_VALUE;
         Player target = null;
         for (Player p : players) {
-            float amount = (float) p.getSpaceship().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+            float amount = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
             if (amount < min) {
                 target = p;
                 min = amount;

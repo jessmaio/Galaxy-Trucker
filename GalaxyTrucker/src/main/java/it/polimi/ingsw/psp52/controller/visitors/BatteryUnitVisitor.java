@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.model.components.visitors;
+package it.polimi.ingsw.psp52.controller.visitors;
 
 import it.polimi.ingsw.psp52.model.components.BatteryUnit;
 

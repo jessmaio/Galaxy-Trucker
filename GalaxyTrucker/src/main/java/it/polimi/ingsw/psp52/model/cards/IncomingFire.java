@@ -92,7 +92,7 @@ public class IncomingFire {
                 }
                 // se il componente ha un lato non liscio nella direzione dell'impatto
                 // allora controllo se c'è uno scudo che lo puo proteggere
-                for (Shield shield : player.getSpaceship().getShields()) {
+                for (Shield shield : player.getController().getShields()) {
                     if (shield.activate(player, direction)) {
                         shielded = true;
                         break;
@@ -111,7 +111,7 @@ public class IncomingFire {
 
                 //il componente si salva solo se c'è un cannone è correttamente orientato attivo
                 boolean protectedByCannon = false;
-                for (Cannon cannon : player.getSpaceship().getCannons()) {
+                for (Cannon cannon : player.getController().getCannons()) {
                     if (cannon.getOrientation() == direction && cannon.activate(player)) {
                         protectedByCannon = true;
                         break;
@@ -129,7 +129,7 @@ public class IncomingFire {
                 // (consumando una batteria)
 
                 //il componente si salva solo se uno scudo lo protegge
-                for (Shield shield : player.getSpaceship().getShields()) {
+                for (Shield shield : player.getController().getShields()) {
                     if (shield.activate(player, direction)) {
                         shielded = true;
                         break;

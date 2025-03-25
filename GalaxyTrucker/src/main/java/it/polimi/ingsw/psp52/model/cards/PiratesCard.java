@@ -23,7 +23,7 @@ public class PiratesCard extends Card {
     @Override
     public void discover(Game game) {
         for (Player p : game.getPlayers()) {
-            double firepower = p.getSpaceship().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+            double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
             if (firepower > requiredFirepower) {
                 game.changePosition(p, -flightDays);
                 p.creditsTransaction(credits);
