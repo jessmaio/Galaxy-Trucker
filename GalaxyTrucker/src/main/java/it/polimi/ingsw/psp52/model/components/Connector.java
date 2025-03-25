@@ -1,0 +1,39 @@
+package it.polimi.ingsw.psp52.model.components;
+
+public class Connector {
+    private final ConnectorType type;
+    private boolean exposed;
+
+    public Connector(ConnectorType connectortype, boolean exposed) {
+        this.type = connectortype;
+        this.exposed = exposed;
+    }
+
+    public ConnectorType getType() {
+        return type;
+    }
+
+    public boolean isExposed() {
+        return exposed;
+    }
+
+    public void setExposed(boolean exposed) {
+        this.exposed = exposed;
+    }
+
+    public boolean matches(Connector other) {
+            if (other == null) return true;
+
+            // Either the two connectors are of equal type or one of the two is universal and the other isn't a smooth side
+            return type == other.getType() ||
+                    (type == ConnectorType.UNIVERSAL && other.getType() != ConnectorType.NONE) ||
+                    (other.getType() == ConnectorType.UNIVERSAL && type != ConnectorType.NONE);
+    }
+
+    public boolean isConnected(Connector other) {
+        if (other == null) return false;
+
+        // Either the two connectors are of equal type or one of the two is universal and the other isn't a smooth side
+        return type != ConnectorType.NONE && other.getType() != ConnectorType.NONE && matches(other);
+    }
+}

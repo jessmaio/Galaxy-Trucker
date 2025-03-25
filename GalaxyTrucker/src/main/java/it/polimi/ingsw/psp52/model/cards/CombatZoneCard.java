@@ -1,0 +1,109 @@
+package it.polimi.ingsw.psp52.model.cards;
+
+import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
+import it.polimi.ingsw.psp52.model.resources.Good;
+import it.polimi.ingsw.psp52.model.resources.GoodType;
+
+import java.util.List;
+
+public class CombatZoneCard extends Card {
+    private final int flightDays;
+    private final int resourceLoss;
+    private final List<IncomingFire> incomingFire;
+
+    public CombatZoneCard(String name, String icon, GameLevel level, int flightDays, int resourceLoss, List<IncomingFire> incomingFires) {
+        super(name, icon, level);
+        this.flightDays = flightDays;
+        this.resourceLoss = resourceLoss;
+        this.incomingFire = incomingFires;
+    }
+
+    private Player crewCriterion(List<Player> players) {
+        Crew crew = new Crew(CrewType.ANY, 0);
+        Player target = null;
+        int min = Integer.MAX_VALUE;
+        for (Player p : players) {
+            int amount = crew.count(p);
+            if (amount < min) {
+                target = p;
+                min = amount;
+            }
+        }
+        return target;
+    }
+
+    private Player enginePowerCriterion(List<Player> players) {
+        int min = Integer.MAX_VALUE;
+        Player target = null;
+        for (Player p : players) {
+            int amount = p.getSpaceship().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+            if (amount < min) {
+                target = p;
+                min = amount;
+            }
+        }
+        return target;
+    }
+
+    private Player firepowerCriterion(List<Player> players) {
+        float min = Float.MAX_VALUE;
+        Player target = null;
+        for (Player p : players) {
+            float amount = (float) p.getSpaceship().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+            if (amount < min) {
+                target = p;
+                min = amount;
+            }
+        }
+        return target;
+    }
+
+    private void giveFlightDays(Game game, Player p) {
+        game.changePosition(p, flightDays);
+    }
+
+    private void revokeCrew(Player p) {
+        Crew c = new Crew(CrewType.ANY, 1);
+        c.revoke(p, resourceLoss);
+    }
+
+    private void revokeGoods(Player p) {
+        Good g = new Good(GoodType.BLUE);
+        g.revoke(p, resourceLoss);
+    }
+
+    private void fireShots(Player p) {
+        for (IncomingFire shot : incomingFire) {
+            int fireLine = p.getController().throwDice();
+            shot.setFile(fireLine);
+            shot.fire(p);
+        }
+    }
+
+    @Override
+    public void discover(Game game) {
+        if (game.getPlayers().size() == 1) {
+            return;
+        }
+        if (getGameLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
+            Player p = crewCriterion(game.getPlayers());
+            giveFlightDays(game, p);
+            p = enginePowerCriterion(game.getPlayers());
+            revokeCrew(p);
+            p = firepowerCriterion(game.getPlayers());
+            fireShots(p);
+        }
+        else { // Volo di livello II
+            Player p = firepowerCriterion(game.getPlayers());
+            giveFlightDays(game, p);
+            p = enginePowerCriterion(game.getPlayers());
+            revokeGoods(p);
+            p = crewCriterion(game.getPlayers());
+            fireShots(p);
+        }
+    }
+
+}
+

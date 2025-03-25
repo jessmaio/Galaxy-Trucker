@@ -4,5 +4,5 @@ public enum PlayerColor {
     BLUE,
     GREEN,
     YELLOW,
-    RED;
+    RED
 }

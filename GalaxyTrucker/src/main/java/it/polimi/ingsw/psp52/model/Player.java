@@ -1,24 +1,30 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.resources.Resource;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Player {
-    private User user;
-    private PlayerColor color;
+    private final User user;
+    private final PlayerColor color;
     private boolean abandoned = false;
     private int lap = 0;
     private int position;
     private int credits = 0;
     private boolean landed = false;
     private Spaceship spaceship;
-    private Component[] reservedComponents = new Component[2];
-    private List<Component> discardPile = new ArrayList<Component>();
-    private List<Resource> grantedResources = new ArrayList<Resource>();
-    private List<Resource> revokedResources = new ArrayList<Resource>();
+    private final Component[] reservedComponents = new Component[2];
+    private final List<Component> discardPile = new ArrayList<>();
+    private final List<Resource> grantedResources = new ArrayList<>();
+    private final List<Resource> revokedResources = new ArrayList<>();
     private Component hand = null;
 
-    public Player(User user, PlayerColor color, int position, boolean landed, int startingRow, int startingCol, int rows, int cols, String icon) {
+    private PlayerController controller;
+
+    public Player(User user, PlayerColor color, int position, int startingRow, int startingCol, int rows, int cols, String icon) {
         this.user = user;
         this.color = color;
         this.position = position;
@@ -33,44 +39,44 @@ public class Player {
         return revokedResources.add(resource);
     }
 
-    public boolean discardComponent(int row, int column){
-        Component component = this.spaceship.tiles[row][column].removeComponent(this.spaceship.tiles);
-        if(component != null){
-            this.discardPile.add(component);
+    public boolean discardComponent(int row, int column) {
+        Component component = spaceship.getTiles()[row][column].removeComponent(spaceship.getTiles());
+        if (component != null) {
+            discardPile.add(component);
             return true;
         }
         return false;
     }
 
-    public boolean reserveComponent(){
-        for(int i = 0; i < this.reservedComponents.length; i++){
-            if(this.hand != null && this.reservedComponents[i] == null){
-                this.reservedComponents[i] = this.hand;
-                this.hand = null;
+    public boolean reserveComponent() {
+        for (int i = 0; i < reservedComponents.length; i++) {
+            if (hand != null && reservedComponents[i] == null) {
+                reservedComponents[i] = hand;
+                hand = null;
                 return true;
             }
         }
         return false;
     }
 
-    public boolean takeReservedComponent(int index){
-        if(this.reservedComponents[index] != null && this.hand == null){
-            this.hand = this.reservedComponents[index];
-            this.reservedComponents[index] = null;
+    public boolean takeReservedComponent(int index) {
+        if (reservedComponents[index] != null && hand == null) {
+            hand = reservedComponents[index];
+            reservedComponents[index] = null;
             return true;
         }
         return false;
     }
 
-    public boolean addComponent(int row, int column){
-        if(this.hand != null && this.spaceship.tiles[row][column].addComponent(this.spaceship.tiles, this.hand)){
-            this.hand = null;
+    public boolean addComponent(int row, int column) {
+        if (hand != null && spaceship.getTiles()[row][column].addComponent(spaceship.getTiles(), hand)) {
+            hand = null;
             return true;
         }
         return false;
     }
 
-    public void abandonTrip(){
+    public void abandonTrip() {
         this.abandoned = true;
     }
 
@@ -82,12 +88,12 @@ public class Player {
         return this.position;
     }
 
-    public void setCredit(int credits){
-        this.credits = credits;
-    }
-
     public int getCredits() {
         return this.credits;
+    }
+
+    public void creditsTransaction(int credits) {
+        this.credits += credits;
     }
 
     public User getUser() {
@@ -100,6 +106,14 @@ public class Player {
 
     public Spaceship getSpaceship() {
         return this.spaceship;
+    }
+
+    public void setSpaceship(Spaceship spaceship) {
+        this.spaceship = spaceship;
+    }
+
+    public boolean hasAbandoned() {
+        return this.abandoned;
     }
 
     public int getLap() {
@@ -130,4 +144,25 @@ public class Player {
         return reservedComponents;
     }
 
+    public List<Component> getDiscardPile() {
+        return discardPile;
+    }
+
+    public List<Resource> getGrantedResources() {
+        return grantedResources;
+    }
+
+    public List<Resource> getRevokedResources() {
+        return revokedResources;
+    }
+
+    public PlayerController getController() {
+        return controller;
+    }
+
+    public void bindController(PlayerController controller) {
+        if (this.controller == null) {
+            this.controller = controller;
+        }
+    }
 }

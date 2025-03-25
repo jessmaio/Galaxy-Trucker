@@ -1,7 +1,8 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.model.resources.Battery;
+import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
 
 import java.util.Arrays;
 import java.util.EnumMap;

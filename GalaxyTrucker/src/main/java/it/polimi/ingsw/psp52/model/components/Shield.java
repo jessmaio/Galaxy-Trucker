@@ -1,7 +1,9 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.resources.Battery;
+import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
 
 import java.util.EnumMap;
 
@@ -26,7 +28,7 @@ public class Shield extends Component {
 
     public boolean activate(Player player, Direction direction) {
         // Can actually shield direction, then always active or ask player
-        return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery()));
+        return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
     }
 
     @Override

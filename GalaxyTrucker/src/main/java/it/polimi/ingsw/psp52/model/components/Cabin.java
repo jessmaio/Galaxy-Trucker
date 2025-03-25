@@ -1,7 +1,9 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
+import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
 
 import java.util.*;
 
@@ -49,7 +51,7 @@ public class Cabin extends Component {
     }
 
     public boolean addCrew(Crew crewMember) {
-        int capacity = Arrays.stream(crew).filter(Objects::nonNull).mapToInt((c) -> c.getHousingSpace()).sum() + crewMember.getHousingSpace();
+        int capacity = Arrays.stream(crew).filter(Objects::nonNull).mapToInt(Crew::getHousingSpace).sum() + crewMember.getHousingSpace();
         if (canHouse(crewMember.getCrewType()) && capacity <= housingSpace) {
             for (int i = 0; i < housingSpace; i++) {
                 if (crew[i] == null) {

@@ -1,18 +1,12 @@
 package it.polimi.ingsw.psp52.model;
 
 public class BoardPosition {
-    private int left;
-    private int right;
-    private int rotation;
+    private final int left;
+    private final int right;
+    private final int rotation;
     private boolean occupied = false;
 
     public BoardPosition(int left, int right, int rotation) {
-        this.left = left;
-        this.right = right;
-        this.rotation = rotation;
-    }
-
-    public void setBoardPosition(int left, int right, int rotation) {
         this.left = left;
         this.right = right;
         this.rotation = rotation;
@@ -22,8 +16,8 @@ public class BoardPosition {
         return new BoardPosition(left, right, rotation);
     }
 
-    public boolean getOccupied(){
-        return this.occupied;
+    public boolean getOccupied() {
+        return occupied;
     }
 
     public void setOccupied(boolean occupied) {

@@ -28,6 +28,7 @@ public class HelloApplication extends Application {
 
     public static void runCLI(String[] args) {
         System.out.println("Hello!");
+        System.exit(0);
     }
 
     private static boolean runCLIFromArgs(String[] args) {

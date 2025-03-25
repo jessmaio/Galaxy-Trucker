@@ -1,78 +1,102 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.resources.Good;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Game {
-    private GameLevel level;
-    private Player[] players;
-    private List<Component> components = new ArrayList<Component>;
-    private List<Good> goods = new ArrayList<Good>();
-    private List<Deck> piles = new ArrayList<Deck>();
-    private Deck deck = new Deck;
-    private Board board;
+    private final GameLevel level;
+    private final List<Player> players;
+    private final List<Player> abandonedPlayers;
+    private final Component[] components;
+    private final List<Good> goods = new ArrayList<>();
+    private final List<Deck> piles = new ArrayList<>();
+    private final Board board;
 
-    public Game(GameLevel level, Player[] players, Board board) {
+    public Game(GameLevel level, List<Player> players, Board board, Component[] components) {
         this.level = level;
         this.players = players;
+        this.abandonedPlayers = new ArrayList<>();
         this.board = board;
+        this.components = components;
     }
 
     public boolean takeComponent(Player player, int index) {
-        if(player.getHand() == null){
-            player.setHand(components.get(index));
-            return player.getHand() == components.get(index);
+        if (player.getHand() == null && index >= 0 && index < components.length && components[index] != null) {
+            Component component = components[index];
+            component.discover();
+            player.setHand(component);
+            components[index] = null;
+            return true;
         }
         return false;
     }
 
-    public void changePosition(Player player, int flightDays){
-        if(flightDays != 0){
-            if(flightDays > 0){
-                this.encreasePosition(player, flightDays);
-            }else{
-                this.decreasePosition(player, flightDays);
+    public boolean returnComponent(Player player) {
+        if (player.getHand() != null) {
+            int firstFreeIndex = 0;
+            while (firstFreeIndex < components.length && components[firstFreeIndex] != null) {
+                firstFreeIndex++;
+            }
+            if (firstFreeIndex < components.length) {
+                components[firstFreeIndex] = player.getHand();
+                player.setHand(null);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void changePosition(Player player, int flightDays) {
+        if (flightDays != 0) {
+            if (flightDays > 0) {
+                increasePosition(player, flightDays);
+            }
+            else {
+                decreasePosition(player, flightDays);
             }
         }
     }
 
     //flightDays > 0
-    private void encreasePosition(Player player, int flightDays){
+    private void increasePosition(Player player, int flightDays) {
         int tmpPosition = player.getPosition();
-        int pathLength = this.board.getPath().length;
-        for(int i = 0; i < flightDays; i++){
-            if(tmpPosition + i + 1 >= pathLength){
+        int pathLength = board.getPath().length;
+        for (int i = 0; i < flightDays; i++) {
+            if (tmpPosition + i + 1 >= pathLength) {
                 tmpPosition -= pathLength;
-                if(this.board.getPath()[tmpPosition + i + 1].getOccupied()){
+                if(board.getPath()[tmpPosition + i + 1].getOccupied()){
                     flightDays++;
                 }
             }
         }
-        this.board.getPath()[player.getPosition()].setOccupied(false);
+        board.getPath()[player.getPosition()].setOccupied(false);
         player.setPosition(player.getPosition() + flightDays);
         //player.position += flightDays;
-        while(player.getPosition() >= pathLength){
+        while (player.getPosition() >= pathLength) {
             player.setPosition(player.getPosition() - pathLength);
             //player.position -= pathLength;
             player.setLap(player.getLap() + 1);
             //player.lap++;
         }
-        this.board.getPath()[player.getPosition()].setOccupied(true);
+        board.getPath()[player.getPosition()].setOccupied(true);
     }
 
     //flightDays < 0
-    private void decreasePosition(Player player, int flightDays){
+    private void decreasePosition(Player player, int flightDays) {
         int tmpPosition = player.getPosition();
-        int pathLength = this.board.getPath().length;
-        for(int i = 0; i > flightDays; i--){
-            if(tmpPosition + i - 1 < 0){
+        int pathLength = board.getPath().length;
+        for (int i = 0; i > flightDays; i--) {
+            if (tmpPosition + i - 1 < 0) {
                 tmpPosition += pathLength;
-                if(this.board.getPath()[tmpPosition + i - 1].getOccupied()){
+                if(board.getPath()[tmpPosition + i - 1].getOccupied()){
                     flightDays--;
                 }
             }
         }
-        this.board.getPath()[player.getPosition()].setOccupied(false);
+        board.getPath()[player.getPosition()].setOccupied(false);
         player.setPosition(player.getPosition() + flightDays);
         //player.position += flightDays;
         while(player.getPosition() < 0){
@@ -81,14 +105,18 @@ public class Game {
             player.setLap(player.getLap() - 1);
             //player.lap--;
         }
-        this.board.getPath()[player.getPosition()].setOccupied(true);
+        board.getPath()[player.getPosition()].setOccupied(true);
     }
 
-    public Player[] getPlayers() {
+    public List<Player> getPlayers() {
         return players;
     }
 
-    public List<Component> getComponents() {
+    public List<Player> getAbandonedPlayers() {
+        return abandonedPlayers;
+    }
+
+    public Component[] getComponents() {
         return components;
     }
 
@@ -99,9 +127,4 @@ public class Game {
     public List<Deck> getPiles() {
         return piles;
     }
-
-    public void setPiles(List<Deck> piles) {
-        this.piles = piles;
-    }
-
 }

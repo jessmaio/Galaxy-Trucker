@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
 
 import java.util.EnumMap;
 import java.util.Objects;
@@ -23,7 +23,7 @@ public abstract class Component {
                      EnumMap<Direction, Connector> connectors) {
         this.name = name;
         this.icon = icon;
-        discovered = false;
+        this.discovered = false;
         this.orientation = orientation;
         this.connected = false;
         this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
@@ -33,12 +33,32 @@ public abstract class Component {
         return name;
     }
 
+    public String getIcon() {
+        return icon;
+    }
+
     public Direction getOrientation() {
         return orientation;
     }
 
     public EnumMap<Direction, Connector> getConnectors() {
         return connectors;
+    }
+
+    public boolean isDiscovered() {
+        return discovered;
+    }
+
+    public boolean isConnected() {
+        return connected;
+    }
+
+    public Integer getRow() {
+        return row;
+    }
+
+    public Integer getColumn() {
+        return column;
     }
 
     public void discover() {
@@ -134,6 +154,14 @@ public abstract class Component {
             }
         }
         return neighbor;
+    }
+
+    public boolean isConnectedTo(Component other) {
+        if (other == null) return false;
+        return (row == other.getRow() - 1 && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
+                (row == other.getRow() + 1 && connectors.get(Direction.UP).isConnected(other.getConnectors().get(Direction.DOWN))) ||
+                (row == other.getColumn() - 1 && connectors.get(Direction.RIGHT).isConnected(other.getConnectors().get(Direction.LEFT))) ||
+                (row == other.getColumn() + 1 && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
     }
 
     public abstract boolean testType(ComponentVisitor visitor);

@@ -1,8 +1,10 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.model.resources.Battery;
+import it.polimi.ingsw.psp52.model.components.visitors.ComponentVisitor;
 
 import java.util.EnumMap;
 
@@ -20,8 +22,11 @@ public class Cannon extends Component {
         this.requiredCharge = requiredCharge;
     }
 
-    public float getFirepower() {
-        return firepower.get(getOrientation());
+    public float getFirepower(Player player) {
+        if (activate(player)) {
+            return firepower.get(getOrientation());
+        }
+        return 0;
     }
 
     public int getRequiredCharge() {
@@ -39,7 +44,7 @@ public class Cannon extends Component {
 
     public boolean activate(Player player) {
         // Always active or ask player
-        return alwaysActive() || player.getController().askActivationCost(this, new Battery());
+        return alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge);
     }
 
     @Override
