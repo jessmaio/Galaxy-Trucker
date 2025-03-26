@@ -26,7 +26,14 @@ public class Battery extends Resource {
 
     @Override
     public void grant(Player player, int quantity) {
-        //lasciato intenzionalmente vuoto
+        // uguale a good(possiamo pensare di togliere quantity)
+        // viene invocato all'inizio per aggiungere le batterie alla nave
+        for (int i = 0; i < quantity; i++) {
+            if (!player.addGrantedResource(this)) {
+                System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
+                break;
+            }
+        }
     }
 
     @Override

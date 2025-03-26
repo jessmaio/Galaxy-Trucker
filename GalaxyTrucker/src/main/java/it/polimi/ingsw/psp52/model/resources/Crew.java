@@ -37,7 +37,14 @@ public class Crew extends Resource {
 
     @Override
     public void grant(Player player, int quantity) {
-        // Lasciato intentionalmente vuoto, perchè il giocatore non puo' guadagnare equipaggio durante il volo
+        // uguale a good(possiamo pensare di togliere quantity)
+        //viene invocato all'inizio per aggiungere l'equpiaggio alla nave
+        for (int i = 0; i < quantity; i++) {
+            if (!player.addGrantedResource(this)) {
+                System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
+                break;
+            }
+        }
     }
 
     @Override
