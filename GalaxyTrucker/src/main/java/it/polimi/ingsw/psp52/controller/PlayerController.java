@@ -58,7 +58,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     cannons.add((Cannon) c);
                 }
             }
@@ -72,7 +72,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     engines.add((Engine) c);
                 }
             }
@@ -86,7 +86,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     shields.add((Shield) c);
                 }
             }
@@ -100,7 +100,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     cargoHolds.add((CargoHold) c);
                 }
             }
@@ -114,7 +114,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     cabins.add((Cabin) c);
                 }
             }
@@ -128,7 +128,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     batteryUnits.add((BatteryUnit) c);
                 }
             }
@@ -142,7 +142,7 @@ public class PlayerController {
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
             for (Tile tile : tileRow) {
                 Component c = tile.getComponent();
-                if (c != null && c.testType(cv)) {
+                if (c != null && cv.visit(c)) {
                     lifeSupportSystems.add((LifeSupportSystem) c);
                 }
             }

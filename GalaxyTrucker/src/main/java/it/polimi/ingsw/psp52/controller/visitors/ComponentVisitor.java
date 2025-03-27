@@ -34,4 +34,8 @@ public abstract class ComponentVisitor {
     public boolean isLifeSupportSystem(LifeSupportSystem lss) {
         return false;
     }
+
+    public boolean visit(Component component) {
+        return component.testType(this);
+    }
 }

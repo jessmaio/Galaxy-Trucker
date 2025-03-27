@@ -1,7 +1,6 @@
 package it.polimi.ingsw.psp52.model.resources;
 
 import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.components.CargoHold;
 
 import java.util.List;
 import java.util.Comparator;

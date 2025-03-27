@@ -2,6 +2,8 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
@@ -26,6 +28,8 @@ public class SmugglersCard extends Card {
     public void discover(Game game){
         for (Player p : game.getPlayers()){
             double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+            Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
+            firepower += purpleAlien.count(p);
             if (firepower > requiredFirepower) {
                 game.changePosition(p, -flightDays);
                 for(Good g : goods){

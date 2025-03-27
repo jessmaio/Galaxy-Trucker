@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.model.resources.Resource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class Player {
     private final User user;
@@ -69,7 +70,7 @@ public class Player {
     }
 
     public boolean addComponent(int row, int column) {
-        if (hand != null && spaceship.getTiles()[row][column].addComponent(spaceship.getTiles(), hand)) {
+        if (hand != null && spaceship.getTiles()[row][column].addComponent(spaceship.getTiles(), hand, false)) {
             hand = null;
             return true;
         }
@@ -164,5 +165,17 @@ public class Player {
         if (this.controller == null) {
             this.controller = controller;
         }
+    }
+
+    public void selectSpaceshipPiece() {
+        List<Spaceship> spaceshipPieces = spaceship.getSpaceshipPieces(this);
+        if (spaceshipPieces.size() == 1) {
+            setSpaceship(spaceshipPieces.getFirst());
+        }
+        // TODO: implement player's choice
+        int index = controller.chooseOne(IntStream.range(0, spaceshipPieces.size())
+                .mapToObj(i -> String.format("Spaceship-%d", i))
+                .toList().toArray(String[]::new));
+        setSpaceship(spaceshipPieces.get(index));
     }
 }

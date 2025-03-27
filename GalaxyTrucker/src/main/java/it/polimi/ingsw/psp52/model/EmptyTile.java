@@ -4,4 +4,9 @@ public class EmptyTile extends Tile {
     public EmptyTile(int row, int column) {
         super(row, column);
     }
+
+    @Override
+    public Tile copy() {
+        return new EmptyTile(getRow(), getColumn());
+    }
 }

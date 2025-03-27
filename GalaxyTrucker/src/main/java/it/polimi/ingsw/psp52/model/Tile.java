@@ -33,7 +33,7 @@ public abstract class Tile {
         return null;
     }
 
-    public boolean addComponent(Tile[][] tiles, Component component) {
+    public boolean addComponent(Tile[][] tiles, Component component, boolean forced) {
         return false;
     }
 
@@ -44,4 +44,6 @@ public abstract class Tile {
     public boolean checkIntegrity(Tile[][] tiles) {
         return true;
     }
+
+    public abstract Tile copy();
 }

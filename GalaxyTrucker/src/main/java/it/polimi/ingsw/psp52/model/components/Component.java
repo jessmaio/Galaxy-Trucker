@@ -135,7 +135,7 @@ public abstract class Component {
         };
     }
 
-    protected Component getNeighborComponent(Tile[][] tiles, Direction direction) {
+    public Component getNeighborComponent(Tile[][] tiles, Direction direction) {
         int maxRow = tiles.length;
         int maxColumn = tiles[0].length;
         Component neighbor = null;

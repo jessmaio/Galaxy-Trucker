@@ -15,8 +15,10 @@ public class BuildingTile extends Tile {
     }
 
     @Override
-    public boolean addComponent(Tile[][] tiles, Component component) {
-        if (!isPlaceable()) return false;
+    public boolean addComponent(Tile[][] tiles, Component component, boolean forced) {
+        if (!(forced || isPlaceable())) {
+            return false;
+        }
         this.component = component;
         this.component.connect(getRow(), getColumn());
         setPlaceable(false);
@@ -45,5 +47,10 @@ public class BuildingTile extends Tile {
     @Override
     public boolean checkIntegrity(Tile[][] tiles) {
         return component == null || component.checkIntegrity(tiles);
+    }
+
+    @Override
+    public Tile copy() {
+        return new BuildingTile(getRow(), getColumn());
     }
 }
