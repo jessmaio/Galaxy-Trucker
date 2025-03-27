@@ -38,12 +38,14 @@ public class CombatZoneCard extends Card {
         int min = Integer.MAX_VALUE;
         Player target = null;
         for (Player p : players) {
-            int amount = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
-            Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
-            amount += brownAlien.count(p);
-            if (amount < min) {
+            int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+            if (enginePower > 0) {
+                Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
+                enginePower += brownAlien.count(p);
+            }
+            if (enginePower < min) {
                 target = p;
-                min = amount;
+                min = enginePower;
             }
         }
         return target;
@@ -53,12 +55,14 @@ public class CombatZoneCard extends Card {
         float min = Float.MAX_VALUE;
         Player target = null;
         for (Player p : players) {
-            float amount = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
-            Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-            amount += purpleAlien.count(p);
-            if (amount < min) {
+            float firepower = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+            if (firepower > 0) {
+                Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
+                firepower += purpleAlien.count(p);
+            }
+            if (firepower < min) {
                 target = p;
-                min = amount;
+                min = firepower;
             }
         }
         return target;
