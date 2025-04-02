@@ -120,30 +120,6 @@ public class Game {
         }
     }
 
-    //flightDays > 0
-    private void increasePositionOld(Player player, int flightDays) {
-        int tmpPosition = player.getPosition();
-        int pathLength = board.getPath().length;
-        for (int i = 0; i < flightDays; i++) {
-            if (tmpPosition + i + 1 >= pathLength) {
-                tmpPosition -= pathLength;
-            }
-            if(board.getPath()[tmpPosition + i + 1].isOccupied()){
-                flightDays++;
-            }
-        }
-        board.getPath()[player.getPosition()].setOccupied(false);
-        player.setPosition(tmpPosition);
-        //player.position += flightDays;
-        while (player.getPosition() >= pathLength) {
-            player.setPosition(player.getPosition() - pathLength);
-            //player.position -= pathLength;
-            player.setLap(player.getLap() + 1);
-            //player.lap++;
-        }
-        board.getPath()[player.getPosition()].setOccupied(true);
-    }
-
     private void increasePosition(Player player, int flightDays) {
         int newPosition = player.getPosition();
         board.getPath()[player.getPosition()].setOccupied(false);
@@ -175,30 +151,6 @@ public class Game {
             } while (board.getPath()[newPosition].isOccupied());
         }
         player.setPosition(newPosition);
-        board.getPath()[player.getPosition()].setOccupied(true);
-    }
-
-    //flightDays < 0
-    private void decreasePositionOld(Player player, int flightDays) {
-        int tmpPosition = player.getPosition();
-        int pathLength = board.getPath().length;
-        for (int i = 0; i > flightDays; i--) {
-            if (tmpPosition + i - 1 < 0) {
-                tmpPosition += pathLength;
-            }
-            if(board.getPath()[tmpPosition + i - 1].isOccupied()){
-                flightDays--;
-            }
-        }
-        board.getPath()[player.getPosition()].setOccupied(false);
-        player.setPosition(tmpPosition);
-        //player.position += flightDays;
-        while (player.getPosition() < 0) {
-            player.setPosition(player.getPosition() + pathLength);
-            //player.position += pathLength;
-            player.setLap(player.getLap() - 1);
-            //player.lap--;
-        }
         board.getPath()[player.getPosition()].setOccupied(true);
     }
 }
