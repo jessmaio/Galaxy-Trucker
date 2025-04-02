@@ -12,6 +12,15 @@ public class SewerPipes extends Component {
         super("Sewer Pipes", icon, orientation, connectors);
     }
 
+    private SewerPipes(SewerPipes sewerPipes) {
+        super(sewerPipes);
+    }
+
+    @Override
+    public Component copy() {
+        return new SewerPipes(this);
+    }
+
     @Override
     public boolean testType(ComponentVisitor visitor) {
         return visitor.isDefault(this);

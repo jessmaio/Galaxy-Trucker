@@ -14,6 +14,14 @@ public abstract class Card {
         this.level = level;
     }
 
+    protected Card(Card card) {
+        this.name = card.getName();
+        this.icon = card.getIcon();
+        this.level = card.getGameLevel();
+    }
+
+    public abstract Card copy();
+
     public String getName() {
         return name;
     }

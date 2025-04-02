@@ -1,11 +1,13 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.model.components.Cabin;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class Spaceship {
     private final int startingRow;
@@ -13,48 +15,66 @@ public class Spaceship {
     private final Tile[][] tiles;
     private final String icon;
 
-    public Spaceship(int startingRow, int startingCol, int rows, int cols, String icon) {
+    public Spaceship(int startingRow, int startingCol, Tile[][] tiles, String icon) {
         this.startingRow = startingRow;
         this.startingCol = startingCol;
-        this.tiles = new Tile[rows][cols];
         this.icon = icon;
-    }
-
-    public Tile[][] getTiles() {
-        return tiles;
-    }
-
-    public int getStartingCol() {
-        return startingCol;
+        this.tiles = new Tile[tiles.length][tiles[0].length];
+        copyTilesStructure(tiles);
     }
 
     public int getStartingRow() {
         return startingRow;
     }
 
-    private Spaceship copyEmpty() {
-        Spaceship copy = new Spaceship(startingRow, startingCol, tiles.length, tiles[0].length, icon);
-        for (int i = 0; i < tiles.length; i++) {
-            for (int j = 0; j < tiles[i].length; j++) {
-                copy.tiles[i][j] = tiles[i][j].copy();
-            }
-        }
-        return copy;
+    public int getStartingCol() {
+        return startingCol;
     }
 
-    public List<Tile> checkIntegrity() {
-        List<Tile> checkIntegrityList = new ArrayList<>();
-        for (Tile[] tileRow : tiles) {
-            for (Tile tile : tileRow) {
-                if (!tile.checkIntegrity(tiles)) {
-                    checkIntegrityList.add(tile);
+    public String getIcon() {
+        return icon;
+    }
+
+    public Tile[][] getTiles() {
+        return tiles;
+    }
+
+    private void copyTilesStructure(Tile[][] tiles) {
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                this.tiles[i][j] = tiles[i][j].copy();
+            }
+        }
+    }
+
+    private Spaceship copyEmpty() {
+        return new Spaceship(startingRow, startingCol, tiles, icon);
+    }
+
+    public boolean checkIntegrity() {
+        for (Tile[] tilesRow : tiles) {
+            for (Tile tile : tilesRow) {
+                tile.setValid(true);
+            }
+        }
+
+        for (Tile[] tilesRow : tiles) {
+            for (Tile tile : tilesRow) {
+                tile.checkIntegrity(tiles);
+            }
+        }
+
+        for (Tile[] tilesRow : tiles) {
+            for (Tile tile : tilesRow) {
+                if (!tile.isValid()) {
+                    return false;
                 }
             }
         }
-        return checkIntegrityList;
+        return true;
     }
 
-    public List<Spaceship> getSpaceshipPieces(Player player) {
+    public List<Spaceship> getSpaceshipPieces(Player player, boolean needsCrew) {
         List<Spaceship> spaceshipPieces = new ArrayList<>();
         int[][] helperMatrix = new int[tiles.length][tiles[0].length];
         boolean stillComponents;
@@ -80,15 +100,35 @@ public class Spaceship {
             }
         } while (stillComponents);
 
-        //Only spaceships with human crew can be selected
+        //Only spaceships with human crew or with cabins to host them can be selected
+        List<Spaceship> removedSpaceshipPieces = new ArrayList<>();
+        List<Cabin> cabins = player.getController().getCabins();
         for (int i = 0; i < spaceshipPieces.size(); i++) {
-            int humansCount = player.getController().getCabins().stream()
-                    .flatMap((c) -> c.getCrew().stream())
-                    .filter((c) -> c.getCrewType() == CrewType.HUMAN)
-                    .mapToInt((c) -> 1).sum();
-            if (humansCount == 0) {
-                spaceshipPieces.remove(i);
+            boolean flaggedToRemove;
+            List<Component> spaceshipPieceComponents = Arrays.stream(spaceshipPieces.get(i).getTiles())
+                    .flatMap(Arrays::stream).map(Tile::getComponent).filter(Objects::nonNull).toList();
+            List<Cabin> cabinsInPiece = cabins.stream().filter(spaceshipPieceComponents::contains).toList();
+            if (needsCrew) {
+                flaggedToRemove = cabinsInPiece.stream()
+                        .flatMap((c) -> c.getCrew().stream())
+                        .anyMatch((c) -> c.getCrewType() == CrewType.HUMAN);
+            }
+            else {
+                flaggedToRemove = cabinsInPiece.isEmpty();
+            }
+            if (flaggedToRemove) {
+                removedSpaceshipPieces.add(spaceshipPieces.remove(i));
                 i--;
+            }
+        }
+        for (Spaceship spaceshipPiece : removedSpaceshipPieces) {
+            for (Tile[] tileRow : spaceshipPiece.getTiles()) {
+                for (Tile tile : tileRow) {
+                    Component component = tile.removeComponent(tiles);
+                    if (component != null) {
+                        player.discardComponent(component.getRow(), component.getColumn());
+                    }
+                }
             }
         }
         return spaceshipPieces;

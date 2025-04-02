@@ -27,6 +27,20 @@ public class Cabin extends Component {
         this.canHouse.add(CrewType.HUMAN);
     }
 
+    private Cabin(Cabin cabin) {
+        super(cabin);
+        this.cabinType = cabin.cabinType;
+        this.housingSpace = cabin.housingSpace;
+        this.crew = new Crew[2];
+        this.canHouse = new HashSet<>();
+        this.canHouse.add(CrewType.HUMAN);
+    }
+
+    @Override
+    public Component copy() {
+        return new Cabin(this);
+    }
+
     public boolean isCentral() {
         return cabinType.equals("Central");
     }

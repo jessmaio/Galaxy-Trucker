@@ -8,6 +8,7 @@ import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SmugglersCard extends Card {
@@ -22,6 +23,38 @@ public class SmugglersCard extends Card {
         this.requiredFirepower = requiredFirepower;
         this.goodLoss = goodLoss;
         this.goods = goods;
+    }
+
+    private SmugglersCard(SmugglersCard card) {
+        super(card);
+        this.flightDays = card.flightDays;
+        this.requiredFirepower = card.requiredFirepower;
+        this.goodLoss = card.goodLoss;
+        this.goods = new ArrayList<>();
+        for (Good g : card.goods) {
+            this.goods.add(g.copy());
+        }
+    }
+
+    @Override
+    public Card copy() {
+        return new SmugglersCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public int getRequiredFirepower() {
+        return requiredFirepower;
+    }
+
+    public int getGoodLoss() {
+        return goodLoss;
+    }
+
+    public List<Good> getGoods() {
+        return goods;
     }
 
     @Override

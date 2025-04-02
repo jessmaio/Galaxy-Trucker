@@ -28,6 +28,19 @@ public class CargoHold extends Component {
         this.goods = new Good[maxCapacity];
     }
 
+    private CargoHold(CargoHold cargoHold) {
+        super(cargoHold);
+        this.cargoHoldType = cargoHold.cargoHoldType;
+        this.maxCapacity = cargoHold.maxCapacity;
+        this.capacity = 0;
+        this.goods = new Good[cargoHold.maxCapacity];
+    }
+
+    @Override
+    public Component copy() {
+        return new CargoHold(this);
+    }
+
     public int getMaxCapacity() {
         return maxCapacity;
     }

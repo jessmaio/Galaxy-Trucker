@@ -16,6 +16,30 @@ public class AbandonedShipCard extends Card {
         this.crewLost = crewLost;
     }
 
+    private AbandonedShipCard(AbandonedShipCard card) {
+        super(card);
+        this.flightDays = card.flightDays;
+        this.credits = card.credits;
+        this.crewLost = card.crewLost;
+    }
+
+    @Override
+    public Card copy() {
+        return new AbandonedShipCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    public int getCrewLost() {
+        return crewLost;
+    }
+
     @Override
     public void discover (Game game) {
         for (Player p : game.getPlayers()) {

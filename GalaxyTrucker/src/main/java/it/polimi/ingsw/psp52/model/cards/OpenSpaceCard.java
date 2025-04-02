@@ -11,6 +11,15 @@ public class OpenSpaceCard extends Card {
         super(name, icon, level);
     }
 
+    private OpenSpaceCard(OpenSpaceCard card) {
+        super(card);
+    }
+
+    @Override
+    public Card copy() {
+        return new OpenSpaceCard(this);
+    }
+
     @Override
     public void discover(Game game){
         for (Player p : game.getPlayers()){

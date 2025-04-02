@@ -18,6 +18,22 @@ public class IncomingFire {
         this.file = file;
     }
 
+    public IncomingFire copy() {
+        return new IncomingFire(this.incomingFireType, this.direction, this.file);
+    }
+
+    public IncomingFireType getIncomingFireType() {
+        return incomingFireType;
+    }
+
+    public Direction getDirection() {
+        return direction;
+    }
+
+    public Integer getFile() {
+        return file;
+    }
+
     public void setFile(Integer file) {
         this.file = file;
     }

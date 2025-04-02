@@ -4,6 +4,7 @@ import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MeteorsCard extends Card {
@@ -12,6 +13,23 @@ public class MeteorsCard extends Card {
     public MeteorsCard(String name, String icon, GameLevel level, List<IncomingFire> meteors) {
         super(name, icon, level);
         this.meteors = meteors;
+    }
+
+    private MeteorsCard(MeteorsCard card) {
+        super(card);
+        this.meteors = new ArrayList<>();
+        for (IncomingFire incomingFire : card.meteors) {
+            this.meteors.add(incomingFire.copy());
+        }
+    }
+
+    @Override
+    public Card copy() {
+        return new MeteorsCard(this);
+    }
+
+    private List<IncomingFire> getMeteors() {
+        return meteors;
     }
 
     @Override

@@ -29,6 +29,22 @@ public abstract class Component {
         this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
     }
 
+    protected Component(Component component) {
+        this.name = component.getName();
+        this.icon = component.getIcon();
+        this.discovered = component.isDiscovered();
+        this.orientation = component.getOrientation();
+        this.connected = component.isConnected();
+        this.row = component.getRow();
+        this.column = component.getColumn();
+        this.connectors = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            this.connectors.put(direction, component.getConnectors().get(direction).copy());
+        }
+    }
+
+    public abstract Component copy();
+
     public String getName() {
         return name;
     }
@@ -104,25 +120,29 @@ public abstract class Component {
         connected = true;
     }
 
-    public boolean checkIntegrity(Tile[][] tiles) {
-        return checkGeneralConstraints(tiles) && checkSpecificConstraints(tiles);
+    public void checkIntegrity(Tile[][] tiles) {
+        checkGeneralConstraints(tiles);
+        if (tiles[row][column].isValid()) {
+            checkSpecificConstraints(tiles);
+        }
     }
 
-    protected boolean checkGeneralConstraints(Tile[][] tiles) {
+    protected void checkGeneralConstraints(Tile[][] tiles) {
         // Removes errors on edge cases
         if (tiles == null || tiles.length == 0 || tiles[0].length == 0) {
-            return true;
+            return;
         }
 
         // Iterate through every side
         for (Direction direction: connectors.keySet()) {
-            if (!canConnect(tiles, direction)) return false;
+            if (!canConnect(tiles, direction)) {
+                tiles[row][column].setValid(false);
+            }
         }
-        return true;
     }
 
-    protected boolean checkSpecificConstraints(Tile[][] tiles) {
-        return true;
+    protected void checkSpecificConstraints(Tile[][] tiles) {
+        tiles[row][column].setValid(true);
     }
 
     private boolean canConnect(Tile[][] tiles, Direction direction) {

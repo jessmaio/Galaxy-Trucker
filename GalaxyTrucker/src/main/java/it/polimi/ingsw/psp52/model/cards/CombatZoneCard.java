@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CombatZoneCard extends Card {
@@ -18,6 +19,33 @@ public class CombatZoneCard extends Card {
         this.flightDays = flightDays;
         this.resourceLoss = resourceLoss;
         this.incomingFire = incomingFires;
+    }
+
+    private CombatZoneCard(CombatZoneCard card) {
+        super(card);
+        this.flightDays = card.getFlightDays();
+        this.resourceLoss = card.getResourceLoss();
+        this.incomingFire = new ArrayList<>();
+        for (IncomingFire incomingFire : card.getIncomingFire()) {
+            this.incomingFire.add(incomingFire.copy());
+        }
+    }
+
+    @Override
+    public Card copy() {
+        return new CombatZoneCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public int getResourceLoss() {
+        return resourceLoss;
+    }
+
+    public List<IncomingFire> getIncomingFire() {
+        return incomingFire;
     }
 
     private Player crewCriterion(List<Player> players) {

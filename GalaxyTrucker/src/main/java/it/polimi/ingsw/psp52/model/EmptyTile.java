@@ -6,6 +6,11 @@ public class EmptyTile extends Tile {
     }
 
     @Override
+    protected void setPlaceable(boolean placeable) {
+
+    }
+
+    @Override
     public Tile copy() {
         return new EmptyTile(getRow(), getColumn());
     }

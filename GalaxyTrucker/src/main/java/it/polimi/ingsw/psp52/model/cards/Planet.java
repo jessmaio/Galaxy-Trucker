@@ -2,18 +2,33 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.resources.Good;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Planet {
     private final int id;
     private final String icon;
     private final List<Good> goods;
-    private boolean occupied=false;
+    private boolean occupied = false;
 
     public Planet(int id, String icon, List<Good> goods) {
         this.id = id;
         this.icon = icon;
         this.goods = goods;
+    }
+
+    private Planet(Planet planet) {
+        this.id = planet.id;
+        this.icon = planet.icon;
+        this.goods = new ArrayList<>();
+        for (Good g : planet.goods) {
+            this.goods.add(g.copy());
+        }
+        this.occupied = false;
+    }
+
+    public Planet copy() {
+        return new Planet(this);
     }
 
     public int getId() {

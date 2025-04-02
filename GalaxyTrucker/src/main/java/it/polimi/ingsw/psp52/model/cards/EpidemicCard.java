@@ -12,6 +12,15 @@ public class EpidemicCard extends Card {
         super(name, icon, level);
     }
 
+    private EpidemicCard(EpidemicCard card) {
+        super(card);
+    }
+
+    @Override
+    public Card copy() {
+        return new EpidemicCard(this);
+    }
+
     @Override
     public void discover(Game game) {
         for (Player p : game.getPlayers()) {

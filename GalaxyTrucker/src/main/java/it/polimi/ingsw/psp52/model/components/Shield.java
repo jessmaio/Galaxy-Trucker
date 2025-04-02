@@ -22,6 +22,19 @@ public class Shield extends Component {
         this.requiredCharge = requiredCharge;
     }
 
+    private Shield(Shield shield) {
+        super(shield);
+        for (Direction direction : Direction.values()) {
+            this.shieldedDirections.put(direction, shield.shieldedDirections.get(direction));
+        }
+        this.requiredCharge = shield.requiredCharge;
+    }
+
+    @Override
+    public Component copy() {
+        return new Shield(this);
+    }
+
     private boolean alwaysActive() {
         return requiredCharge == 0;
     }

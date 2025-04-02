@@ -22,6 +22,19 @@ public class Cannon extends Component {
         this.requiredCharge = requiredCharge;
     }
 
+    private Cannon(Cannon cannon) {
+        super(cannon);
+        for (Direction direction : Direction.values()) {
+            firepower.put(direction, cannon.firepower.get(direction));
+        }
+        this.requiredCharge = cannon.requiredCharge;
+    }
+
+    @Override
+    public Component copy() {
+        return new Cannon(this);
+    }
+
     public float getFirepower(Player player) {
         if (activate(player)) {
             return firepower.get(getOrientation());
@@ -34,8 +47,15 @@ public class Cannon extends Component {
     }
 
     @Override
-    protected boolean checkSpecificConstraints(Tile[][] tiles) {
-        return getNeighborComponent(tiles, getOrientation()) == null;
+    protected void checkSpecificConstraints(Tile[][] tiles) {
+        Component neighbor = getNeighborComponent(tiles, getOrientation());
+        if (neighbor == null) {
+            tiles[getRow()][getColumn()].setValid(true);
+        }
+        else {
+            tiles[getRow()][getColumn()].setValid(false);
+            tiles[neighbor.getRow()][neighbor.getColumn()].setValid(false);
+        }
     }
 
     private boolean alwaysActive() {

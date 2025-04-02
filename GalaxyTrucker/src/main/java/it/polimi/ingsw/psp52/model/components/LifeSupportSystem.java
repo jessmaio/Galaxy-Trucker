@@ -17,6 +17,16 @@ public class LifeSupportSystem extends Component {
         this.alienType = alienType;
     }
 
+    private LifeSupportSystem(LifeSupportSystem lifeSupportSystem) {
+        super(lifeSupportSystem);
+        this.alienType = lifeSupportSystem.alienType;
+    }
+
+    @Override
+    public Component copy() {
+        return new LifeSupportSystem(this);
+    }
+
     public CrewType getAlienType() {
         return alienType;
     }

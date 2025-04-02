@@ -22,6 +22,17 @@ public class Engine extends Component {
         this.requiredCharge = requiredCharge;
     }
 
+    private Engine(Engine engine) {
+        super(engine);
+        this.enginePower = engine.enginePower;
+        this.requiredCharge = engine.requiredCharge;
+    }
+
+    @Override
+    public Component copy() {
+        return new Engine(this);
+    }
+
     public int getEnginePower(Player player) {
         if (activate(player)) {
             return enginePower;
@@ -34,8 +45,19 @@ public class Engine extends Component {
     }
 
     @Override
-    protected boolean checkSpecificConstraints(Tile[][] tiles) {
-        return getOrientation() == Direction.DOWN && getNeighborComponent(tiles, getOrientation()) == null;
+    protected void checkSpecificConstraints(Tile[][] tiles) {
+        if (getOrientation() != Direction.DOWN) {
+            tiles[getRow()][getColumn()].setValid(false);
+            return;
+        }
+        Component neighbor = getNeighborComponent(tiles, getOrientation());
+        if (neighbor == null) {
+            tiles[getRow()][getColumn()].setValid(true);
+        }
+        else {
+            tiles[getRow()][getColumn()].setValid(false);
+            tiles[neighbor.getRow()][neighbor.getColumn()].setValid(false);
+        }
     }
 
     private boolean alwaysActive() {
