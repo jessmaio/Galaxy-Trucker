@@ -13,7 +13,8 @@ public class StardustCard extends Card {
 
     @Override
     public void discover(Game game) {
-        for (Player p : game.getPlayers()) {
+        for (int i = game.getPlayers().size() - 1; i >= 0; i--) {
+            Player p = game.getPlayers().get(i);
             int flightDays = 0;
             for (Tile[] tileRow : p.getSpaceship().getTiles()) {
                 for (Tile tile : tileRow) {

@@ -18,7 +18,7 @@ public class EpidemicCard extends Card {
             List<Cabin> cabins = p.getController().getCabins();
             for (Cabin c1 : cabins) {
                 for (Cabin c2 : cabins) {
-                    if (c1.isConnectedTo(c2)) {
+                    if (c1.isConnectedTo(c2) && !c2.getCrew().isEmpty()) {
                         c1.removeCrew(c1.getCrew().size() - 1);
                     }
                 }

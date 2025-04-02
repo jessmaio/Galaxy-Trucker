@@ -31,7 +31,15 @@ public class Crew extends Resource {
         // Lo fa sommando il numero di membri presenti in ogni Cabin
 
         return player.getController().getCabins().stream()
-                .map(c -> c.getCrew().size()).toList().size();
+                .mapToInt(c -> c.getCrew().size()).sum();
+    }
+
+    public int countSpecificType(Player player) {
+        // Ottiene il numero di membri dell'equipaggio presenti nella nave
+        // Lo fa sommando il numero di membri presenti in ogni Cabin
+
+        return player.getController().getCabins().stream()
+                .flatMap(c -> c.getCrew().stream()).filter(c -> c.getCrewType() == crewType).mapToInt(_ -> 1).sum();
     }
 
     @Override
@@ -60,7 +68,6 @@ public class Crew extends Resource {
             player.abandonTrip();
             return;
         }
-
         for (int i = 0; i < quantity; i++) {
             if (!player.addRevokedResource(new Crew(CrewType.ANY, 0))) {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");

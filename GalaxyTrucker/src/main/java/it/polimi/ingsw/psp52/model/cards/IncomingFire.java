@@ -34,7 +34,7 @@ public class IncomingFire {
         switch (direction) {
             case UP:
                 for (int row = 0; row < tiles.length; row++) {
-                    if (tiles[row][file] != null) {
+                    if (tiles[row][file].getComponent() != null) {
                         impactTile = tiles[row][file];
                         r = row;
                         c = file;
@@ -44,7 +44,7 @@ public class IncomingFire {
                 break;
             case DOWN:
                 for (int row = tiles.length - 1; row >= 0; row--) {
-                    if (tiles[row][file] != null) {
+                    if (tiles[row][file].getComponent() != null) {
                         impactTile = tiles[row][file];
                         r = row;
                         c = file;
@@ -54,7 +54,7 @@ public class IncomingFire {
                 break;
             case LEFT:
                 for (int column = 0; column < tiles[0].length; column++) {
-                    if (tiles[file][column] != null) {
+                    if (tiles[file][column].getComponent() != null) {
                         impactTile = tiles[file][column];
                         r = file;
                         c = column;
@@ -64,7 +64,7 @@ public class IncomingFire {
                 break;
             case RIGHT:
                 for (int column = tiles[0].length - 1; column >= 0; column--) {
-                    if (tiles[file][column] != null) {
+                    if (tiles[file][column].getComponent() != null) {
                         impactTile = tiles[file][column];
                         r = file;
                         c = column;

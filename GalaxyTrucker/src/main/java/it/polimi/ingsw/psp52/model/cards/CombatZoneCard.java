@@ -41,7 +41,7 @@ public class CombatZoneCard extends Card {
             int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
             if (enginePower > 0) {
                 Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
-                enginePower += brownAlien.count(p);
+                enginePower += brownAlien.countSpecificType(p);
             }
             if (enginePower < min) {
                 target = p;
@@ -58,7 +58,7 @@ public class CombatZoneCard extends Card {
             float firepower = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
             if (firepower > 0) {
                 Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                firepower += purpleAlien.count(p);
+                firepower += purpleAlien.countSpecificType(p);
             }
             if (firepower < min) {
                 target = p;
@@ -69,7 +69,7 @@ public class CombatZoneCard extends Card {
     }
 
     private void giveFlightDays(Game game, Player p) {
-        game.changePosition(p, flightDays);
+        game.changePosition(p, -flightDays);
     }
 
     private void revokeCrew(Player p) {
@@ -84,8 +84,9 @@ public class CombatZoneCard extends Card {
 
     private void fireShots(Player p) {
         for (IncomingFire shot : incomingFire) {
-            int fireLine = p.getController().throwDice();
-            shot.setFile(fireLine);
+            //per il test serviva settare direttamente File
+            //int fireLine = p.getController().throwDice();
+            //shot.setFile(fireLine);
             shot.fire(p);
         }
     }

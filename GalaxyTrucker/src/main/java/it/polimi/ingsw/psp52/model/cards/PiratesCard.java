@@ -28,7 +28,7 @@ public class PiratesCard extends Card {
             double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
             if (firepower > 0) {
                 Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                firepower += purpleAlien.count(p);
+                firepower += purpleAlien.countSpecificType(p);
             }
             if (firepower > requiredFirepower) {
                 game.changePosition(p, -flightDays);
