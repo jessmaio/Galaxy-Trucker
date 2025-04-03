@@ -119,7 +119,7 @@ class PiratesCardTest {
                     double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
                     if (firepower > 0) {
                         Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.countSpecificType(p);
+                        firepower += purpleAlien.count(p);
                     }
                     if (firepower > requiredFirepower) {
                         game.changePosition(p, -flightDays);
@@ -166,7 +166,7 @@ class PiratesCardTest {
                     double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
                     if (firepower > 0) {
                         Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.countSpecificType(p);
+                        firepower += purpleAlien.count(p);
                     }
                     if (firepower > requiredFirepower) {
                         game.changePosition(p, -flightDays);
@@ -219,7 +219,7 @@ class PiratesCardTest {
                     double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
                     if (firepower > 0) {
                         Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.countSpecificType(p);
+                        firepower += purpleAlien.count(p);
                     }
                     if (firepower > requiredFirepower) {
                         game.changePosition(p, -flightDays);
@@ -272,7 +272,7 @@ class PiratesCardTest {
                     double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
                     if (firepower > 0) {
                         Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.countSpecificType(p);
+                        firepower += purpleAlien.count(p);
                     }
                     if (firepower > requiredFirepower) {
                         game.changePosition(p, -flightDays);

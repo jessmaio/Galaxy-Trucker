@@ -15,7 +15,6 @@ public class IncomingFire {
     public IncomingFire(IncomingFireType incomingFireType, Direction direction, int file) {
         this.incomingFireType = incomingFireType;
         this.direction = direction;
-        this.file = file;
     }
 
     public void setFile(Integer file) {

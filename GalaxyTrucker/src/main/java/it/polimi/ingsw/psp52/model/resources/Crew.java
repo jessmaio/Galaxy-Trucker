@@ -31,16 +31,10 @@ public class Crew extends Resource {
         // Lo fa sommando il numero di membri presenti in ogni Cabin
 
         return player.getController().getCabins().stream()
-                .mapToInt(c -> c.getCrew().size()).sum();
+                .flatMap(c -> c.getCrew().stream()).
+                filter(c -> crewType == CrewType.ANY || c.getCrewType() == crewType).mapToInt(_ -> 1).sum();
     }
 
-    public int countSpecificType(Player player) {
-        // Ottiene il numero di membri dell'equipaggio presenti nella nave
-        // Lo fa sommando il numero di membri presenti in ogni Cabin
-
-        return player.getController().getCabins().stream()
-                .flatMap(c -> c.getCrew().stream()).filter(c -> c.getCrewType() == crewType).mapToInt(_ -> 1).sum();
-    }
 
     @Override
     public void grant(Player player, int quantity) {

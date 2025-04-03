@@ -17,7 +17,7 @@ public class OpenSpaceCard extends Card {
             int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
             if (enginePower > 0) {
                 Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
-                enginePower += brownAlien.countSpecificType(p);
+                enginePower += brownAlien.count(p);
             }
             if (enginePower == 0) {
                 p.abandonTrip();

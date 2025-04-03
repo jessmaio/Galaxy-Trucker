@@ -41,7 +41,7 @@ public class CombatZoneCard extends Card {
             int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
             if (enginePower > 0) {
                 Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
-                enginePower += brownAlien.countSpecificType(p);
+                enginePower += brownAlien.count(p);
             }
             if (enginePower < min) {
                 target = p;
@@ -58,7 +58,7 @@ public class CombatZoneCard extends Card {
             float firepower = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
             if (firepower > 0) {
                 Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                firepower += purpleAlien.countSpecificType(p);
+                firepower += purpleAlien.count(p);
             }
             if (firepower < min) {
                 target = p;
