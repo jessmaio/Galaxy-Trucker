@@ -130,7 +130,7 @@ class AbandonedStationCardTest {
 
     @Test
     void testFirstPlayerPositive(){
-        abandonedStationCard = new AbandonedStationCard("ABANDONED STATION", "AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 5, goods);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 5, goods);
         abandonedStationCard.discover(game);
         assertAll(
                 () -> assertEquals(5, game.getPlayers().get(0).getPosition()),
@@ -142,7 +142,7 @@ class AbandonedStationCardTest {
 
     @Test
     void testFirstPlayerNegativeAndSecondPlayerPositive(){
-        abandonedStationCard = new AbandonedStationCard("ABANDONED STATION", "AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 7, goods);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 7, goods);
         abandonedStationCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -154,7 +154,7 @@ class AbandonedStationCardTest {
 
     @Test
     void testAllNegative(){
-        abandonedStationCard = new AbandonedStationCard("ABANDONED STATION", "AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 9, goods);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 9, goods);
         abandonedStationCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -166,7 +166,7 @@ class AbandonedStationCardTest {
 
     @Test
     void testFirstPlayerLimit(){
-        abandonedStationCard = new AbandonedStationCard("ABANDONED STATION", "AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 6, goods);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 6, goods);
         abandonedStationCard.discover(game);
         assertAll(
                 () -> assertEquals(5, game.getPlayers().get(0).getPosition()),
@@ -178,7 +178,7 @@ class AbandonedStationCardTest {
 
     @Test
     void testSecondPlayerLimit(){
-        abandonedStationCard = new AbandonedStationCard("ABANDONED STATION", "AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 8, goods);
+        abandonedStationCard = new AbandonedStationCard("AbandonedStationIcon", GameLevel.FIRST_FLIGHT, 1, 8, goods);
         abandonedStationCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),

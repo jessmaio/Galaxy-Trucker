@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EpidemicCardTest {
     Game game;
-    EpidemicCard epidemicCard = new EpidemicCard("EPIDEMIC", "EpidemicIcon", GameLevel.FIRST_FLIGHT);
+    EpidemicCard epidemicCard = new EpidemicCard("EpidemicIcon", GameLevel.FIRST_FLIGHT);
 
     @BeforeEach
     void setUp() {
@@ -146,7 +146,7 @@ class EpidemicCardTest {
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(2, crew.count(game.getPlayers().get(0))),
+                () -> assertEquals(1, crew.count(game.getPlayers().get(0))),
                 () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
         );
     }

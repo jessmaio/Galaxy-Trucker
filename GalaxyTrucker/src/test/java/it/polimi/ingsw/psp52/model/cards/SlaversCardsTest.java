@@ -130,7 +130,7 @@ class SlaversCardsTest {
 
     @Test
     void testFirstPositive() {
-        slaversCards = new SlaversCards("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
+        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
         slaversCards.discover(game);
         assertAll(
                 () -> assertEquals(3, game.getPlayers().get(0).getPosition()),
@@ -144,7 +144,7 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondPositive() {
-        slaversCards = new SlaversCards("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
+        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
         slaversCards.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -158,7 +158,7 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondNegative() {
-        slaversCards = new SlaversCards("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
+        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
         slaversCards.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -172,7 +172,7 @@ class SlaversCardsTest {
 
     @Test
     void testFirstDrawAndSecondPositive() {
-        slaversCards = new SlaversCards("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
+        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
         slaversCards.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -186,7 +186,7 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondDraw() {
-        slaversCards = new SlaversCards("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
+        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
         slaversCards.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),

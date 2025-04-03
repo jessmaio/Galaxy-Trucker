@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OpenSpaceCardTest {
     Game game;
-    OpenSpaceCard openSpaceCard = new OpenSpaceCard("OPEN SPACE", "OpenSpaceIcon", GameLevel.FIRST_FLIGHT);
+    OpenSpaceCard openSpaceCard = new OpenSpaceCard("OpenSpaceIcon", GameLevel.FIRST_FLIGHT);
     EnumMap<Direction, Connector> connectors;
 
     @BeforeEach

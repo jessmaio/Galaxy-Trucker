@@ -11,8 +11,8 @@ public class PlanetsCard extends Card {
     private final int flightDays;
     private final List<Planet> planets;
 
-    public PlanetsCard(String name, String icon, GameLevel level, int flightDays, List<Planet> planets) {
-        super(name, icon, level);
+    public PlanetsCard(String icon, GameLevel level, int flightDays, List<Planet> planets) {
+        super("Planets", icon, level);
         this.flightDays = flightDays;
         this.planets = planets;
     }

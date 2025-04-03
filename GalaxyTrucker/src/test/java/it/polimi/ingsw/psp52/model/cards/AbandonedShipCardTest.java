@@ -105,7 +105,7 @@ class AbandonedShipCardTest {
 
     @Test
     void testFirstPlayerPositive() {
-        abandonedShipCard = new AbandonedShipCard("ABANDONED SHIP", "AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 3);
+        abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 3);
         abandonedShipCard.discover(game);
         assertAll(
                 () -> assertEquals(4, game.getPlayers().get(0).getCredits()),
@@ -119,7 +119,7 @@ class AbandonedShipCardTest {
 
     @Test
     void testFirstPlayerNegativeAndSecondPositive() {
-        abandonedShipCard = new AbandonedShipCard("ABANDONED SHIP", "AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 7);
+        abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 7);
         abandonedShipCard.discover(game);
         assertAll(
                 () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
@@ -133,7 +133,7 @@ class AbandonedShipCardTest {
 
     @Test
     void testFirstAndSecondPlayerNegative() {
-        abandonedShipCard = new AbandonedShipCard("ABANDONED SHIP", "AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 9);
+        abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 9);
         abandonedShipCard.discover(game);
         assertAll(
                 () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
@@ -147,7 +147,7 @@ class AbandonedShipCardTest {
 
     @Test
     void testFirstPlayerLimit() {
-        abandonedShipCard = new AbandonedShipCard("ABANDONED SHIP", "AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 6);
+        abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 6);
         abandonedShipCard.discover(game);
         assertAll(
                 () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
@@ -161,7 +161,7 @@ class AbandonedShipCardTest {
 
     @Test
     void testSecondPlayerLimit() {
-        abandonedShipCard = new AbandonedShipCard("ABANDONED SHIP", "AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 8);
+        abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 8);
         abandonedShipCard.discover(game);
         assertAll(
                 () -> assertEquals(0, game.getPlayers().get(0).getCredits()),

@@ -93,9 +93,11 @@ class PiratesCardTest {
 
     @Test
     void testFirstPositive() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, 3));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 2));
-        PiratesCard piratesCardTestOverride = new PiratesCard("PIRATES", "PiratesIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, incomingFire);
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.get(0).setFile(3);
+        incomingFire.get(1).setFile(2);
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, incomingFire);
         piratesCardTestOverride.discover(game);
         assertAll(
                 () -> assertEquals(3, game.getPlayers().get(0).getPosition()),
@@ -107,12 +109,14 @@ class PiratesCardTest {
 
     @Test
     void testFirstNegativeAndSecondPositive() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, 3));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 2));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.get(0).setFile(3);
+        incomingFire.get(1).setFile(2);
         int flightDays = 2;
         int requiredFirepower = 4;
         int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PIRATES", "PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
             @Override
             public void discover(Game game) {
                 for (Player p : game.getPlayers()) {
@@ -154,12 +158,14 @@ class PiratesCardTest {
 
     @Test
     void testFirstNegativeAndSecondNegative() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, 3));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 2));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.get(0).setFile(3);
+        incomingFire.get(1).setFile(2);
         int flightDays = 2;
         int requiredFirepower = 7;
         int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PIRATES", "PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
             @Override
             public void discover(Game game) {
                 for (Player p : game.getPlayers()) {
@@ -207,12 +213,14 @@ class PiratesCardTest {
 
     @Test
     void testFirstDrawAndSecondPositive() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, 3));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 2));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.get(0).setFile(3);
+        incomingFire.get(1).setFile(2);
         int flightDays = 2;
         int requiredFirepower = 3;
         int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PIRATES", "PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
             @Override
             public void discover(Game game) {
                 for (Player p : game.getPlayers()) {
@@ -260,12 +268,14 @@ class PiratesCardTest {
 
     @Test
     void testFirstNegativeAndSecondDraw() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, 3));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 2));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.get(0).setFile(3);
+        incomingFire.get(1).setFile(2);
         int flightDays = 2;
         int requiredFirepower = 5;
         int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PIRATES", "PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
             @Override
             public void discover(Game game) {
                 for (Player p : game.getPlayers()) {

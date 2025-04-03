@@ -7,8 +7,8 @@ import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.Component;
 
 public class StardustCard extends Card {
-    public StardustCard(String name, String icon, GameLevel level) {
-        super(name, icon, level);
+    public StardustCard(String icon, GameLevel level) {
+        super("Stardust", icon, level);
     }
 
     @Override

@@ -60,10 +60,12 @@ class MeteorsCardTest {
 
     @Test
     void testAllExposedConnectors() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP, 3));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 3));
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
+        meteors.get(0).setFile(3);
+        meteors.get(1).setFile(3);
 
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("METEORS", "meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
+        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
@@ -97,8 +99,9 @@ class MeteorsCardTest {
 
     @Test
     void testShieldPositive() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 3));
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("METEORS", "meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
+        meteors.get(0).setFile(3);
+        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
@@ -135,8 +138,9 @@ class MeteorsCardTest {
 
     @Test
     void testShieldNegative() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP, 3));
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("METEORS", "meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
+        meteors.get(0).setFile(3);
+        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
@@ -173,10 +177,11 @@ class MeteorsCardTest {
 
     @Test
     void testNotExposedConnectorsPositive() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 3));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 3));
-
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("METEORS", "meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
+        meteors.get(0).setFile(3);
+        meteors.get(1).setFile(3);
+        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
@@ -205,10 +210,11 @@ class MeteorsCardTest {
 
     @Test
     void testNotExposedConnectorsNegative() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 3));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP, 3));
-
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("METEORS", "meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
+        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
+        meteors.get(0).setFile(3);
+        meteors.get(1).setFile(3);
+        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {

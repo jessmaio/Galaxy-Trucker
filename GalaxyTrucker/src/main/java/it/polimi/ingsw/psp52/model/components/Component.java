@@ -158,10 +158,10 @@ public abstract class Component {
 
     public boolean isConnectedTo(Component other) {
         if (other == null) return false;
-        return (row == other.getRow() - 1 && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
-                (row == other.getRow() + 1 && connectors.get(Direction.UP).isConnected(other.getConnectors().get(Direction.DOWN))) ||
-                (column == other.getColumn() - 1 && connectors.get(Direction.RIGHT).isConnected(other.getConnectors().get(Direction.LEFT))) ||
-                (column == other.getColumn() + 1 && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
+        return (row == other.getRow() - 1 && column == other.getColumn() && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
+                (row == other.getRow() + 1 && column == other.getColumn() && connectors.get(Direction.UP).isConnected(other.getConnectors().get(Direction.DOWN))) ||
+                (column == other.getColumn() - 1 && row == other.getRow() && connectors.get(Direction.RIGHT).isConnected(other.getConnectors().get(Direction.LEFT))) ||
+                (column == other.getColumn() + 1 && row == other.getRow() && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
     }
 
     public abstract boolean testType(ComponentVisitor visitor);

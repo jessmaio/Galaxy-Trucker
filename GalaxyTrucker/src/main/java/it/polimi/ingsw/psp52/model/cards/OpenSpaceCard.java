@@ -7,8 +7,8 @@ import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
 public class OpenSpaceCard extends Card {
-    public OpenSpaceCard(String name, String icon, GameLevel level) {
-        super(name, icon, level);
+    public OpenSpaceCard(String icon, GameLevel level) {
+        super("Open Space", icon, level);
     }
 
     @Override

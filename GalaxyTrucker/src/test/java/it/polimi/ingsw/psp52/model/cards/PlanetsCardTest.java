@@ -74,7 +74,7 @@ class PlanetsCardTest {
 
     @Test
     void testAllOk() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 for (Player p : game.getPlayers()) {
@@ -108,7 +108,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoFirst() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -151,7 +151,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoSecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -195,7 +195,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoThird() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -238,7 +238,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoFirstAndSecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -281,7 +281,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoFirstAndThird() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -324,7 +324,7 @@ class PlanetsCardTest {
 
     @Test
     void testNoFirstAndFourth() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -367,7 +367,7 @@ class PlanetsCardTest {
 
     @Test
     void testOnlyFirst() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -410,7 +410,7 @@ class PlanetsCardTest {
 
     @Test
     void testOnlySecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;
@@ -453,7 +453,7 @@ class PlanetsCardTest {
 
     @Test
     void testOnlyFourth() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
+        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, null){
             @Override
             public void discover(Game game){
                 int choice;

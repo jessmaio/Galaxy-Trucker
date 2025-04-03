@@ -12,7 +12,7 @@ public class IncomingFire {
     private final Direction direction;
     private Integer file;
 
-    public IncomingFire(IncomingFireType incomingFireType, Direction direction, int file) {
+    public IncomingFire(IncomingFireType incomingFireType, Direction direction) {
         this.incomingFireType = incomingFireType;
         this.direction = direction;
     }

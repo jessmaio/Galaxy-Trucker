@@ -134,7 +134,7 @@ class SmugglersCardTest {
 
     @Test
     void testFirstPlayerPositive() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 2, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 2, 2, goods);
         smugglersCard.discover(game);
         assertAll(
                 () -> assertEquals(5, game.getPlayers().get(0).getPosition()),
@@ -148,7 +148,7 @@ class SmugglersCardTest {
 
     @Test
     void testFirstPlayerNegativeAndSecondPlayerPositive() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 4, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 4, 2, goods);
         smugglersCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -162,7 +162,7 @@ class SmugglersCardTest {
 
     @Test
     void testAllNegative() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 6, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 6, 2, goods);
         smugglersCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -176,7 +176,7 @@ class SmugglersCardTest {
 
     @Test
     void testFirstPlayerDrawAndSecondPlayerPositive() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
         smugglersCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
@@ -190,7 +190,7 @@ class SmugglersCardTest {
 
     @Test
     void testFirstPlayerDrawAndSecondPlayerNegative() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
         for(int i = 3; i < 6; i++){
             game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("sewerPipesIcon", Direction.UP, connectors), true);
         }
@@ -207,7 +207,7 @@ class SmugglersCardTest {
 
     @Test
     void testSecondPlayerDraw() {
-        smugglersCard = new SmugglersCard("SMUGGLERS", "SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 5, 2, goods);
+        smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 5, 2, goods);
         smugglersCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getPlayers().get(0).getPosition()),

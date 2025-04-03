@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StardustCardTest {
     Game game;
-    StardustCard stardustCard = new StardustCard("STARDUST", "StardustIcon", GameLevel.FIRST_FLIGHT);
+    StardustCard stardustCard = new StardustCard("StardustIcon", GameLevel.FIRST_FLIGHT);
     EnumMap<Direction, Connector> connectors;
 
     @BeforeEach

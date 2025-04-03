@@ -8,8 +8,8 @@ import it.polimi.ingsw.psp52.model.components.Cabin;
 import java.util.List;
 
 public class EpidemicCard extends Card {
-    public EpidemicCard(String name, String icon, GameLevel level) {
-        super(name, icon, level);
+    public EpidemicCard(String icon, GameLevel level) {
+        super("Epidemic", icon, level);
     }
 
     @Override

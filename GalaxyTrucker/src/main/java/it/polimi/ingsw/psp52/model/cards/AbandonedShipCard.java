@@ -9,8 +9,8 @@ public class AbandonedShipCard extends Card {
     private final int credits;
     private final int crewLost;
 
-    public AbandonedShipCard(String name, String icon, GameLevel level, int flightDays, int credits, int crewLost) {
-        super(name, icon, level);
+    public AbandonedShipCard(String icon, GameLevel level, int flightDays, int credits, int crewLost) {
+        super("Abandoned Ship", icon, level);
         this.flightDays = flightDays;
         this.credits = credits;
         this.crewLost = crewLost;
