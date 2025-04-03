@@ -26,10 +26,16 @@ public class Shield extends Component {
         return requiredCharge == 0;
     }
 
-    public boolean activate(Player player, Direction direction) {
+    /*public boolean activate(Player player, Direction direction) {
         // Can actually shield direction, then always active or ask player
         return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
+    }*/
+
+    public boolean activate(Player player, Direction direction) {
+        return Boolean.TRUE.equals(shieldedDirections.get(direction)) &&
+                (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
     }
+
 
     @Override
     public boolean testType(ComponentVisitor visitor) {
