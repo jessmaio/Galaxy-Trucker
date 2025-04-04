@@ -25,7 +25,7 @@ public abstract class Tile {
         return placeable;
     }
 
-    protected void setPlaceable(boolean placeable) {
+    public void setPlaceable(boolean placeable) {
         this.placeable = placeable;
     }
 
