@@ -31,7 +31,7 @@ public class Crew extends Resource {
         // Lo fa sommando il numero di membri presenti in ogni Cabin
 
         return player.getController().getCabins().stream()
-                .map(c -> c.getCrew().size()).toList().size();
+                .mapToInt(c -> c.getCrew().size()).sum();
     }
 
     @Override
@@ -52,7 +52,6 @@ public class Crew extends Resource {
         //lo fa sommando il numero di membri presenti in ogni Cabin
         //poi se quantity è maggiore del numero di membri presenti nella nave elimina il giocatore direttamnete
         //altrimenti aggiunge crew al buffer per quantity volte
-
 
         int crewNum = count(player);
 
