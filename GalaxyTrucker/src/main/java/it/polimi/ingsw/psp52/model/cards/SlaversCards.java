@@ -10,8 +10,8 @@ public class SlaversCards extends Card {
     private final int credits;
     private final int crewLost;
 
-    public SlaversCards(String name, String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, int crewLost) {
-        super(name, icon, level);
+    public SlaversCards(String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, int crewLost) {
+        super("Slavers", icon, level);
         this.flightDays = flightDays;
         this.requiredFirepower = requiredFirepower;
         this.credits = credits;
@@ -37,7 +37,7 @@ public class SlaversCards extends Card {
                 firepower += purpleAlien.count(p);
             }
             if (firepower > requiredFirepower) {
-                game.changePosition(p, flightDays);
+                game.changePosition(p, -flightDays);
                 p.creditsTransaction(credits);
                 break;
             }

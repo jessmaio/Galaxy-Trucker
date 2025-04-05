@@ -7,13 +7,14 @@ import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.Component;
 
 public class StardustCard extends Card {
-    public StardustCard(String name, String icon, GameLevel level) {
-        super(name, icon, level);
+    public StardustCard(String icon, GameLevel level) {
+        super("Stardust", icon, level);
     }
 
     @Override
     public void discover(Game game) {
-        for (Player p : game.getPlayers()) {
+        for (int i = game.getPlayers().size() - 1; i >= 0; i--) {
+            Player p = game.getPlayers().get(i);
             int flightDays = 0;
             for (Tile[] tileRow : p.getSpaceship().getTiles()) {
                 for (Tile tile : tileRow) {

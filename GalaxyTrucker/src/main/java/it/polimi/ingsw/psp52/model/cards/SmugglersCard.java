@@ -16,8 +16,8 @@ public class SmugglersCard extends Card {
     private final int goodLoss;
     private final List<Good> goods;
 
-    public SmugglersCard(String name, String icon, GameLevel level, int flightDays, int requiredFirepower, int goodLoss, List<Good> goods) {
-        super(name, icon, level);
+    public SmugglersCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int goodLoss, List<Good> goods) {
+        super("Smugglers", icon, level);
         this.flightDays = flightDays;
         this.requiredFirepower = requiredFirepower;
         this.goodLoss = goodLoss;

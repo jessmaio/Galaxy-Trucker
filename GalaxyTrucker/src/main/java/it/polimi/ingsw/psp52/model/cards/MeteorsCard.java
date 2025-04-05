@@ -9,8 +9,8 @@ import java.util.List;
 public class MeteorsCard extends Card {
     private final List<IncomingFire> meteors;
 
-    public MeteorsCard(String name, String icon, GameLevel level, List<IncomingFire> meteors) {
-        super(name, icon, level);
+    public MeteorsCard(String icon, GameLevel level, List<IncomingFire> meteors) {
+        super("Meteors", icon, level);
         this.meteors = meteors;
     }
 

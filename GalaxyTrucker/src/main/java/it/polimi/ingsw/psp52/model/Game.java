@@ -67,9 +67,9 @@ public class Game {
         for (int i = 0; i < flightDays; i++) {
             if (tmpPosition + i + 1 >= pathLength) {
                 tmpPosition -= pathLength;
-                if(board.getPath()[tmpPosition + i + 1].getOccupied()){
-                    flightDays++;
-                }
+            }
+            if(board.getPath()[tmpPosition + i + 1].getOccupied()){
+                flightDays++;
             }
         }
         board.getPath()[player.getPosition()].setOccupied(false);
@@ -91,16 +91,16 @@ public class Game {
         for (int i = 0; i > flightDays; i--) {
             if (tmpPosition + i - 1 < 0) {
                 tmpPosition += pathLength;
-                if(board.getPath()[tmpPosition + i - 1].getOccupied()){
-                    flightDays--;
                 }
+            if(board.getPath()[tmpPosition + i - 1].getOccupied()){
+                flightDays--;
             }
         }
         board.getPath()[player.getPosition()].setOccupied(false);
         player.setPosition(player.getPosition() + flightDays);
         //player.position += flightDays;
         while(player.getPosition() < 0){
-            player.setPosition(player.getPosition() - pathLength);
+            player.setPosition(player.getPosition() + pathLength);
             //player.position += pathLength;
             player.setLap(player.getLap() - 1);
             //player.lap--;

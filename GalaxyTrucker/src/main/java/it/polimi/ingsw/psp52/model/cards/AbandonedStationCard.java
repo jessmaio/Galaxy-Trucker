@@ -12,8 +12,8 @@ public class AbandonedStationCard extends Card {
     private final List<Good> goods;
     private final int crewRequired;
 
-    public AbandonedStationCard(String name, String icon, GameLevel level, int flightDays, int crewRequired, List<Good> goods) {
-        super(name, icon, level);
+    public AbandonedStationCard(String icon, GameLevel level, int flightDays, int crewRequired, List<Good> goods) {
+        super("AbandonedStation", icon, level);
         this.flightDays = flightDays;
         this.crewRequired = crewRequired;
         this.goods = goods;

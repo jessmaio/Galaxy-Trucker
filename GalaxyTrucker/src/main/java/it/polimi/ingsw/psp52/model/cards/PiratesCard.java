@@ -14,8 +14,8 @@ public class PiratesCard extends Card {
     private final int credits;
     private final List<IncomingFire> incomingFire;
 
-    public PiratesCard(String name, String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, List<IncomingFire> incomingFire) {
-        super(name, icon, level);
+    public PiratesCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, List<IncomingFire> incomingFire) {
+        super("Pirates", icon, level);
         this.flightDays = flightDays;
         this.requiredFirepower = requiredFirepower;
         this.credits = credits;

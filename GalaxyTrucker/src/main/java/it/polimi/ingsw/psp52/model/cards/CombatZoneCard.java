@@ -13,8 +13,8 @@ public class CombatZoneCard extends Card {
     private final int resourceLoss;
     private final List<IncomingFire> incomingFire;
 
-    public CombatZoneCard(String name, String icon, GameLevel level, int flightDays, int resourceLoss, List<IncomingFire> incomingFires) {
-        super(name, icon, level);
+    public CombatZoneCard(String icon, GameLevel level, int flightDays, int resourceLoss, List<IncomingFire> incomingFires) {
+        super("Combat Zone", icon, level);
         this.flightDays = flightDays;
         this.resourceLoss = resourceLoss;
         this.incomingFire = incomingFires;
@@ -69,7 +69,7 @@ public class CombatZoneCard extends Card {
     }
 
     private void giveFlightDays(Game game, Player p) {
-        game.changePosition(p, flightDays);
+        game.changePosition(p, -flightDays);
     }
 
     private void revokeCrew(Player p) {
