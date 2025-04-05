@@ -12,14 +12,16 @@ public class IncomingFire {
     private final Direction direction;
     private Integer file;
 
-    public IncomingFire(IncomingFireType incomingFireType, Direction direction, int file) {
+    public IncomingFire(IncomingFireType incomingFireType, Direction direction) {
         this.incomingFireType = incomingFireType;
         this.direction = direction;
-        this.file = file;
     }
 
     public void setFile(Integer file) {
         this.file = file;
+    }
+    public Integer getFile() {
+        return file;
     }
 
     public void fire (Player player) {
@@ -83,10 +85,10 @@ public class IncomingFire {
         switch (incomingFireType) { // non ha senso mettere il caso in cui non colpisce nulla giusto?
             case METEOR_SMALL:
                 //se il meteorite è piccolo non rimuovi il componente se è un lato liscio
-                //oppure se è non è un lato liscio ma decidi di attivare uno scudo corretamnete orientato
+                //oppure se è non è un lato liscio ma decidi di attivare uno scudo correttamente orientato
                 // (consumando una batteria)
 
-                //se il componente ha un lato liscio nella direzzione dell'impatto non succede nulla
+                //se il componente ha un lato liscio nella direzione dell'impatto non succede nulla
                 if(impactTile.getComponent() != null && impactTile.getComponent().getConnectors().get(direction).getType() == ConnectorType.NONE) {
                     break;
                 }
@@ -106,7 +108,7 @@ public class IncomingFire {
                 break;
 
             case METEOR_BIG:
-                //se il meteorite è grande non rimuovi il componenete solo nel caso in cui
+                //se il meteorite è grande non rimuovi il componente solo nel caso in cui
                 //c'è un cannone girato nella stessa direzione di impatto del meteorite
 
                 //il componente si salva solo se c'è un cannone è correttamente orientato attivo
