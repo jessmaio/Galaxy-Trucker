@@ -30,18 +30,16 @@ public class Shield extends Component {
         return requiredCharge == 0;
     }
 
-    public boolean isShielded(Direction direction) {
-        return shieldedDirections.contains(direction);
-    }
+    /*public boolean activate(Player player, Direction direction) {
+        // Can actually shield direction, then always active or ask player
+        return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
+    }*/
 
     public boolean activate(Player player, Direction direction) {
-        // Can actually shield direction, then always active or ask player
-        if (isShielded(direction)) {
-            return (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
-        }
-        // Not protected direction
-        return false;
+        return Boolean.TRUE.equals(shieldedDirections.get(direction)) &&
+                (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
     }
+
 
     @Override
     public boolean testType(ComponentVisitor visitor) {

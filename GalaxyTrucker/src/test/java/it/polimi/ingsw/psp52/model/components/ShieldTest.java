@@ -1,68 +1,100 @@
 package it.polimi.ingsw.psp52.model.components;
-
-import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.controller.PlayerController;
-import it.polimi.ingsw.psp52.model.Spaceship;
-import it.polimi.ingsw.psp52.model.BuildingTile;
-
+import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
+import it.polimi.ingsw.psp52.controller.visitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.resources.Battery;
-
-import org.junit.jupiter.api.BeforeEach;
+import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.components.Connector;
+import it.polimi.ingsw.psp52.model.components.ConnectorType;
+import it.polimi.ingsw.psp52.model.components.Shield;
+import it.polimi.ingsw.psp52.model.resources.Resource;
 import org.junit.jupiter.api.Test;
+
+import java.util.EnumMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShieldTest {
 
-    private Shield shield;
-    private Battery batteries;
-    private Player player;
-    private PlayerController controller;
-    private BatteryUnit batteryUnit;
-    private Spaceship spaceship;
+    @Test
+    void testActivate_AlwaysActive() {
+        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
 
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        EnumMap<Direction, Boolean> directions = new EnumMap<>(Direction.class);
+        directions.put(Direction.UP, true);
 
-    @BeforeEach
-    void setUp() {
-        shield = new Shield("", null, null, Direction.UP, Direction.RIGHT, 1);
-        batteries = new Battery();
-        // Initialize the player and controller
-        player = new Player(null, null, 0, 0, 0, 0, 0, "");
-        controller = new PlayerController(player);
-        // Initialize the spaceship and its tiles
-        spaceship = new Spaceship(0, 0, 2, 2, "icon");
-        for (int i = 0; i < spaceship.getTiles().length; i++) {
-            for (int j = 0; j < spaceship.getTiles()[i].length; j++) {
-                spaceship.getTiles()[i][j] = new BuildingTile(i, j);
-                ((BuildingTile) spaceship.getTiles()[i][j]).setPlaceable(true);
+        Shield shield = new Shield("S", Direction.UP, connectors, directions, 0); // requiredCharge = 0
+
+        assertTrue(shield.activate(player, Direction.UP));
+    }
+
+    @Test
+    void testActivate_Accepted() {
+        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
+
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        EnumMap<Direction, Boolean> directions = new EnumMap<>(Direction.class);
+        directions.put(Direction.UP, true);
+
+        Shield shield = new Shield("S", Direction.UP, connectors, directions, 1);
+
+        assertTrue(shield.activate(player, Direction.UP));
+    }
+
+    @Test
+    void testActivate_Refused() {
+        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        PlayerController controller = new PlayerController(player) {
+            @Override
+            public boolean askActivationCost(Component component, Resource resource, int quantity) {
+                return false;
             }
-        }
-        player.setSpaceship(spaceship);
-        batteryUnit = new BatteryUnit("", null, null, 3);
-        shield = new Shield("", null, null, Direction.UP, Direction.RIGHT, 1);
-        boolean check1 = spaceship.getTiles()[0][0].addComponent(spaceship.getTiles(), shield, true);
-        boolean check2 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), batteryUnit, true);
+        };
+        player.bindController(controller);
 
-        batteryUnit.addBattery(new Battery());
-        batteryUnit.addBattery(new Battery());
-        batteryUnit.addBattery(new Battery());
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        EnumMap<Direction, Boolean> directions = new EnumMap<>(Direction.class);
+        directions.put(Direction.UP, true);
+
+        Shield shield = new Shield("S", Direction.UP, connectors, directions, 1);
+
+        assertFalse(shield.activate(player, Direction.UP));
     }
 
     @Test
-    void isShielded() {
-        assertTrue(shield.isShielded(Direction.UP), "Shield is active in the UP direction");
-        assertTrue(shield.isShielded(Direction.RIGHT), "Shield is active in the RIGHT direction");
-        assertFalse(shield.isShielded(Direction.DOWN), "Shield is not active in the DOWN direction");
-        assertFalse(shield.isShielded(Direction.LEFT), "Shield is not active in the LEFT direction");
+    void testActivate_DirectionNotShielded() {
+        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
+
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        EnumMap<Direction, Boolean> directions = new EnumMap<>(Direction.class);
+        directions.put(Direction.LEFT, true); // UP non è presente
+
+        Shield shield = new Shield("S", Direction.UP, connectors, directions, 1);
+
+        assertFalse(shield.activate(player, Direction.UP));
     }
 
     @Test
-    void activate() {
-        assertTrue(shield.activate(player, Direction.UP), "Shield activated in the UP direction");
-        assertTrue(shield.activate(player, Direction.RIGHT), "Shield activated in the RIGHT direction");
-        assertFalse(shield.activate(player, Direction.DOWN), "Shield not activated in the DOWN direction");
-        assertFalse(shield.activate(player, Direction.LEFT), "Shield not activated in the LEFT direction");
+    void testTestTypeWithShieldVisitor() {
+        Shield shield = new Shield("S", Direction.DOWN, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        ShieldVisitor visitor = new ShieldVisitor();
+
+        assertTrue(shield.testType(visitor));
     }
 
+    @Test
+    void testTestTypeWithWrongVisitor() {
+        Shield shield = new Shield("S", Direction.DOWN, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        CannonVisitor visitor = new CannonVisitor();
+
+        assertFalse(visitor.visit(shield));
+    }
 }
