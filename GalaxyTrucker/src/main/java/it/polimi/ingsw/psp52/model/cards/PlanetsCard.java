@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PlanetsCard extends Card {
@@ -15,6 +16,28 @@ public class PlanetsCard extends Card {
         super("Planets", icon, level);
         this.flightDays = flightDays;
         this.planets = planets;
+    }
+
+    private PlanetsCard(PlanetsCard card) {
+        super(card);
+        this.flightDays = card.flightDays;
+        this.planets = new ArrayList<>();
+        for (Planet planet : card.planets) {
+            this.planets.add(planet.copy());
+        }
+    }
+
+    @Override
+    public Card copy() {
+        return new PlanetsCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public List<Planet> getPlanets() {
+        return planets;
     }
 
     @Override

@@ -12,11 +12,11 @@ public class BoardPosition {
         this.rotation = rotation;
     }
 
-    public BoardPosition getBoardPosition() {
+    public BoardPosition copy() {
         return new BoardPosition(left, right, rotation);
     }
 
-    public boolean getOccupied() {
+    public boolean isOccupied() {
         return occupied;
     }
 

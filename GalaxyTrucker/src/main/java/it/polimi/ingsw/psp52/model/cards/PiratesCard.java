@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PiratesCard extends Card {
@@ -20,6 +21,38 @@ public class PiratesCard extends Card {
         this.requiredFirepower = requiredFirepower;
         this.credits = credits;
         this.incomingFire = incomingFire;
+    }
+
+    private PiratesCard(PiratesCard card) {
+        super(card);
+        this.flightDays = card.getFlightDays();
+        this.requiredFirepower = card.getRequiredFirepower();
+        this.credits = card.getCredits();
+        this.incomingFire = new ArrayList<>();
+        for (IncomingFire fire : card.getIncomingFire()) {
+            this.incomingFire.add(fire.copy());
+        }
+    }
+
+    @Override
+    public Card copy() {
+        return new PiratesCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public int getRequiredFirepower() {
+        return requiredFirepower;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    public List<IncomingFire> getIncomingFire() {
+        return incomingFire;
     }
 
     @Override

@@ -13,15 +13,16 @@ public class Crew extends Resource {
         this.housingSpace = housingSpace;
     }
 
-    /*private Crew(Crew other) {
+    private Crew(Crew other) {
         super(other.getType(), other.getIcon());
         this.crewType = other.crewType;
         this.housingSpace = other.housingSpace;
     }
+
     @Override
-    public Crew clone() {
+    public Crew copy() {
         return new Crew(this);
-    }*/
+    }
 
 
 

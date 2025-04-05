@@ -45,12 +45,11 @@ public class PlayerController {
 
     public int chooseOne(String[] options) {
         // TODO: implement view request
-        if(options.length > 0){
-            int viewResponse = rand.nextInt(options.length);
+        if(options.length > 0) {
+            int viewResponse = 0;
             if (viewResponse >= 0 && viewResponse < options.length) {
                 return viewResponse;
             }
-            return -1;
         }
         return -1;
     }

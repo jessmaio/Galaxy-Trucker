@@ -19,6 +19,30 @@ public class AbandonedStationCard extends Card {
         this.goods = goods;
     }
 
+    private AbandonedStationCard(AbandonedStationCard card) {
+        super(card);
+        this.flightDays = card.getFlightDays();
+        this.goods = card.getGoods();
+        this.crewRequired = card.getCrewRequired();
+    }
+
+    @Override
+    public Card copy() {
+        return new AbandonedStationCard(this);
+    }
+
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public List<Good> getGoods() {
+        return goods;
+    }
+
+    public int getCrewRequired() {
+        return crewRequired;
+    }
+
     @Override
     public void discover(Game game){
         for (Player p : game.getPlayers()){

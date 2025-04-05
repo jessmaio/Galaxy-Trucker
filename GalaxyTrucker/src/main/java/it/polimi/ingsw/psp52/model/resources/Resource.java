@@ -18,7 +18,7 @@ public abstract class Resource {
 
     public abstract void revoke(Player player, int quantity);
 
-    /*public abstract Resource clone();*/
+    public abstract Resource copy();
 
     public String getType() {
         return type;

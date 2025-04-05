@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model;
 
+
 public class Board {
     private final BoardPosition[] path;
     private final int[] startPositions;
@@ -12,20 +13,53 @@ public class Board {
 
     public Board(BoardPosition[] path,
                  int[] startPositions,
-                 int[] finishOrderReward,
                  BoardPosition[] hourglassSlots,
+                 int[] finishOrderReward,
                  int bestShipAwardPoints,
                  int goodsValueMultiplier,
                  int lostComponentPenalty,
                  String icon) {
-        this.path = path;
+        this.path = new BoardPosition[path.length];
+        for (int i = 0; i < path.length; i++) {
+            this.path[i] = new BoardPosition(path[i].getLeft(), path[i].getRight(), path[i].getRotation());
+        }
         this.startPositions = startPositions;
         this.finishOrderReward = finishOrderReward;
-        this.hourglassSlots = hourglassSlots;
+        this.hourglassSlots = new BoardPosition[hourglassSlots.length];
+        for (int i = 0; i < hourglassSlots.length; i++) {
+            this.hourglassSlots[i] = new BoardPosition(hourglassSlots[i].getLeft(), hourglassSlots[i].getRight(), hourglassSlots[i].getRotation());
+        }
         this.bestShipAwardPoints = bestShipAwardPoints;
         this.goodsValueMultiplier = goodsValueMultiplier;
         this.lostComponentPenalty = lostComponentPenalty;
         this.icon = icon;
+    }
+
+    private Board(Board board) {
+        this.path = new BoardPosition[board.getPath().length];
+        for (int i = 0; i < board.getPath().length; i++) {
+            this.path[i] = board.getPath()[i].copy();
+        }
+        this.startPositions = new int[board.getStartPositions().length];
+        for (int i = 0; i < board.getStartPositions().length; i++) {
+            this.startPositions[i] = board.getStartPositions()[i];
+        }
+        this.hourglassSlots = new BoardPosition[board.getHourglassSlots().length];
+        for (int i = 0; i < board.getHourglassSlots().length; i++) {
+            this.hourglassSlots[i] = board.getHourglassSlots()[i].copy();
+        }
+        this.finishOrderReward = new int[board.getFinishOrderReward().length];
+        for (int i = 0; i < board.getFinishOrderReward().length; i++) {
+            this.finishOrderReward[i] = board.getFinishOrderReward()[i];
+        }
+        this.bestShipAwardPoints = board.getBestShipAwardPoints();
+        this.goodsValueMultiplier = board.getGoodsValueMultiplier();
+        this.lostComponentPenalty = board.getLostComponentPenalty();
+        this.icon = board.getIcon();
+    }
+
+    public Board copy() {
+        return new Board(this);
     }
 
     public BoardPosition[] getPath() {

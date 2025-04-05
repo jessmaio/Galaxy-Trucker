@@ -13,14 +13,15 @@ public class Good extends Resource {
         this.goodType = goodType;
     }
 
-    /*private Good(Good other) {
+    private Good(Good other) {
         super(other.getType(), other.getIcon());
         this.goodType = other.goodType;
     }
+
     @Override
-    public Good clone() {
+    public Good copy() {
         return new Good(this);
-    }*/
+    }
 
     @Override
     public int count(Player player) {

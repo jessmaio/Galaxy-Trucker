@@ -4,9 +4,18 @@ public class Connector {
     private final ConnectorType type;
     private boolean exposed;
 
-    public Connector(ConnectorType connectortype, boolean exposed) {
+    public Connector(ConnectorType connectortype) {
         this.type = connectortype;
-        this.exposed = exposed;
+        this.exposed = true;
+    }
+
+    private Connector(Connector connector) {
+        this.type = connector.type;
+        this.exposed = true;
+    }
+
+    public Connector copy() {
+        return new Connector(this);
     }
 
     public ConnectorType getType() {

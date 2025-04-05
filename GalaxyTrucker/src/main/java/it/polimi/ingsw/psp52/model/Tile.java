@@ -6,11 +6,13 @@ public abstract class Tile {
     private final int row;
     private final int column;
     private boolean placeable;
+    private boolean valid;
 
     public Tile(int row, int column) {
         this.row = row;
         this.column = column;
         this.placeable = false;
+        this.valid = true;
     }
 
     public int getRow() {
@@ -25,7 +27,15 @@ public abstract class Tile {
         return placeable;
     }
 
-    public void setPlaceable(boolean placeable) {
+    public boolean isValid() {
+        return valid;
+    }
+
+    public void setValid(boolean valid) {
+        this.valid = valid;
+    }
+
+    protected void setPlaceable(boolean placeable) {
         this.placeable = placeable;
     }
 
@@ -41,8 +51,8 @@ public abstract class Tile {
         return null;
     }
 
-    public boolean checkIntegrity(Tile[][] tiles) {
-        return true;
+    public void checkIntegrity(Tile[][] tiles) {
+        setValid(true);
     }
 
     public abstract Tile copy();

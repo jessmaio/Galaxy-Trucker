@@ -11,6 +11,15 @@ public class StardustCard extends Card {
         super("Stardust", icon, level);
     }
 
+    private StardustCard(StardustCard card) {
+        super(card);
+    }
+
+    @Override
+    public Card copy() {
+        return new StardustCard(this);
+    }
+
     @Override
     public void discover(Game game) {
         for (int i = game.getPlayers().size() - 1; i >= 0; i--) {

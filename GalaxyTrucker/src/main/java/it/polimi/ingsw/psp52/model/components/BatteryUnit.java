@@ -24,6 +24,18 @@ public class BatteryUnit extends Component {
         this.batteries = new Battery[maxCapacity];
     }
 
+    private BatteryUnit(BatteryUnit batteryUnit) {
+        super(batteryUnit);
+        this.maxCapacity = batteryUnit.maxCapacity;
+        this.capacity = 0;
+        this.batteries = new Battery[batteryUnit.maxCapacity];
+    }
+
+    @Override
+    public Component copy() {
+        return new BatteryUnit(this);
+    }
+
     public int getMaxCapacity() {
         return maxCapacity;
     }

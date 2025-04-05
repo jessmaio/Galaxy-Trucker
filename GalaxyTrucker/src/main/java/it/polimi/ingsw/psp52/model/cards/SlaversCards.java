@@ -18,14 +18,33 @@ public class SlaversCards extends Card {
         this.crewLost = crewLost;
     }
 
-    private void victory(Player p, Game game){
-        System.out.println("Hai sconfitto gli schiavisti!");
-
+    private SlaversCards(SlaversCards card) {
+        super(card);
+        this.flightDays = card.flightDays;
+        this.requiredFirepower = card.requiredFirepower;
+        this.credits = card.credits;
+        this.crewLost = card.crewLost;
     }
 
-    private void defeat(Player p, Game game){
-        System.out.println("Hai perso la battaglia !");
+    @Override
+    public Card copy() {
+        return new SlaversCards(this);
+    }
 
+    public int getFlightDays() {
+        return flightDays;
+    }
+
+    public int getRequiredFirepower() {
+        return requiredFirepower;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    public int getCrewLost() {
+        return crewLost;
     }
 
     @Override

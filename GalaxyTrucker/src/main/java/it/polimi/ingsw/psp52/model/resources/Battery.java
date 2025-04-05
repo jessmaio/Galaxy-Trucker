@@ -8,13 +8,14 @@ public class Battery extends Resource {
         super("Battery", "");
     }
 
-    /*private Battery(Battery other) {
+    private Battery(Battery other) {
         super(other.getType(), other.getIcon());
     }
+
     @Override
-    public Battery clone()  {
+    public Battery copy()  {
         return new Battery(this);
-    }*/
+    }
 
     @Override
     public int count(Player player) {

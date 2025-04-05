@@ -13,20 +13,16 @@ public class Deck {
         cards = new ArrayList<>();
     }
 
-    public Deck(List<Card> cards) {
-        this.cards = cards;
-    }
-
     public List<Card> getCards() {
         return cards;
     }
 
     public void add(Card card) {
-        cards.add(card);
+        cards.add(card.copy());
     }
 
     public void addAll(List<Card> cards) {
-        this.cards.addAll(cards);
+        this.cards.addAll(cards.stream().map(Card::copy).toList());
     }
 
     public void shuffle(GameLevel level) {
