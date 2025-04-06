@@ -17,7 +17,7 @@ class DeckTest {
     @BeforeEach
     void setUp() {
         deck = new Deck();
-        card1 = new PlanetsCard("Planets", "", GameLevel.FIRST_FLIGHT, 2, List.of(
+        card1 = new PlanetsCard("", GameLevel.FIRST_FLIGHT, 2, List.of(
                 new Planet(0, "", List.of(
                         new Good(GoodType.RED),
                         new Good(GoodType.RED)
@@ -31,18 +31,18 @@ class DeckTest {
                         new Good(GoodType.YELLOW)
                 ))
         ));
-        card2 = new AbandonedShipCard("Abandoned Ship", "", GameLevel.FIRST_FLIGHT, 2, 4, 3);
-        card3 = new OpenSpaceCard("Open Space", "", GameLevel.ONE);
-        card4 = new MeteorsCard("Meteors", "", GameLevel.TWO, List.of(
-                new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP, 0),
-                new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, 0),
-                new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP, 0)
+        card2 = new AbandonedShipCard("", GameLevel.FIRST_FLIGHT, 2, 4, 3);
+        card3 = new OpenSpaceCard("", GameLevel.ONE);
+        card4 = new MeteorsCard("", GameLevel.TWO, List.of(
+                new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP),
+                new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP),
+                new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP)
         ));
-        card5 = new CombatZoneCard("Combat Zone", "", GameLevel.TWO, 2, 3, List.of(
-                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, 0),
-                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT, 0),
-                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT, 0),
-                new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN, 0)
+        card5 = new CombatZoneCard("", GameLevel.TWO, 2, 3, List.of(
+                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP),
+                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT),
+                new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT),
+                new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
         ));
     }
 

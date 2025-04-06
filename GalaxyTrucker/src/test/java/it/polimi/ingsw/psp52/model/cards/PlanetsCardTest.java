@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
+import it.polimi.ingsw.psp52.model.components.Component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,22 +26,25 @@ class PlanetsCardTest {
         int[] startPositions = {6, 4, 3, 2};
         int[] finishOrderReward = {4, 3, 2, 1};
 
-        Board board = new Board(path, startPositions, finishOrderReward, null, 2, -1, 1, "boardIcon");
+        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
 
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED, startPositions[i], 5, 4, 5, 7, "playerIcon"));
+            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
             players.get(i).bindController(new PlayerController(players.get(i)));
-        };
-
-        //set delle caselle occupate
-        for (int i = 0; i < players.size(); i++){
-            path[startPositions[i]].setOccupied(true);
+            Tile[][] tiles = createSpaceshipTiles();
+            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, board, null);
+        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+
+        //set delle caselle occupate
+        for (int i = 0; i < players.size(); i++) {
+            players.get(i).setPosition(startPositions[i]);
+            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+        }
 
         //creazione carta pianeti
         List<Good> goods1 = new ArrayList<>();
@@ -91,12 +95,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(0).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().getFirst().getGrantedResources()),
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(1).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(2).getGrantedResources()),
                 () -> assertEquals(0, game.getPlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(1, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(1, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(17, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(2).getLap()),
@@ -134,12 +138,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(1).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().get(1).getGrantedResources()),
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(2).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(0, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(2).getLap()),
@@ -177,12 +181,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(0).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().getFirst().getGrantedResources()),
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(2).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(3).getGrantedResources()),
                 () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(1, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(1, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(2).getLap()),
@@ -221,12 +225,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(0).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().getFirst().getGrantedResources()),
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(1).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(3).getGrantedResources()),
                 () -> assertEquals(0, game.getPlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(1, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(1, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(17, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -264,12 +268,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(2).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().get(2).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -309,10 +313,10 @@ class PlanetsCardTest {
         assertAll(
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(1).getGrantedResources()),
                 () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(0, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -350,12 +354,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(2).getGrantedResources()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().get(2).getGrantedResources()),
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(0, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(-1, game.getPlayers().get(2).getLap()),
@@ -393,12 +397,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().get(0).getGrantedResources()),
+                () -> assertEquals(planets.get(2).getGoods(), game.getPlayers().getFirst().getGrantedResources()),
                 () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(2).getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(1, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(1, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -436,12 +440,12 @@ class PlanetsCardTest {
         };
         planetsCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(planets.get(0).getGoods(), game.getPlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
+                () -> assertEquals(planets.getFirst().getGoods(), game.getPlayers().get(1).getGrantedResources()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(2).getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(0, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -480,11 +484,11 @@ class PlanetsCardTest {
         planetsCardTestOverride.discover(game);
         assertAll(
                 () -> assertEquals(planets.get(1).getGoods(), game.getPlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(0).getGrantedResources().size()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
                 () -> assertEquals(0, game.getPlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(0).getLap()),
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getLap()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(2).getLap()),
@@ -492,5 +496,20 @@ class PlanetsCardTest {
                 () -> assertEquals(0, game.getPlayers().get(3).getLap()),
                 () -> assertEquals(0, game.getPlayers().get(3).getPosition())
         );
+    }
+
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[5][7];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
+                    tiles[i][j] = new EmptyTile(i, j);
+                }
+                else{
+                    tiles[i][j] = new BuildingTile(i, j);
+                }
+            }
+        }
+        return tiles;
     }
 }

@@ -1,10 +1,7 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.controller.PlayerController;
-import it.polimi.ingsw.psp52.model.Spaceship;
-import it.polimi.ingsw.psp52.model.BuildingTile;
+import it.polimi.ingsw.psp52.model.*;
 
 import it.polimi.ingsw.psp52.model.components.*;
 
@@ -14,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,7 +20,6 @@ class IncomingFireTest {
 
     private IncomingFire incomingFire;
     private Player player;
-    private PlayerController controller;
     private Spaceship spaceship;
     private BatteryUnit batteryUnit;
     private Cabin cabin1;
@@ -34,30 +32,38 @@ class IncomingFireTest {
     @BeforeEach
     void setUp() {
         // Initialize the player and controller
-        player = new Player(null, null, 0, 0, 0, 0, 0, "");
-        controller = new PlayerController(player);
+        player = new Player(null, PlayerColor.RED);
 
         // Initialize the spaceship and its tiles
-        spaceship = new Spaceship(0, 0, 6, 6, "icon");
-        for (int i = 0; i < spaceship.getTiles().length; i++) {
-            for (int j = 0; j < spaceship.getTiles()[i].length; j++) {
-                spaceship.getTiles()[i][j] = new BuildingTile(i, j);
-                ((BuildingTile) spaceship.getTiles()[i][j]).setPlaceable(true);
+        Tile[][] tiles = new Tile[6][6];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
             }
         }
+        spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
+        player.bindController(new PlayerController(player));
 
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL, false));
-        connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL, true));
-        connectors.put(Direction.UP, new Connector(ConnectorType.NONE, false));
-        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL, false));
+        connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
+        connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
+        connectors.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL));
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.LEFT) {
+                connectors.get(direction).setExposed(false);
+            }
+        }
 
         cannon = new Cannon("", Direction.UP, null, new EnumMap<>(Direction.class){{put(Direction.UP, 1.0f);}}, 0);
         cabin1 = new Cabin("", null, null, "",2);
         cabin2 = new Cabin("", null, null, "",2);
         batteryUnit = new BatteryUnit("", null, null, 3);
-        shield = new Shield("", null, null, Direction.UP, Direction.LEFT, 1);
+        Set<Direction> shieldDirections = new HashSet<>();
+        shieldDirections.add(Direction.UP);
+        shieldDirections.add(Direction.LEFT);
+        shield = new Shield("", null, null, shieldDirections, 1);
         cargoHold = new CargoHold("", null, connectors, "", 3);
         engine = new Engine("", null, null, 2,0);
         boolean check1 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cannon, true);

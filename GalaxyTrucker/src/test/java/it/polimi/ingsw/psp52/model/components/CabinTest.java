@@ -59,7 +59,7 @@ class CabinTest {
         assertTrue(cabin.addCrew(crew));
         List<Crew> crewList = cabin.getCrew();
         assertEquals(1, crewList.size());
-        assertEquals(crew, crewList.get(0));
+        assertEquals(crew, crewList.getFirst());
     }
 
     @Test

@@ -5,10 +5,7 @@ import it.polimi.ingsw.psp52.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -129,7 +126,10 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, new EnumMap<>(Direction.class), 1), true);
+        Set<Direction> shieldedDirections = new HashSet<>();
+        shieldedDirections.add(Direction.LEFT);
+        shieldedDirections.add(Direction.DOWN);
+        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, shieldedDirections, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
@@ -233,7 +233,10 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, new EnumMap<>(Direction.class), 1), true);
+        Set<Direction> shieldedDirections = new HashSet<>();
+        shieldedDirections.add(Direction.LEFT);
+        shieldedDirections.add(Direction.DOWN);
+        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, shieldedDirections, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);

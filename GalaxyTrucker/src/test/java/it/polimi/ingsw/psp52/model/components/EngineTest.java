@@ -3,10 +3,7 @@ package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.visitors.EngineVisitor;
-import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.BuildingTile;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.psp52.controller.PlayerController;
@@ -23,16 +20,18 @@ class EngineTest {
 
     @Test
     void testGetEnginePower() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
         Engine engine = new Engine("E", Direction.UP, new EnumMap<>(Direction.class), 2, 1);
         player.bindController(controller);
+        player.setSpaceship(new Spaceship(0, 0, createSpaceshipTiles(), ""));
+        player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), engine, true);
         assertEquals(2, engine.getEnginePower(player));
     }
 
     @Test
     void testGetEnginePower_WhenActivationFails() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player) {
             @Override
             public boolean askActivationCost(Component component, Resource resource, int quantity) {
@@ -59,23 +58,21 @@ class EngineTest {
         Engine engine = new Engine("E", Direction.DOWN, connectors, 2, 1);
         engine.connect(1, 1);
 
-        Tile[][] tiles = new Tile[3][3];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                tiles[i][j] = new BuildingTile(i, j);
-            }
-        }
+        Tile[][] tiles = createSpaceshipTiles();
 
-      tiles[1][1].addComponent(tiles, engine, true);
+        tiles[1][1].addComponent(tiles, engine, true);
+        engine.checkSpecificConstraints(tiles);
 
-
-        assertTrue(engine.checkSpecificConstraints(tiles));
+        assertTrue(tiles[1][1].isValid());
     }
 
     @Test
     void testCheckSpecificConstraints_Invalid_WrongOrientation() { // engine orientato in modo errato
         Engine engine = new Engine("E", Direction.LEFT, new EnumMap<>(Direction.class), 2, 1);
-        assertFalse(engine.checkSpecificConstraints(new Tile[2][2]));
+        Tile[][] tiles = createSpaceshipTiles();
+        tiles[1][1].addComponent(tiles, engine, true);
+        engine.checkSpecificConstraints(tiles);
+        assertFalse(tiles[1][1].isValid());
     }
 
     @Test
@@ -87,22 +84,21 @@ class EngineTest {
         Component obstacle = new Engine("Obstacle", Direction.UP, connectors, 1, 0);
         obstacle.connect(2, 1);
 
-        Tile[][] tiles = new Tile[3][3];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                tiles[i][j] = new BuildingTile(i, j);
-            }
-        }
+        Tile[][] tiles = createSpaceshipTiles();
 
-         tiles[1][1].addComponent(tiles, engine, true);
-         tiles[2][1].addComponent(tiles, obstacle, true);
+        tiles[1][1].addComponent(tiles, engine, true);
+        tiles[2][1].addComponent(tiles, obstacle, true);
+        engine.checkSpecificConstraints(tiles);
 
-        assertFalse(engine.checkSpecificConstraints(tiles));
+        assertAll(
+                () -> assertFalse(tiles[1][1].isValid()),
+                () -> assertFalse(tiles[2][1].isValid())
+        );
     }
 
     @Test
     void testActivate_AlwaysActive() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
 
         Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 0);
@@ -114,18 +110,21 @@ class EngineTest {
 
     @Test
     void testActivate_WithActivationAccepted() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
 
         Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 1);
         player.bindController(controller);
+        Tile[][] tiles = createSpaceshipTiles();
+        player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
+        player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), engine, true);
 
         assertTrue(engine.activate(player));
     }
 
     @Test
     void testActivate_NoActivation() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
 
         PlayerController controller = new PlayerController(player) {
             @Override
@@ -148,17 +147,14 @@ class EngineTest {
 
     }
 
-
-    void testTestTypeWithWrongVisitor() {
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 1);
-        CannonVisitor visitor = new CannonVisitor();
-        assertFalse(visitor.visit(engine));
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[3][3];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
+            }
+        }
+        return tiles;
     }
-
-
-
-
-
-
 }
 

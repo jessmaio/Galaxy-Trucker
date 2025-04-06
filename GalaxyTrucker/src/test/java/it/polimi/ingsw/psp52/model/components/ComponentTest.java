@@ -21,6 +21,11 @@ class ComponentTest {
         }
 
         @Override
+        public Component copy() {
+            return new TestableComponent(getName(), getOrientation(), getConnectors());
+        }
+
+        @Override
         public boolean testType(ComponentVisitor visitor) {
             return false;
         }
@@ -30,10 +35,11 @@ class ComponentTest {
     @BeforeEach
     void setup() {
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE, false));
-        connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE, true));
-        connectors.put(Direction.UP, new Connector(ConnectorType.DOUBLE, true));
-        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL, true));
+        connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
+        connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE));
+        connectors.put(Direction.UP, new Connector(ConnectorType.DOUBLE));
+        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL));
+        connectors.get(Direction.RIGHT).setExposed(false);
 
         component = new TestableComponent("C", Direction.UP, connectors);
     }
@@ -94,10 +100,11 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectors2 = new EnumMap<>(Direction.class);
-        connectors2.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL, false));
-        connectors2.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE, true));
-        connectors2.put(Direction.UP, new Connector(ConnectorType.NONE, true));
-        connectors2.put(Direction.DOWN, new Connector(ConnectorType.NONE, true));
+        connectors2.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
+        connectors2.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
+        connectors2.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectors2.put(Direction.DOWN, new Connector(ConnectorType.NONE));
+        connectors2.get(Direction.LEFT).setExposed(false);
 
         Component rightNeighbor = new TestableComponent("Right", Direction.UP, connectors2);
         rightNeighbor.connect(2, 4);
@@ -110,10 +117,11 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectors2 = new EnumMap<>(Direction.class);
-        connectors2.put(Direction.LEFT, new Connector(ConnectorType.NONE, true));
-        connectors2.put(Direction.RIGHT, new Connector(ConnectorType.NONE, true));
-        connectors2.put(Direction.UP, new Connector(ConnectorType.SINGLE, true));
-        connectors2.put(Direction.DOWN, new Connector(ConnectorType.SINGLE, false));
+        connectors2.put(Direction.LEFT, new Connector(ConnectorType.NONE));
+        connectors2.put(Direction.RIGHT, new Connector(ConnectorType.NONE));
+        connectors2.put(Direction.UP, new Connector(ConnectorType.SINGLE));
+        connectors2.put(Direction.DOWN, new Connector(ConnectorType.SINGLE));
+        connectors2.get(Direction.DOWN).setExposed(false);
 
         Component upperNeighbor = new TestableComponent("Up", Direction.UP, connectors2);
         upperNeighbor.connect(1, 3);
@@ -126,17 +134,26 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectorsB = new EnumMap<>(Direction.class);
-        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL, true));
-        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE, false));
+        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
+        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE));
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.LEFT) {
+                connectorsB.get(direction).setExposed(false);
+            }
+        }
 
         Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
+        component.checkGeneralConstraints(tiles);
 
-        assertTrue(component.checkGeneralConstraints(tiles));
+        assertAll(
+                () -> assertTrue(tiles[2][3].isValid()),
+                () -> assertTrue(tiles[2][4].isValid())
+        );
     }
 
     @Test
@@ -144,17 +161,26 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectorsB = new EnumMap<>(Direction.class);
-        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.DOUBLE, true)); // incompatibile
-        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE, false));
+        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.DOUBLE)); // incompatibile
+        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE));
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.LEFT) {
+                connectorsB.get(direction).setExposed(false);
+            }
+        }
 
         Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
+        component.checkGeneralConstraints(tiles);
 
-        assertFalse(component.checkGeneralConstraints(tiles));
+        assertAll(
+                () -> assertFalse(tiles[2][3].isValid()),
+                () -> assertFalse(tiles[2][4].isValid())
+        );
     }
 
 
@@ -163,17 +189,26 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectorsB = new EnumMap<>(Direction.class);
-        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL, true));
-        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE, false));
+        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
+        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE));
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.LEFT) {
+                connectorsB.get(direction).setExposed(false);
+            }
+        }
 
         Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
+        component.checkIntegrity(tiles);
 
-        assertTrue(component.checkIntegrity(tiles));
+        assertAll(
+                () -> assertTrue(tiles[2][3].isValid()),
+                () -> assertTrue(tiles[2][4].isValid())
+        );
     }
 
     @Test
@@ -181,17 +216,26 @@ class ComponentTest {
         component.connect(2, 3);
 
         EnumMap<Direction, Connector> connectorsB = new EnumMap<>(Direction.class);
-        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.DOUBLE, true));
-        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE, false));
-        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE, false));
+        connectorsB.put(Direction.LEFT, new Connector(ConnectorType.DOUBLE));
+        connectorsB.put(Direction.RIGHT, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.UP, new Connector(ConnectorType.NONE));
+        connectorsB.put(Direction.DOWN, new Connector(ConnectorType.NONE));
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.LEFT) {
+                connectorsB.get(direction).setExposed(false);
+            }
+        }
 
         Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
+        component.checkIntegrity(tiles);
 
-        assertFalse(component.checkIntegrity(tiles));
+        assertAll(
+                () -> assertFalse(tiles[2][3].isValid()),
+                () -> assertFalse(tiles[2][4].isValid())
+        );
     }
 
     @Test
@@ -212,9 +256,9 @@ class ComponentTest {
 
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 2, up, 1, 2);
-        ((BuildingTile) tiles[3][2]).addComponent(tiles, down, true);
-        ((BuildingTile) tiles[2][1]).addComponent(tiles, left, true);
-        ((BuildingTile) tiles[2][3]).addComponent(tiles, right, true);
+        (tiles[3][2]).addComponent(tiles, down, true);
+        (tiles[2][1]).addComponent(tiles, left, true);
+        (tiles[2][3]).addComponent(tiles, right, true);
 
         assertEquals(up, component.getNeighborComponent(tiles, Direction.UP));
         assertEquals(down, component.getNeighborComponent(tiles, Direction.DOWN));
@@ -249,8 +293,8 @@ class ComponentTest {
                 tiles[i][j] = new BuildingTile(i, j);
             }
         }
-        ((BuildingTile) tiles[rowA][colA]).addComponent(tiles, a, true);
-        ((BuildingTile) tiles[rowB][colB]).addComponent(tiles, b, true);
+        tiles[rowA][colA].addComponent(tiles, a, true);
+        tiles[rowB][colB].addComponent(tiles, b, true);
         return tiles;
     }
 
@@ -258,18 +302,22 @@ class ComponentTest {
 
     @Test
     void testCheckGeneralConstraints_NullTiles() {
-        assertTrue(component.checkGeneralConstraints(null));
+        assertDoesNotThrow(() -> component.checkGeneralConstraints(null));
     }
 
     @Test
     void testCheckGeneralConstraints_EmptyTiles() {
         Tile[][] tiles = new Tile[0][0];
-        assertTrue(component.checkGeneralConstraints(tiles));
+        assertDoesNotThrow(() -> component.checkGeneralConstraints(tiles));
     }
 
     @Test
     void testCheckSpecificConstraints() {
-        assertTrue(component.checkSpecificConstraints(new Tile[1][1]));
+        Tile[][] tiles = new Tile[1][1];
+        tiles[0][0] = new BuildingTile(0, 0);
+        tiles[0][0].addComponent(tiles, component, true);
+        component.checkSpecificConstraints(tiles);
+        assertTrue(tiles[0][0].isValid());
     }
 
     @Test

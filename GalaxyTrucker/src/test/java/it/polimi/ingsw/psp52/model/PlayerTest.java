@@ -5,9 +5,7 @@ import it.polimi.ingsw.psp52.model.resources.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.Objects;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,9 +67,9 @@ class PlayerTest {
         connectors.put(Direction.DOWN, doubleConnector);
         connectors.put(Direction.LEFT, singleConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        EnumMap<Direction, Boolean> shieldedDirections = new EnumMap<>(Direction.class);
-        shieldedDirections.put(Direction.LEFT, true);
-        shieldedDirections.put(Direction.DOWN, true);
+        Set<Direction> shieldedDirections = new HashSet<>();
+        shieldedDirections.add(Direction.LEFT);
+        shieldedDirections.add(Direction.DOWN);
         spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, shieldedDirections, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);

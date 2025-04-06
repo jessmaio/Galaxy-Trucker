@@ -7,9 +7,7 @@ import it.polimi.ingsw.psp52.model.resources.GoodType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -84,7 +82,10 @@ class GameTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        components.add(new Shield("", Direction.UP, connectors, new EnumMap<>(Direction.class), 1));
+        Set<Direction> shieldedDirections = new HashSet<>();
+        shieldedDirections.add(Direction.UP);
+        shieldedDirections.add(Direction.RIGHT);
+        components.add(new Shield("", Direction.UP, connectors, shieldedDirections, 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
@@ -190,16 +191,16 @@ class GameTest {
         );
 
         cards = List.of(
-                new SlaversCards("Slavers", "", GameLevel.ONE, 1, 6, 5, 3),
-                new OpenSpaceCard("Open Space", "", GameLevel.TWO),
-                new MeteorsCard("Meteors", "", GameLevel.TWO, List.of(
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.RIGHT, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.DOWN, -1)
+                new SlaversCards("", GameLevel.ONE, 1, 6, 5, 3),
+                new OpenSpaceCard("", GameLevel.TWO),
+                new MeteorsCard("", GameLevel.TWO, List.of(
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.RIGHT),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.DOWN)
                 )),
-                new PlanetsCard("Planets", "", GameLevel.TWO, 3, List.of(
+                new PlanetsCard("", GameLevel.TWO, 3, List.of(
                         new Planet(0, "", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.GREEN),
@@ -223,19 +224,19 @@ class GameTest {
                                 new Good(GoodType.GREEN)
                         ))
                 )),
-                new AbandonedShipCard("Abandoned Ship", "", GameLevel.TWO, 1, 3, 2),
-                new StardustCard("Stardust", "", GameLevel.ONE),
-                new CombatZoneCard("Combat Zone", "", GameLevel.TWO, 4, 3, List.of(
-                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT, -1),
-                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT, -1),
-                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN, -1)
+                new AbandonedShipCard("", GameLevel.TWO, 1, 3, 2),
+                new StardustCard("", GameLevel.ONE),
+                new CombatZoneCard("", GameLevel.TWO, 4, 3, List.of(
+                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP),
+                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT),
+                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT),
+                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
                 )),
-                new AbandonedStationCard("Abandoned Station", "", GameLevel.TWO, 1, 7, List.of(
+                new AbandonedStationCard("", GameLevel.TWO, 1, 7, List.of(
                         new Good(GoodType.RED),
                         new Good(GoodType.YELLOW)
                 )),
-                new PlanetsCard("Planets", "", GameLevel.ONE, 3, List.of(
+                new PlanetsCard("", GameLevel.ONE, 3, List.of(
                         new Planet(0, "", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.RED)
@@ -247,18 +248,18 @@ class GameTest {
                                 new Good(GoodType.GREEN)
                         ))
                 )),
-                new MeteorsCard("Meteors", "", GameLevel.TWO, List.of(
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.METEOR_BIG, Direction.LEFT, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT, -1),
-                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT, -1)
+                new MeteorsCard("", GameLevel.TWO, List.of(
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP),
+                        new IncomingFire(IncomingFireType.METEOR_BIG, Direction.LEFT),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT),
+                        new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT)
                 )),
-                new EpidemicCard("Epidemic", "", GameLevel.TWO),
-                new PiratesCard("Pirates", "", GameLevel.ONE, 2, 6, 7, List.of(
-                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP, -1),
-                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP, -1)
+                new EpidemicCard("", GameLevel.TWO),
+                new PiratesCard("", GameLevel.ONE, 2, 6, 7, List.of(
+                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP),
+                        new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP),
+                        new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP)
                 ))
         );
 

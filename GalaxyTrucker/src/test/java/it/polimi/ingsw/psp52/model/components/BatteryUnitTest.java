@@ -3,8 +3,6 @@ package it.polimi.ingsw.psp52.model.components;
 import it.polimi.ingsw.psp52.controller.visitors.BatteryUnitVisitor;
 import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.components.BatteryUnit;
-import it.polimi.ingsw.psp52.model.components.Connector;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +27,7 @@ class BatteryUnitTest {
         assertTrue(batteryUnit.addBattery(battery));
         List<Battery> stored = batteryUnit.getBatteries();
         assertEquals(1, stored.size());
-        assertEquals(battery, stored.get(0));
+        assertEquals(battery, stored.getFirst());
     }
 
     @Test

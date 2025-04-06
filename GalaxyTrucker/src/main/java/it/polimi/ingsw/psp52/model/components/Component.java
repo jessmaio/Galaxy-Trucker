@@ -135,8 +135,10 @@ public abstract class Component {
 
         // Iterate through every side
         for (Direction direction: connectors.keySet()) {
-            if (!canConnect(tiles, direction)) {
+            Component neighbor = getNeighborComponent(tiles, direction);
+            if (!(neighbor == null || canConnect(tiles, direction))) {
                 tiles[row][column].setValid(false);
+                tiles[neighbor.getRow()][neighbor.getColumn()].setValid(false);
             }
         }
     }
@@ -178,10 +180,10 @@ public abstract class Component {
 
     public boolean isConnectedTo(Component other) {
         if (other == null) return false;
-        return (row == other.getRow() - 1 && column == other.getColumn() && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
-                (row == other.getRow() + 1 && column == other.getColumn() && connectors.get(Direction.UP).isConnected(other.getConnectors().get(Direction.DOWN))) ||
-                (column == other.getColumn() - 1 && row == other.getRow() && connectors.get(Direction.RIGHT).isConnected(other.getConnectors().get(Direction.LEFT))) ||
-                (column == other.getColumn() + 1 && row == other.getRow() && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
+        return (row == other.getRow() - 1 && column.equals(other.getColumn()) && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
+                (row == other.getRow() + 1 && column.equals(other.getColumn()) && connectors.get(Direction.UP).isConnected(other.getConnectors().get(Direction.DOWN))) ||
+                (column == other.getColumn() - 1 && row.equals(other.getRow()) && connectors.get(Direction.RIGHT).isConnected(other.getConnectors().get(Direction.LEFT))) ||
+                (column == other.getColumn() + 1 && row.equals(other.getRow()) && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
     }
 
     public abstract boolean testType(ComponentVisitor visitor);

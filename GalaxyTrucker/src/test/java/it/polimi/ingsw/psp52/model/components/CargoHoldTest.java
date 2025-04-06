@@ -40,7 +40,7 @@ class CargoHoldTest {
         assertTrue(ch.addGood(good));
         List<Good> stored = ch.getGoods();
         assertEquals(1, stored.size());
-        assertEquals(good, stored.get(0));
+        assertEquals(good, stored.getFirst());
     }
 
     @Test

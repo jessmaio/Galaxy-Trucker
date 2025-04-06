@@ -76,9 +76,7 @@ public class SmugglersCard extends Card {
                 Good g = new Good(GoodType.BLUE); // Good type is just a placeholder
                 g.revoke(p, goodLoss);
             }
-            else {
-                // Nothing happens
-            }
+            // else nothing happens
         }
     }
 }

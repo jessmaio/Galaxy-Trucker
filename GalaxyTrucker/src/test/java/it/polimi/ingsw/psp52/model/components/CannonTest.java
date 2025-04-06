@@ -1,14 +1,8 @@
 package it.polimi.ingsw.psp52.model.components;
+
 import it.polimi.ingsw.psp52.controller.PlayerController;
 import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
-import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.BuildingTile;
-import it.polimi.ingsw.psp52.model.components.Cannon;
-import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.components.Connector;
-import it.polimi.ingsw.psp52.model.components.ConnectorType;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import org.junit.jupiter.api.Test;
 
@@ -20,22 +14,25 @@ class CannonTest {
 
     @Test
     void testGetFirepower_WhenActivated() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
         player.bindController(controller);
+        Tile[][] tiles = createSpaceshipTiles();
+        player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
 
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
         EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
         firepower.put(Direction.UP, 1.5f);
 
         Cannon cannon = new Cannon("C", Direction.UP, connectors, firepower, 1);
+        player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), cannon, true);
 
         assertEquals(1.5f, cannon.getFirepower(player));
     }
 
     @Test
     void testGetFirepower_WhenActivationFails() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player) {
             @Override
             public boolean askActivationCost(Component component, Resource resource, int quantity) {
@@ -72,7 +69,8 @@ class CannonTest {
         }
 
         tiles[1][1].addComponent(tiles, cannon, true); // Nessun componente davanti
-        assertTrue(cannon.checkSpecificConstraints(tiles));
+        cannon.checkSpecificConstraints(tiles);
+        assertTrue(tiles[1][1].isValid());
     }
 
     @Test
@@ -96,13 +94,16 @@ class CannonTest {
 
         tiles[1][1].addComponent(tiles, cannon, true);
         tiles[1][2].addComponent(tiles, neighbor, true); // Componente davanti
-
-        assertFalse(cannon.checkSpecificConstraints(tiles));
+        cannon.checkSpecificConstraints(tiles);
+        assertAll(
+                () -> assertFalse(tiles[1][1].isValid()),
+                () -> assertFalse(tiles[1][2].isValid())
+        );
     }
 
     @Test
     void testActivate_AlwaysActive() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
         player.bindController(controller);
 
@@ -113,18 +114,21 @@ class CannonTest {
 
     @Test
     void testActivate_WithActivationAccepted() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
         player.bindController(controller);
 
         Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        Tile[][] tiles = createSpaceshipTiles();
+        player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
+        player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), cannon, true);
 
         assertTrue(cannon.activate(player));
     }
 
     @Test
     void testActivate_Refused() {
-        Player player = new Player(null, null, 0, 0, 0, 0, 0, "icon");
+        Player player = new Player(null, null);
 
         PlayerController controller = new PlayerController(player) {
             @Override
@@ -144,5 +148,15 @@ class CannonTest {
         Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
         CannonVisitor visitor = new CannonVisitor();
         assertTrue(cannon.testType(visitor));
+    }
+
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[3][3];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
+            }
+        }
+        return tiles;
     }
 }

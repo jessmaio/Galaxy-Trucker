@@ -29,39 +29,30 @@ class PiratesCardTest {
         int[] startPositions = {6, 4, 3, 2};
         int[] finishOrderReward = {4, 3, 2, 1};
 
-        Board board = new Board(path, startPositions, finishOrderReward, null, 2, -1, 1, "boardIcon");
+        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
 
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED, startPositions[i], 5, 4, 5, 7, "playerIcon"));
+            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
             players.get(i).bindController(new PlayerController(players.get(i)));
-        };
-
-        //set delle caselle occupate
-        for (int i = 0; i < players.size(); i++) {
-            path[startPositions[i]].setOccupied(true);
+            Tile[][] tiles = createSpaceshipTiles();
+            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, board, null);
+        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+
+        //set delle caselle occupate
+        for (int i = 0; i < players.size(); i++) {
+            players.get(i).setPosition(startPositions[i]);
+            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+        }
 
         //creazioni connettori per components
         connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
-        }
-
-        for (int h = 0; h < players.size(); h++) {
-            for (int i = 0; i < game.getPlayers().get(h).getSpaceship().getTiles().length; i++) {
-                for (int j = 0; j < game.getPlayers().get(h).getSpaceship().getTiles()[i].length; j++) {
-                    if (j == 0 || j == 6 || ((j == 1 || j == 5) && (i == 0 || i == 1)) || ((j == 2 || j == 4) && i == 0) || (j == 3 && i == 4)) {
-                        game.getPlayers().get(h).getSpaceship().getTiles()[i][j] = new EmptyTile(i, j);
-                    } else {
-                        game.getPlayers().get(h).getSpaceship().getTiles()[i][j] = new BuildingTile(i, j);
-                    }
-                }
-            }
+            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
@@ -72,11 +63,11 @@ class PiratesCardTest {
 
         //inizzializzazione cannoni
         Cannon cannon1 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cannon1, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
         Cannon cannon2 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cannon2, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
         Cannon cannon3 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cannon3, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
 
         Cannon cannon4 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon4, true);
@@ -95,13 +86,13 @@ class PiratesCardTest {
     void testFirstPositive() {
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire.get(0).setFile(3);
+        incomingFire.getFirst().setFile(3);
         incomingFire.get(1).setFile(2);
         PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, incomingFire);
         piratesCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(3, game.getPlayers().get(0).getPosition()),
-                () -> assertEquals(8, game.getPlayers().get(0).getCredits()),
+                () -> assertEquals(3, game.getPlayers().getFirst().getPosition()),
+                () -> assertEquals(8, game.getPlayers().getFirst().getCredits()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getCredits())
         );
@@ -111,46 +102,19 @@ class PiratesCardTest {
     void testFirstNegativeAndSecondPositive() {
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire.get(0).setFile(3);
+        incomingFire.getFirst().setFile(3);
         incomingFire.get(1).setFile(2);
-        int flightDays = 2;
-        int requiredFirepower = 4;
-        int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
-            @Override
-            public void discover(Game game) {
-                for (Player p : game.getPlayers()) {
-                    double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
-                    if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.count(p);
-                    }
-                    if (firepower > requiredFirepower) {
-                        game.changePosition(p, -flightDays);
-                        p.creditsTransaction(credits);
-                        break;
-                    }
-                    else if (firepower < requiredFirepower) {
-                        for (IncomingFire shot : incomingFire) {
-                            shot.fire(p);
-                        }
-                    }
-                    else {
-                        // Nothing happens
-                    }
-                }
-            }
-        };
-        Component component1 = game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent();
-        Component component2 = game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent();
+        PiratesCard piratesCardTestOverride = getPiratesCard(4);
+        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
+        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
         piratesCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component1)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component2)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent()),
                 () -> assertEquals(2, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(8, game.getPlayers().get(1).getCredits())
         );
@@ -160,48 +124,21 @@ class PiratesCardTest {
     void testFirstNegativeAndSecondNegative() {
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire.get(0).setFile(3);
+        incomingFire.getFirst().setFile(3);
         incomingFire.get(1).setFile(2);
-        int flightDays = 2;
-        int requiredFirepower = 7;
-        int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
-            @Override
-            public void discover(Game game) {
-                for (Player p : game.getPlayers()) {
-                    double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
-                    if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.count(p);
-                    }
-                    if (firepower > requiredFirepower) {
-                        game.changePosition(p, -flightDays);
-                        p.creditsTransaction(credits);
-                        break;
-                    }
-                    else if (firepower < requiredFirepower) {
-                        for (IncomingFire shot : incomingFire) {
-                            shot.fire(p);
-                        }
-                    }
-                    else {
-                        // Nothing happens
-                    }
-                }
-            }
-        };
-        Component component1 = game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent();
-        Component component2 = game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent();
+        PiratesCard piratesCardTestOverride = getPiratesCard(7);
+        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
+        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
         Component component3 = game.getPlayers().get(1).getSpaceship().getTiles()[2][3].getComponent();
         Component component4 = game.getPlayers().get(1).getSpaceship().getTiles()[2][2].getComponent();
         piratesCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component1)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component2)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
                 () -> assertTrue(game.getPlayers().get(1).getDiscardPile().contains(component3)),
@@ -211,16 +148,10 @@ class PiratesCardTest {
         );
     }
 
-    @Test
-    void testFirstDrawAndSecondPositive() {
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
-        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire.get(0).setFile(3);
-        incomingFire.get(1).setFile(2);
+    private PiratesCard getPiratesCard(int requiredFirepower) {
         int flightDays = 2;
-        int requiredFirepower = 3;
         int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
+        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire) {
             @Override
             public void discover(Game game) {
                 for (Player p : game.getPlayers()) {
@@ -233,30 +164,36 @@ class PiratesCardTest {
                         game.changePosition(p, -flightDays);
                         p.creditsTransaction(credits);
                         break;
-                    }
-                    else if (firepower < requiredFirepower) {
+                    } else if (firepower < requiredFirepower) {
                         for (IncomingFire shot : incomingFire) {
                             shot.fire(p);
                         }
-                    }
-                    else {
-                        // Nothing happens
-                    }
+                    } // else nothing happens
                 }
             }
         };
-        Component component1 = game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent();
-        Component component2 = game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent();
+        return piratesCardTestOverride;
+    }
+
+    @Test
+    void testFirstDrawAndSecondPositive() {
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
+        incomingFire.getFirst().setFile(3);
+        incomingFire.get(1).setFile(2);
+        PiratesCard piratesCardTestOverride = getPiratesCard(3);
+        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
+        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
         Component component3 = game.getPlayers().get(1).getSpaceship().getTiles()[2][3].getComponent();
         Component component4 = game.getPlayers().get(1).getSpaceship().getTiles()[2][2].getComponent();
         piratesCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
-                () -> assertFalse(game.getPlayers().get(0).getDiscardPile().contains(component1)),
-                () -> assertNotNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertFalse(game.getPlayers().get(0).getDiscardPile().contains(component2)),
-                () -> assertNotNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
+                () -> assertFalse(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNotNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertFalse(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNotNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent()),
                 () -> assertEquals(2, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(8, game.getPlayers().get(1).getCredits()),
                 () -> assertFalse(game.getPlayers().get(1).getDiscardPile().contains(component3)),
@@ -270,48 +207,21 @@ class PiratesCardTest {
     void testFirstNegativeAndSecondDraw() {
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
         incomingFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire.get(0).setFile(3);
+        incomingFire.getFirst().setFile(3);
         incomingFire.get(1).setFile(2);
-        int flightDays = 2;
-        int requiredFirepower = 5;
-        int credits = 8;
-        PiratesCard piratesCardTestOverride = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, flightDays, requiredFirepower, credits, incomingFire){
-            @Override
-            public void discover(Game game) {
-                for (Player p : game.getPlayers()) {
-                    double firepower = p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
-                    if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
-                        firepower += purpleAlien.count(p);
-                    }
-                    if (firepower > requiredFirepower) {
-                        game.changePosition(p, -flightDays);
-                        p.creditsTransaction(credits);
-                        break;
-                    }
-                    else if (firepower < requiredFirepower) {
-                        for (IncomingFire shot : incomingFire) {
-                            shot.fire(p);
-                        }
-                    }
-                    else {
-                        // Nothing happens
-                    }
-                }
-            }
-        };
-        Component component1 = game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent();
-        Component component2 = game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent();
+        PiratesCard piratesCardTestOverride = getPiratesCard(5);
+        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
+        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
         Component component3 = game.getPlayers().get(1).getSpaceship().getTiles()[2][3].getComponent();
         Component component4 = game.getPlayers().get(1).getSpaceship().getTiles()[2][2].getComponent();
         piratesCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().get(0).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(0).getCredits()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component1)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertTrue(game.getPlayers().get(0).getDiscardPile().contains(component2)),
-                () -> assertNull(game.getPlayers().get(0).getSpaceship().getTiles()[2][2].getComponent()),
+                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent()),
                 () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
                 () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
                 () -> assertFalse(game.getPlayers().get(1).getDiscardPile().contains(component3)),
@@ -319,5 +229,20 @@ class PiratesCardTest {
                 () -> assertFalse(game.getPlayers().get(1).getDiscardPile().contains(component4)),
                 () -> assertNotNull(game.getPlayers().get(1).getSpaceship().getTiles()[2][2].getComponent())
         );
+    }
+
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[5][7];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
+                    tiles[i][j] = new EmptyTile(i, j);
+                }
+                else{
+                    tiles[i][j] = new BuildingTile(i, j);
+                }
+            }
+        }
+        return tiles;
     }
 }

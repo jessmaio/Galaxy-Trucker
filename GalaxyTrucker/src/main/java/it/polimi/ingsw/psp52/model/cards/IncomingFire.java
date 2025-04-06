@@ -18,7 +18,7 @@ public class IncomingFire {
     }
 
     public IncomingFire copy() {
-        return new IncomingFire(this.incomingFireType, this.direction, this.file);
+        return new IncomingFire(this.incomingFireType, this.direction);
     }
 
     public IncomingFireType getIncomingFireType() {
@@ -35,9 +35,6 @@ public class IncomingFire {
 
     public void setFile(Integer file) {
         this.file = file;
-    }
-    public Integer getFile() {
-        return file;
     }
 
     public void fire (Player player) {

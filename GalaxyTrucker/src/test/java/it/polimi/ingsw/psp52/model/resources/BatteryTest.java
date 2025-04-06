@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.PlayerController;
 import it.polimi.ingsw.psp52.model.Spaceship;
 import it.polimi.ingsw.psp52.model.BuildingTile;
 
+import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.BatteryUnit;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,17 +27,17 @@ class BatteryTest {
         batteries = new Battery();
 
         // Initialize the player and controller
-        player = new Player(null, null, 0, 0, 0, 0, 0, "");
+        player = new Player(null, null);
         controller = new PlayerController(player);
 
         // Initialize the spaceship and its tiles
-        spaceship = new Spaceship(0, 0, 2, 2, "icon");
-        for (int i = 0; i < spaceship.getTiles().length; i++) {
-            for (int j = 0; j < spaceship.getTiles()[i].length; j++) {
-                spaceship.getTiles()[i][j] = new BuildingTile(i, j);
-                ((BuildingTile) spaceship.getTiles()[i][j]).setPlaceable(true);
+        Tile[][] tiles = new Tile[2][2];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
             }
         }
+        spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
         batteryUnit1 = new BatteryUnit("", null, null, 3);

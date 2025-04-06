@@ -28,61 +28,52 @@ class EpidemicCardTest {
         int[] startPositions = {6, 4, 3, 2};
         int[] finishOrderReward = {4, 3, 2, 1};
 
-        Board board = new Board(path, startPositions, finishOrderReward, null, 2, -1, 1, "boardIcon");
+        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
 
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED, startPositions[i], 5, 4, 5, 7, "playerIcon"));
+            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
             players.get(i).bindController(new PlayerController(players.get(i)));
-        };
-
-        //set delle caselle occupate
-        for (int i = 0; i < players.size(); i++) {
-            path[startPositions[i]].setOccupied(true);
+            Tile[][] tiles = createSpaceshipTiles();
+            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, board, null);
+        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+
+        //set delle caselle occupate
+        for (int i = 0; i < players.size(); i++) {
+            players.get(i).setPosition(startPositions[i]);
+            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+        }
 
         //creazioni connettori per components
         EnumMap<Direction, Connector> connector1 = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector1.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector1.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
         EnumMap<Direction, Connector> connector2 = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector2.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector2.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         EnumMap<Direction, Connector> connector3 = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector3.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector3.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         EnumMap<Direction, Connector> connector4 = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector4.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
-        }
-
-        for(int h = 0; h < players.size(); h++){
-            for (int i = 0; i < game.getPlayers().get(h).getSpaceship().getTiles().length; i++) {
-                for (int j = 0; j < game.getPlayers().get(h).getSpaceship().getTiles()[i].length; j++) {
-                    if(j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)){
-                        game.getPlayers().get(h).getSpaceship().getTiles()[i][j] = new EmptyTile(i, j);
-                    }else{
-                        game.getPlayers().get(h).getSpaceship().getTiles()[i][j] = new BuildingTile(i, j);
-                    }
-                }
-            }
+            connector4.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", Direction.UP, connector1, "Central", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), centralCabin1, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
         Cabin cabin1 = new Cabin("iconCabin", Direction.UP, connector2, "Normal", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cabin1, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
 
         Cabin centralCabin2 = new Cabin("iconCentralCabin", Direction.UP, connector3, "Central", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
@@ -109,7 +100,7 @@ class EpidemicCardTest {
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(2, crew.count(game.getPlayers().get(0))),
+                () -> assertEquals(2, crew.count(game.getPlayers().getFirst())),
                 () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
         );
     }
@@ -118,16 +109,16 @@ class EpidemicCardTest {
     void testFirstWithOneCabinEmpty() {
         EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cabin, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(2, crew.count(game.getPlayers().get(0))),
+                () -> assertEquals(2, crew.count(game.getPlayers().getFirst())),
                 () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
         );
     }
@@ -136,17 +127,17 @@ class EpidemicCardTest {
     void testFirstWithOneCabinNotFull() {
         EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cabin, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(1, crew.count(game.getPlayers().get(0))),
+                () -> assertEquals(1, crew.count(game.getPlayers().getFirst())),
                 () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
         );
     }
@@ -155,23 +146,38 @@ class EpidemicCardTest {
     void testFirstSquareOfCabins() {
         EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL, true));
+            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
         Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cabin, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
-        game.getPlayers().get(0).getSpaceship().getTiles()[1][2].addComponent(game.getPlayers().get(0).getSpaceship().getTiles(), cabin, true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[1][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(0, crew.count(game.getPlayers().get(0))),
+                () -> assertEquals(0, crew.count(game.getPlayers().getFirst())),
                 () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
         );
+    }
+
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[5][7];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
+                    tiles[i][j] = new EmptyTile(i, j);
+                }
+                else{
+                    tiles[i][j] = new BuildingTile(i, j);
+                }
+            }
+        }
+        return tiles;
     }
 }

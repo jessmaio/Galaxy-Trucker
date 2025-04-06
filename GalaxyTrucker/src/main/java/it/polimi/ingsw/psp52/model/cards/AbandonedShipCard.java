@@ -52,9 +52,6 @@ public class AbandonedShipCard extends Card {
                     break;
                 }
             }
-            else {
-                System.out.println("You have not enough Crew to take the Ship!");
-            }
         }
     }
 }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.PlayerController;
 import it.polimi.ingsw.psp52.model.Spaceship;
 import it.polimi.ingsw.psp52.model.BuildingTile;
 
+import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.CargoHold;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -30,17 +31,17 @@ class GoodTest {
                 new Good(GoodType.BLUE),
         };
 
-        player = new Player(null,null,0,0,0,0,0,"");
+        player = new Player(null, null);
         controller = new PlayerController(player);
 
         // Initialize the spaceship and its tiles
-        spaceship = new Spaceship(0, 0, 2, 2, "icon");
-        for (int i = 0; i < spaceship.getTiles().length; i++) {
-            for (int j = 0; j < spaceship.getTiles()[i].length; j++) {
-                spaceship.getTiles()[i][j] = new BuildingTile(i, j);
-                ((BuildingTile) spaceship.getTiles()[i][j]).setPlaceable(true);
+        Tile[][] tiles = new Tile[2][2];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
             }
         }
+        spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
         cargoHold1 = new CargoHold("", null, null, "Special",3);
@@ -84,12 +85,5 @@ class GoodTest {
         good.revoke(player, 3);
 
         assertEquals(3, player.getRevokedResources().size(), "goods revoked");
-    }
-
-    @Test
-    void getGoodType() {
-        for (Good good : goods) {
-            System.out.println("Type: " + good.getGoodType());
-        }
     }
 }

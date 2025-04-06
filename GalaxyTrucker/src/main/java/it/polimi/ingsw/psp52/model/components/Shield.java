@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
 
 import java.util.HashSet;
 import java.util.EnumMap;
+import java.util.Set;
 
 public class Shield extends Component {
     private final HashSet<Direction> shieldedDirections;
@@ -16,22 +17,28 @@ public class Shield extends Component {
     public Shield(String icon,
                   Direction orientation,
                   EnumMap<Direction, Connector> connectors,
-                  Direction direction1, Direction direction2,
+                  Set<Direction> shieldedDirections,
                   int requiredCharge) {
         super("Shield", icon, orientation, connectors);
         this.shieldedDirections = new HashSet<>();
         // Deep copy
-        this.shieldedDirections.add(direction1);
-        this.shieldedDirections.add(direction2);
+        this.shieldedDirections.addAll(shieldedDirections);
         this.requiredCharge = requiredCharge;
     }
 
     private Shield(Shield shield) {
         super(shield);
-        for (Direction direction : Direction.values()) {
-            this.shieldedDirections.put(direction, shield.shieldedDirections.get(direction));
-        }
+        this.shieldedDirections = new HashSet<>();
+        this.shieldedDirections.addAll(shield.getShieldedDirections());
         this.requiredCharge = shield.requiredCharge;
+    }
+
+    public Set<Direction> getShieldedDirections() {
+        return shieldedDirections;
+    }
+
+    public int getRequiredCharge() {
+        return requiredCharge;
     }
 
     @Override
@@ -43,13 +50,8 @@ public class Shield extends Component {
         return requiredCharge == 0;
     }
 
-    /*public boolean activate(Player player, Direction direction) {
-        // Can actually shield direction, then always active or ask player
-        return shieldedDirections.get(direction) && (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
-    }*/
-
     public boolean activate(Player player, Direction direction) {
-        return Boolean.TRUE.equals(shieldedDirections.get(direction)) &&
+        return shieldedDirections.contains(direction) &&
                 (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
     }
 

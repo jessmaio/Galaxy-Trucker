@@ -64,9 +64,7 @@ public class SlaversCards extends Card {
                 Crew crew = new Crew(CrewType.ANY, 0);
                 crew.revoke(p, crewLost);
             }
-            else {
-                // Nothing happens
-            }
+            // else nothing happens
         }
     }
 

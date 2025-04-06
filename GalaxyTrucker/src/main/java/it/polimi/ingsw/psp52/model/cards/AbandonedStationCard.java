@@ -55,9 +55,6 @@ public class AbandonedStationCard extends Card {
                     game.changePosition(p, -flightDays);
                     break;
                 }
-                else {
-                    System.out.println("You have not enough Crew to go to the Station !");
-                }
             }
         }
     }
