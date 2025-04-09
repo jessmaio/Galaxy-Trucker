@@ -20,7 +20,7 @@ public class Spaceship {
         this.startingCol = startingCol;
         this.icon = icon;
         this.tiles = new Tile[tiles.length][tiles[0].length];
-        copyTilesStructure(tiles);
+        copyTilesStructure(tiles); // It remains because it's needed for a spaceship piece
     }
 
     public int getStartingRow() {

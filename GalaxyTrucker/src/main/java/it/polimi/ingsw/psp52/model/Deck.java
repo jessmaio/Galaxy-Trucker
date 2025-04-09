@@ -18,11 +18,11 @@ public class Deck {
     }
 
     public void add(Card card) {
-        cards.add(card.copy());
+        cards.add(card);
     }
 
     public void addAll(List<Card> cards) {
-        this.cards.addAll(cards.stream().map(Card::copy).toList());
+        this.cards.addAll(cards);
     }
 
     public void shuffle(GameLevel level) {

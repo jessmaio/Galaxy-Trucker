@@ -14,14 +14,14 @@ import java.util.List;
 public class SmugglersCard extends Card {
     private final int flightDays;
     private final int requiredFirepower;
-    private final int goodLoss;
+    private final int goodsLost;
     private final List<Good> goods;
 
-    public SmugglersCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int goodLoss, List<Good> goods) {
+    public SmugglersCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int goodsLost, List<Good> goods) {
         super("Smugglers", icon, level);
         this.flightDays = flightDays;
         this.requiredFirepower = requiredFirepower;
-        this.goodLoss = goodLoss;
+        this.goodsLost = goodsLost;
         this.goods = goods;
     }
 
@@ -29,7 +29,7 @@ public class SmugglersCard extends Card {
         super(card);
         this.flightDays = card.flightDays;
         this.requiredFirepower = card.requiredFirepower;
-        this.goodLoss = card.goodLoss;
+        this.goodsLost = card.goodsLost;
         this.goods = new ArrayList<>();
         for (Good g : card.goods) {
             this.goods.add(g.copy());
@@ -49,8 +49,8 @@ public class SmugglersCard extends Card {
         return requiredFirepower;
     }
 
-    public int getGoodLoss() {
-        return goodLoss;
+    public int getGoodsLost() {
+        return goodsLost;
     }
 
     public List<Good> getGoods() {
@@ -74,7 +74,7 @@ public class SmugglersCard extends Card {
             }
             else if (firepower < requiredFirepower) {
                 Good g = new Good(GoodType.BLUE); // Good type is just a placeholder
-                g.revoke(p, goodLoss);
+                g.revoke(p, goodsLost);
             }
             // else nothing happens
         }

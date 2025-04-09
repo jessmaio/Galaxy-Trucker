@@ -1,7 +1,7 @@
 package it.polimi.ingsw.psp52.model.components;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
-import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class CannonTest {
         EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
         firepower.put(Direction.UP, 1.5f);
 
-        Cannon cannon = new Cannon("C", Direction.UP, connectors, firepower, 1);
+        Cannon cannon = new Cannon("C", connectors, firepower, 1);
         player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), cannon, true);
 
         assertEquals(1.5f, cannon.getFirepower(player));
@@ -45,20 +45,20 @@ class CannonTest {
         EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
         firepower.put(Direction.UP, 2.0f);
 
-        Cannon cannon = new Cannon("C", Direction.UP, connectors, firepower, 1);
+        Cannon cannon = new Cannon("C", connectors, firepower, 1);
 
         assertEquals(0f, cannon.getFirepower(player));
     }
 
     @Test
     void testGetRequiredCharge() {
-        Cannon cannon = new Cannon("C", Direction.RIGHT, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 2);
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 2);
         assertEquals(2, cannon.getRequiredCharge());
     }
 
     @Test
     void testCheckSpecificConstraints_Valid() {
-        Cannon cannon = new Cannon("C", Direction.RIGHT, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
         cannon.connect(1, 1);
 
         Tile[][] tiles = new Tile[3][3];
@@ -79,10 +79,10 @@ class CannonTest {
         EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
         firepower.put(Direction.RIGHT, 2.5f);
 
-        Cannon cannon = new Cannon("C", Direction.RIGHT, connectors, firepower, 1);
+        Cannon cannon = new Cannon("C", connectors, firepower, 1);
         cannon.connect(1, 1);
 
-        Cannon neighbor = new Cannon("C2", Direction.LEFT, connectors, firepower, 1);
+        Cannon neighbor = new Cannon("C2", connectors, firepower, 1);
         neighbor.connect(1, 2);
 
         Tile[][] tiles = new Tile[3][3];
@@ -94,6 +94,7 @@ class CannonTest {
 
         tiles[1][1].addComponent(tiles, cannon, true);
         tiles[1][2].addComponent(tiles, neighbor, true); // Componente davanti
+        cannon.rotate(Direction.RIGHT);
         cannon.checkSpecificConstraints(tiles);
         assertAll(
                 () -> assertFalse(tiles[1][1].isValid()),
@@ -107,7 +108,7 @@ class CannonTest {
         PlayerController controller = new PlayerController(player);
         player.bindController(controller);
 
-        Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 0); // requiredCharge = 0
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 0); // requiredCharge = 0
 
         assertTrue(cannon.activate(player));
     }
@@ -118,7 +119,7 @@ class CannonTest {
         PlayerController controller = new PlayerController(player);
         player.bindController(controller);
 
-        Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
         Tile[][] tiles = createSpaceshipTiles();
         player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
         player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), cannon, true);
@@ -138,14 +139,14 @@ class CannonTest {
         };
         player.bindController(controller);
 
-        Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
 
         assertFalse(cannon.activate(player));
     }
 
     @Test
     void testTestTypeWithCannonVisitor() {
-        Cannon cannon = new Cannon("C", Direction.UP, new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
+        Cannon cannon = new Cannon("C", new EnumMap<>(Direction.class), new EnumMap<>(Direction.class), 1);
         CannonVisitor visitor = new CannonVisitor();
         assertTrue(cannon.testType(visitor));
     }

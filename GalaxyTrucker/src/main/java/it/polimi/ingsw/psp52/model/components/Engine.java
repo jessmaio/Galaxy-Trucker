@@ -4,7 +4,7 @@ import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.resources.Battery;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.EnumMap;
 
@@ -13,11 +13,10 @@ public class Engine extends Component {
     private final int requiredCharge;
 
     public Engine(String icon,
-                  Direction orientation,
                   EnumMap<Direction, Connector> connectors,
                   int enginePower,
                   int requiredCharge) {
-        super("Engine", icon, orientation, connectors);
+        super("Engine", icon, connectors);
         this.enginePower = enginePower;
         this.requiredCharge = requiredCharge;
     }
@@ -46,11 +45,11 @@ public class Engine extends Component {
 
     @Override
     protected void checkSpecificConstraints(Tile[][] tiles) {
-        if (getOrientation() != Direction.DOWN) {
+        if (getOrientation() != Direction.UP) {
             tiles[getRow()][getColumn()].setValid(false);
             return;
         }
-        Component neighbor = getNeighborComponent(tiles, getOrientation());
+        Component neighbor = getNeighborComponent(tiles, getOrientation().getOpposite());
         if (neighbor == null) {
             tiles[getRow()][getColumn()].setValid(true);
         }

@@ -3,7 +3,7 @@ package it.polimi.ingsw.psp52.model.components;
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.*;
 
@@ -15,11 +15,10 @@ public class Cabin extends Component {
     private final Set<CrewType> canHouse;
 
     public Cabin(String icon,
-                 Direction orientation,
                  EnumMap<Direction, Connector> connectors,
                  String cabinType,
                  int housingSpace) {
-        super("Cabin", icon, orientation, connectors);
+        super("Cabin", icon, connectors);
         this.cabinType = cabinType;
         this.housingSpace = housingSpace;
         this.crew = new Crew[2];

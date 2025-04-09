@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Crew;
@@ -62,22 +62,22 @@ class PiratesCardTest {
         firepower.put(Direction.RIGHT, 0.5f);
 
         //inizzializzazione cannoni
-        Cannon cannon1 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon1 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
-        Cannon cannon2 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon2 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
-        Cannon cannon3 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon3 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
 
-        Cannon cannon4 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon4 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon4, true);
-        Cannon cannon5 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon5 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon5, true);
-        Cannon cannon6 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon6 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon6, true);
-        Cannon cannon7 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon7 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon7, true);
-        Cannon cannon8 = new Cannon("iconCannon", Direction.UP, connectors, firepower, 0);
+        Cannon cannon8 = new Cannon("iconCannon", connectors, firepower, 0);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon8, true);
 
     }

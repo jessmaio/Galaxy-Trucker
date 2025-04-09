@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.Good;
@@ -8,29 +9,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Game {
+    private GamePhase phase;
     private final GameLevel level;
     private final List<Player> players;
     private final List<Player> abandonedPlayers;
     private final Component[] components;
-    private final List<Good> goods = new ArrayList<>();
-    private final List<Deck> piles = new ArrayList<>();
+    private final List<Good> goods;
+    private final List<Deck> piles;
     private final Board board;
     private final List<Player> turn;
     private Card discoveredCard;
 
+    private GameController controller;
+
+    // TODO: remove everything except players and get others from game level
     public Game(GameLevel level, List<Player> players, Component[] components, List<Good> goods, List<Deck> piles, Board board) {
+        this.phase = GamePhase.SHIP_BUILD;
         this.level = level;
         this.players = players;
         this.abandonedPlayers = new ArrayList<>();
-        this.components = new Component[components.length];
-        for (int i = 0; i < components.length; i++) {
-            this.components[i] = components[i].copy();
-        }
-        this.goods.addAll(goods);
-        this.piles.addAll(piles);
-        this.board = board.copy();
+        this.components = components;
+        this.goods = goods;
+        this.piles = piles;
+        this.board = board;
         this.turn = players;
         this.discoveredCard = null;
+    }
+
+    public GamePhase getPhase() {
+        return phase;
+    }
+
+    public void setPhase(GamePhase phase) {
+        this.phase = phase;
     }
 
     public List<Player> getTurn() {
@@ -152,5 +163,15 @@ public class Game {
         }
         player.setPosition(newPosition);
         board.getPath()[player.getPosition()].setOccupied(true);
+    }
+
+    public GameController getController() {
+        return controller;
+    }
+
+    public void bindController(GameController controller) {
+        if (this.controller == null) {
+            this.controller = controller;
+        }
     }
 }

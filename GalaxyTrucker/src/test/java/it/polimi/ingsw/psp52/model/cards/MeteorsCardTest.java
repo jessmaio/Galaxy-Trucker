@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,10 +68,10 @@ class MeteorsCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
-        SewerPipes sewerPipes2 = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes2 = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes2, true);
 
         meteorsCardTestOverride.discover(game);
@@ -104,7 +104,7 @@ class MeteorsCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
 
         Set<Direction> shieldedDirections = new HashSet<>();
@@ -112,7 +112,7 @@ class MeteorsCardTest {
         shieldedDirections.add(Direction.UP);
         shieldedDirections.add(Direction.RIGHT);
 
-        Shield shield = new Shield("iconShield", Direction.UP, connectors, shieldedDirections, 0);
+        Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), shield, true);
         meteorsCardTestOverride.discover(game);
         assertAll(
@@ -141,7 +141,7 @@ class MeteorsCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
 
         Set<Direction> shieldedDirections = new HashSet<>();
@@ -149,7 +149,7 @@ class MeteorsCardTest {
         shieldedDirections.add(Direction.UP);
         shieldedDirections.add(Direction.RIGHT);
 
-        Shield shield = new Shield("iconShield", Direction.UP, connectors, shieldedDirections, 0);
+        Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), shield, true);
         meteorsCardTestOverride.discover(game);
         assertAll(
@@ -181,7 +181,7 @@ class MeteorsCardTest {
         connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
 
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
         meteorsCardTestOverride.discover(game);
@@ -214,7 +214,7 @@ class MeteorsCardTest {
         connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
 
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", Direction.UP, connectors);
+        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
         meteorsCardTestOverride.discover(game);

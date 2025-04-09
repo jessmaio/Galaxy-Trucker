@@ -3,7 +3,7 @@ package it.polimi.ingsw.psp52.model.components;
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -17,11 +17,10 @@ public class CargoHold extends Component {
     private final Good[] goods;
 
     public CargoHold(String icon,
-                     Direction orientation,
                      EnumMap<Direction, Connector> connectors,
                      String cargoHoldType,
                      int maxCapacity) {
-        super("Cargo Hold", icon, orientation, connectors);
+        super("Cargo Hold", icon, connectors);
         this.cargoHoldType = cargoHoldType;
         this.maxCapacity = maxCapacity;
         this.capacity = 0;

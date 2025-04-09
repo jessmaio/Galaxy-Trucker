@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.model.BuildingTile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +16,13 @@ class ComponentTest {
     private Component component;
 
     private static class TestableComponent extends Component {
-        public TestableComponent(String name, Direction orientation, EnumMap<Direction, Connector> connectors) {
-            super(name, "T", orientation, connectors);
+        public TestableComponent(String name, EnumMap<Direction, Connector> connectors) {
+            super(name, "T", connectors);
         }
 
         @Override
         public Component copy() {
-            return new TestableComponent(getName(), getOrientation(), getConnectors());
+            return new TestableComponent(getName(), getConnectors());
         }
 
         @Override
@@ -41,7 +41,7 @@ class ComponentTest {
         connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL));
         connectors.get(Direction.RIGHT).setExposed(false);
 
-        component = new TestableComponent("C", Direction.UP, connectors);
+        component = new TestableComponent("C", connectors);
     }
 
     @Test
@@ -106,7 +106,7 @@ class ComponentTest {
         connectors2.put(Direction.DOWN, new Connector(ConnectorType.NONE));
         connectors2.get(Direction.LEFT).setExposed(false);
 
-        Component rightNeighbor = new TestableComponent("Right", Direction.UP, connectors2);
+        Component rightNeighbor = new TestableComponent("Right", connectors2);
         rightNeighbor.connect(2, 4);
 
         assertTrue(component.isConnectedTo(rightNeighbor));
@@ -123,7 +123,7 @@ class ComponentTest {
         connectors2.put(Direction.DOWN, new Connector(ConnectorType.SINGLE));
         connectors2.get(Direction.DOWN).setExposed(false);
 
-        Component upperNeighbor = new TestableComponent("Up", Direction.UP, connectors2);
+        Component upperNeighbor = new TestableComponent("Up", connectors2);
         upperNeighbor.connect(1, 3);
 
         assertFalse(component.isConnectedTo(upperNeighbor));
@@ -144,7 +144,7 @@ class ComponentTest {
             }
         }
 
-        Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
+        Component neighbor = new TestableComponent("Neighbor", connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
@@ -171,7 +171,7 @@ class ComponentTest {
             }
         }
 
-        Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
+        Component neighbor = new TestableComponent("Neighbor", connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
@@ -199,7 +199,7 @@ class ComponentTest {
             }
         }
 
-        Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
+        Component neighbor = new TestableComponent("Neighbor", connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
@@ -226,7 +226,7 @@ class ComponentTest {
             }
         }
 
-        Component neighbor = new TestableComponent("Neighbor", Direction.UP, connectorsB);
+        Component neighbor = new TestableComponent("Neighbor", connectorsB);
         neighbor.connect(2, 4);
 
         Tile[][] tiles = createTileGridWithComponents(component, 2, 3, neighbor, 2, 4);
@@ -242,16 +242,16 @@ class ComponentTest {
     void testGetNeighborComponentTrue() {
         component.connect(2, 2);
 
-        Component up = new TestableComponent("Up", Direction.UP, new EnumMap<>(Direction.class));
+        Component up = new TestableComponent("Up", new EnumMap<>(Direction.class));
         up.connect(1, 2);
 
-        Component down = new TestableComponent("Down", Direction.UP, new EnumMap<>(Direction.class));
+        Component down = new TestableComponent("Down", new EnumMap<>(Direction.class));
         down.connect(3, 2);
 
-        Component left = new TestableComponent("Left", Direction.UP, new EnumMap<>(Direction.class));
+        Component left = new TestableComponent("Left", new EnumMap<>(Direction.class));
         left.connect(2, 1);
 
-        Component right = new TestableComponent("Right", Direction.UP, new EnumMap<>(Direction.class));
+        Component right = new TestableComponent("Right", new EnumMap<>(Direction.class));
         right.connect(2, 3);
 
 

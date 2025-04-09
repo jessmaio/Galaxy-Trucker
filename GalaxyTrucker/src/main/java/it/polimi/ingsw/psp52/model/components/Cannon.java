@@ -4,7 +4,7 @@ import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.resources.Battery;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.EnumMap;
 
@@ -13,11 +13,10 @@ public class Cannon extends Component {
     private final int requiredCharge;
 
     public Cannon(String icon,
-                  Direction orientation,
                   EnumMap<Direction, Connector> connectors,
                   EnumMap<Direction, Float> firepower,
                   int requiredCharge) {
-        super("Cannon", icon, orientation, connectors);
+        super("Cannon", icon, connectors);
         this.firepower.putAll(firepower);
         this.requiredCharge = requiredCharge;
     }

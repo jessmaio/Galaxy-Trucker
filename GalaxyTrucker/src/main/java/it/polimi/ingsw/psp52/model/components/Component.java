@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.controller.visitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.EnumMap;
 import java.util.Objects;
@@ -19,12 +19,11 @@ public abstract class Component {
 
     public Component(String name,
                      String icon,
-                     Direction orientation,
                      EnumMap<Direction, Connector> connectors) {
         this.name = name;
         this.icon = icon;
+        this.orientation = Direction.UP;
         this.discovered = false;
-        this.orientation = orientation;
         this.connected = false;
         this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
     }
@@ -39,7 +38,12 @@ public abstract class Component {
         this.column = component.getColumn();
         this.connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            this.connectors.put(direction, component.getConnectors().get(direction).copy());
+            if (component.getConnectors().containsKey(direction) && component.getConnectors().get(direction) != null) {
+                this.connectors.put(direction, component.getConnectors().get(direction).copy());
+            }
+            else {
+                this.connectors.put(direction, new Connector(ConnectorType.NONE));
+            }
         }
     }
 
@@ -89,28 +93,17 @@ public abstract class Component {
                 connectors.put(Direction.RIGHT, connectors.get(Direction.DOWN));
                 connectors.put(Direction.DOWN, connectors.get(Direction.LEFT));
                 connectors.put(Direction.LEFT, temp);
-                switch (orientation) {
-                    case UP -> orientation = Direction.LEFT;
-                    case DOWN -> orientation = Direction.RIGHT;
-                    case LEFT -> orientation = Direction.DOWN;
-                    case RIGHT -> orientation = Direction.UP;
-                }
                 break;
             case RIGHT:
                 connectors.put(Direction.UP, connectors.get(Direction.LEFT));
                 connectors.put(Direction.LEFT, connectors.get(Direction.DOWN));
                 connectors.put(Direction.DOWN, connectors.get(Direction.RIGHT));
                 connectors.put(Direction.RIGHT, temp);
-                switch (orientation) {
-                    case UP -> orientation = Direction.RIGHT;
-                    case DOWN -> orientation = Direction.LEFT;
-                    case LEFT -> orientation = Direction.UP;
-                    case RIGHT -> orientation = Direction.DOWN;
-                }
                 break;
             default:
                 break;
         }
+        orientation = orientation.getRotated(direction);
     }
 
     public void connect(int row, int column) {

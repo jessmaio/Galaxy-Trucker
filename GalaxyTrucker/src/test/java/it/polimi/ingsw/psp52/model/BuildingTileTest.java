@@ -16,8 +16,8 @@ class BuildingTileTest {
 
     @BeforeEach
     void setUp() {
-        testComponent = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
-        testComponent2 = new Engine("", Direction.DOWN, new EnumMap<>(Direction.class), 1, 0);
+        testComponent = new SewerPipes("", new EnumMap<>(Direction.class));
+        testComponent2 = new Engine("", new EnumMap<>(Direction.class), 1, 0);
         tiles = new Tile[3][3];
 
         for (int i = 0; i < 3; i++) {

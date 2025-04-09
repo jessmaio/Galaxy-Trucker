@@ -1,7 +1,7 @@
 package it.polimi.ingsw.psp52.model.resources;
 
 import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.Spaceship;
 import it.polimi.ingsw.psp52.model.BuildingTile;
 
@@ -40,8 +40,8 @@ class BatteryTest {
         spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
-        batteryUnit1 = new BatteryUnit("", null, null, 3);
-        batteryUnit2 = new BatteryUnit("", null, null, 2);
+        batteryUnit1 = new BatteryUnit("", null, 3);
+        batteryUnit2 = new BatteryUnit("", null, 2);
         boolean check1 = spaceship.getTiles()[0][0].addComponent(spaceship.getTiles(), batteryUnit1, true);
         boolean check2 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), batteryUnit2, true);
         assertTrue(check1 && check2, "Battery Units correctly added to the spaceship");

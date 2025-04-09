@@ -11,20 +11,20 @@ import java.util.List;
 
 public class CombatZoneCard extends Card {
     private final int flightDays;
-    private final int resourceLoss;
+    private final int resourceLost;
     private final List<IncomingFire> incomingFire;
 
-    public CombatZoneCard(String icon, GameLevel level, int flightDays, int resourceLoss, List<IncomingFire> incomingFires) {
+    public CombatZoneCard(String icon, GameLevel level, int flightDays, int resourceLost, List<IncomingFire> incomingFires) {
         super("Combat Zone", icon, level);
         this.flightDays = flightDays;
-        this.resourceLoss = resourceLoss;
+        this.resourceLost = resourceLost;
         this.incomingFire = incomingFires;
     }
 
     private CombatZoneCard(CombatZoneCard card) {
         super(card);
         this.flightDays = card.getFlightDays();
-        this.resourceLoss = card.getResourceLoss();
+        this.resourceLost = card.getResourceLost();
         this.incomingFire = new ArrayList<>();
         for (IncomingFire incomingFire : card.getIncomingFire()) {
             this.incomingFire.add(incomingFire.copy());
@@ -40,8 +40,8 @@ public class CombatZoneCard extends Card {
         return flightDays;
     }
 
-    public int getResourceLoss() {
-        return resourceLoss;
+    public int getResourceLost() {
+        return resourceLost;
     }
 
     public List<IncomingFire> getIncomingFire() {
@@ -102,12 +102,12 @@ public class CombatZoneCard extends Card {
 
     private void revokeCrew(Player p) {
         Crew c = new Crew(CrewType.ANY, 1);
-        c.revoke(p, resourceLoss);
+        c.revoke(p, resourceLost);
     }
 
     private void revokeGoods(Player p) {
         Good g = new Good(GoodType.BLUE);
-        g.revoke(p, resourceLoss);
+        g.revoke(p, resourceLost);
     }
 
     private void fireShots(Player p) {

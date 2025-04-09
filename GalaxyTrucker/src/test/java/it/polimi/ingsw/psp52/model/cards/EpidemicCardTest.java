@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
@@ -69,16 +69,16 @@ class EpidemicCardTest {
         }
 
         //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", Direction.UP, connector1, "Central", 2);
+        Cabin centralCabin1 = new Cabin("iconCentralCabin", connector1, "Central", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
-        Cabin cabin1 = new Cabin("iconCabin", Direction.UP, connector2, "Normal", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connector2, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", Direction.UP, connector3, "Central", 2);
+        Cabin centralCabin2 = new Cabin("iconCentralCabin", connector3, "Central", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
 
-        Cabin cabin2 = new Cabin("iconCabin", Direction.UP, connector4, "Normal", 2);
+        Cabin cabin2 = new Cabin("iconCabin", connector4, "Standard", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin2, true);
 
         //inizzializzazione equipaggio sulla nave
@@ -112,7 +112,7 @@ class EpidemicCardTest {
             connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
+        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
 
         epidemicCard.discover(game);
@@ -130,7 +130,7 @@ class EpidemicCardTest {
             connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
+        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
 
@@ -149,11 +149,11 @@ class EpidemicCardTest {
             connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        Cabin cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
+        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin = new Cabin("iconCabin", Direction.UP, connector, "Normal", 2);
+        cabin = new Cabin("iconCabin", connector, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[1][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));

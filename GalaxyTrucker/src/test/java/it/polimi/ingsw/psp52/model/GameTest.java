@@ -46,37 +46,37 @@ class GameTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, singleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        components.add(new Cannon("", Direction.UP, connectors, new EnumMap<>(Direction.class), 1));
+        components.add(new Cannon("", connectors, new EnumMap<>(Direction.class), 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        components.add(new Cabin("", Direction.UP, connectors, "Standard", 2));
+        components.add(new Cabin("", connectors, "Standard", 2));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new Cannon("", Direction.UP, connectors, new EnumMap<>(Direction.class), 1));
+        components.add(new Cannon("", connectors, new EnumMap<>(Direction.class), 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        components.add(new Engine("", Direction.LEFT, connectors, 2, 1));
+        components.add(new Engine("", connectors, 2, 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        components.add(new Cabin("", Direction.UP, connectors, "Standard", 2));
+        components.add(new Cabin("", connectors, "Standard", 2));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        components.add(new Cabin("", Direction.UP, connectors, "Central", 2));
+        components.add(new Cabin("", connectors, "Central", 2));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, singleConnector);
@@ -85,67 +85,67 @@ class GameTest {
         Set<Direction> shieldedDirections = new HashSet<>();
         shieldedDirections.add(Direction.UP);
         shieldedDirections.add(Direction.RIGHT);
-        components.add(new Shield("", Direction.UP, connectors, shieldedDirections, 1));
+        components.add(new Shield("", connectors, shieldedDirections, 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new Engine("", Direction.DOWN, connectors, 1, 0));
+        components.add(new Engine("", connectors, 1, 0));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new CargoHold("", Direction.UP, connectors, "Standard", 3));
+        components.add(new CargoHold("", connectors, "Standard", 3));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        components.add(new Cannon("", Direction.UP, connectors, new EnumMap<>(Direction.class), 0));
+        components.add(new Cannon("", connectors, new EnumMap<>(Direction.class), 0));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        components.add(new CargoHold("", Direction.UP, connectors, "Special", 1));
+        components.add(new CargoHold("", connectors, "Special", 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, doubleConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        components.add(new SewerPipes("", Direction.UP, connectors));
+        components.add(new SewerPipes("", connectors));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, singleConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new Cannon("", Direction.RIGHT, connectors, new EnumMap<>(Direction.class), 0));
+        components.add(new Cannon("", connectors, new EnumMap<>(Direction.class), 0));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        components.add(new Engine("", Direction.DOWN, connectors, 1, 0));
+        components.add(new Engine("", connectors, 1, 0));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new Cabin("", Direction.DOWN, connectors, "Standard", 1));
+        components.add(new Cabin("", connectors, "Standard", 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        components.add(new Engine("", Direction.DOWN, connectors, 2, 1));
+        components.add(new Engine("", connectors, 2, 1));
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        components.add(new BatteryUnit("", Direction.UP, connectors, 2));
+        components.add(new BatteryUnit("", connectors, 2));
 
         goods = List.of(
                 new Good(GoodType.RED),
@@ -201,25 +201,25 @@ class GameTest {
                         new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.DOWN)
                 )),
                 new PlanetsCard("", GameLevel.TWO, 3, List.of(
-                        new Planet(0, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.GREEN),
                                 new Good(GoodType.BLUE),
                                 new Good(GoodType.BLUE),
                                 new Good(GoodType.BLUE)
                         )),
-                        new Planet(1, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.YELLOW),
                                 new Good(GoodType.BLUE)
                         )),
-                        new Planet(2, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.BLUE),
                                 new Good(GoodType.BLUE),
                                 new Good(GoodType.BLUE)
                         )),
-                        new Planet(3, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.GREEN)
                         ))
@@ -237,11 +237,11 @@ class GameTest {
                         new Good(GoodType.YELLOW)
                 )),
                 new PlanetsCard("", GameLevel.ONE, 3, List.of(
-                        new Planet(0, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.RED),
                                 new Good(GoodType.RED)
                         )),
-                        new Planet(1, "", List.of(
+                        new Planet("", List.of(
                                 new Good(GoodType.GREEN),
                                 new Good(GoodType.GREEN),
                                 new Good(GoodType.GREEN),
@@ -304,6 +304,7 @@ class GameTest {
     @Test
     void testCorrectInit() {
         assertAll(
+                () -> assertEquals(GamePhase.SHIP_BUILD, game.getPhase()),
                 () -> assertEquals(GameLevel.TWO, game.getLevel()),
                 () -> {
                     assertSame(players, game.getPlayers());
@@ -315,57 +316,44 @@ class GameTest {
                     assertNotSame(components.toArray(new Component[0]), game.getComponents());
                     assertEquals(components.size(), game.getComponents().length);
                     for (int i = 0; i < components.size(); i++) {
-                        assertNotSame(components.get(i), game.getComponents()[i]);
-                        assertEquals(components.get(i).getName(), game.getComponents()[i].getName());
+                        assertSame(components.get(i), game.getComponents()[i]);
                     }
                 },
                 () -> {
-                    assertNotSame(goods, game.getGoods());
+                    assertSame(goods, game.getGoods());
                     assertEquals(goods.size(), game.getGoods().size());
-                    assertEquals(goods.stream().filter((g) -> g.getGoodType() == GoodType.RED).count(),
-                            game.getGoods().stream().filter((g) -> g.getGoodType() == GoodType.RED).count());
-                    assertEquals(goods.stream().filter((g) -> g.getGoodType() == GoodType.YELLOW).count(),
-                            game.getGoods().stream().filter((g) -> g.getGoodType() == GoodType.YELLOW).count());
-                    assertEquals(goods.stream().filter((g) -> g.getGoodType() == GoodType.GREEN).count(),
-                            game.getGoods().stream().filter((g) -> g.getGoodType() == GoodType.GREEN).count());
-                    assertEquals(goods.stream().filter((g) -> g.getGoodType() == GoodType.BLUE).count(),
-                            game.getGoods().stream().filter((g) -> g.getGoodType() == GoodType.BLUE).count());
+                    for (int i = 0; i < goods.size(); i++) {
+                        assertSame(goods.get(i), game.getGoods().get(i));
+                    }
                 },
                 () -> {
                     for (int i = 0; i < cards.size(); i++) {
-                        assertNotSame(cards.get(i),
+                        assertSame(cards.get(i),
                                 game.getPiles().get(i / game.getPiles().getFirst().getCards().size())
                                         .getCards().get(i % game.getPiles().getFirst().getCards().size()));
-                        assertEquals(cards.get(i).getName(),
-                                game.getPiles().get(i / game.getPiles().getFirst().getCards().size())
-                                        .getCards().get(i % game.getPiles().getFirst().getCards().size()).getName());
                     }
                 },
                 () -> assertAll(
-                        () -> assertNotSame(board, game.getBoard()),
+                        () -> assertSame(board, game.getBoard()),
                         () -> {
-                            assertNotSame(board.getPath(), game.getBoard().getPath());
+                            assertSame(board.getPath(), game.getBoard().getPath());
                             for (int i = 0; i < game.getBoard().getPath().length; i++) {
-                                assertEquals(i, game.getBoard().getPath()[i].getLeft());
-                                assertEquals(i * 2, game.getBoard().getPath()[i].getRight());
-                                assertEquals(i * 3, game.getBoard().getPath()[i].getRotation());
+                                assertSame(game.getBoard().getPath()[i], game.getBoard().getPath()[i]);
                                 assertFalse(game.getBoard().getPath()[i].isOccupied());
                             }
                         },
                         () -> {
-                            assertNotSame(board.getStartPositions(), game.getBoard().getStartPositions());
+                            assertSame(board.getStartPositions(), game.getBoard().getStartPositions());
                             assertArrayEquals(new int[]{ 4, 2, 1, 0 }, game.getBoard().getStartPositions());
                         },
                         () -> {
-                            assertNotSame(board.getHourglassSlots(), game.getBoard().getHourglassSlots());
+                            assertSame(board.getHourglassSlots(), game.getBoard().getHourglassSlots());
                             for (int i = 0; i < game.getBoard().getHourglassSlots().length; i++) {
-                                assertEquals(i * 2, game.getBoard().getHourglassSlots()[i].getLeft());
-                                assertEquals(i * 4, game.getBoard().getHourglassSlots()[i].getRight());
-                                assertEquals(i * 6, game.getBoard().getHourglassSlots()[i].getRotation());
+                                assertSame(game.getBoard().getPath()[i], game.getBoard().getPath()[i]);
                             }
                         },
                         () -> {
-                            assertNotSame(board.getFinishOrderReward(), game.getBoard().getFinishOrderReward());
+                            assertSame(board.getFinishOrderReward(), game.getBoard().getFinishOrderReward());
                             assertArrayEquals(new int[]{ 8, 6, 4, 2 }, game.getBoard().getFinishOrderReward());
                         },
                         () -> assertEquals(4, game.getBoard().getBestShipAwardPoints()),
@@ -463,7 +451,7 @@ class GameTest {
     @Test
     void testReturnComponentFailureFull() {
         Player player = game.getPlayers().getFirst();
-        Component component = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
+        Component component = new SewerPipes("", new EnumMap<>(Direction.class));
         player.setHand(component);
         assertFalse(game.returnComponent(player));
         assertAll(

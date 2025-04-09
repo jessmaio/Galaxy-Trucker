@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
@@ -55,25 +55,25 @@ class AbandonedShipCardTest {
         }
 
         //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", Direction.UP, connectors, "Central", 2);
+        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
-        Cabin cabin1 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
 
-        Cabin cabin2 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin2 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", Direction.UP, connectors, "Central", 2);
+        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
 
-        Cabin cabin3 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin3 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin3, true);
 
-        Cabin cabin4 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin4 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin4, true);
 
-        Cabin cabin5 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin5 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin5, true);
 
         //inizzializzazione equipaggio sulla nave

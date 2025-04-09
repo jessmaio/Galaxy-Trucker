@@ -1,6 +1,6 @@
-package it.polimi.ingsw.psp52.controller;
+package it.polimi.ingsw.psp52.controller.server;
 
-import it.polimi.ingsw.psp52.controller.visitors.*;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.*;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.cards.Card;

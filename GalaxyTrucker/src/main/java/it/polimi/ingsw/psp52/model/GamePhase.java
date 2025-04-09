@@ -1,0 +1,9 @@
+package it.polimi.ingsw.psp52.model;
+
+public enum GamePhase {
+    SHIP_BUILD,
+    SHIP_FIX,
+    ADVENTURE_IDLE,
+    CARD_DISCOVERED,
+    END_OF_GAME
+}

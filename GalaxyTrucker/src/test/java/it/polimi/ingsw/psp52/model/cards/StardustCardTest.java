@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 
@@ -57,8 +57,8 @@ class StardustCardTest {
 
     @Test
     void testAllOk() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
         stardustCard.discover(game);
 
         assertAll(
@@ -71,9 +71,9 @@ class StardustCardTest {
 
     @Test
     void testOvertake() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
         stardustCard.discover(game);
 
         assertAll(
@@ -86,9 +86,9 @@ class StardustCardTest {
 
     @Test
     void testOvertakeLimit() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", Direction.UP, connectors), true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
         game.changePosition(game.getPlayers().getFirst(), 2);
         stardustCard.discover(game);
 

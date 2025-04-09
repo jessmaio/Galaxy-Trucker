@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.controller.visitors;
+package it.polimi.ingsw.psp52.controller.spaceshipvisitors;
 
 import it.polimi.ingsw.psp52.model.components.CargoHold;
 

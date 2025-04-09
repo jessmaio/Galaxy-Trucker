@@ -49,19 +49,19 @@ class PlayerTest {
         connectors.put(Direction.DOWN, doubleConnector);
         connectors.put(Direction.LEFT, singleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[1][2].addComponent(spaceship.getTiles(), new BatteryUnit("", Direction.UP, connectors, 3), true);
+        spaceship.getTiles()[1][2].addComponent(spaceship.getTiles(), new BatteryUnit("", connectors, 3), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cannon("", Direction.UP, connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[2][1].addComponent(spaceship.getTiles(), new Engine("", Direction.DOWN, connectors, 1, 0), true);
+        spaceship.getTiles()[2][1].addComponent(spaceship.getTiles(), new Engine("", connectors, 1, 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, doubleConnector);
         connectors.put(Direction.DOWN, doubleConnector);
@@ -70,61 +70,61 @@ class PlayerTest {
         Set<Direction> shieldedDirections = new HashSet<>();
         shieldedDirections.add(Direction.LEFT);
         shieldedDirections.add(Direction.DOWN);
-        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Shield("", Direction.UP, connectors, shieldedDirections, 1), true);
+        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Shield("", connectors, shieldedDirections, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", Direction.UP, connectors, "Central", 2), true);
+        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Central", 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Cannon("", Direction.UP, connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[2][5].addComponent(spaceship.getTiles(), new Cannon("", Direction.RIGHT, connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[2][5].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, doubleConnector);
         connectors.put(Direction.DOWN, doubleConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        spaceship.getTiles()[3][2].addComponent(spaceship.getTiles(), new CargoHold("", Direction.UP, connectors, "Standard", 2), true);
+        spaceship.getTiles()[3][2].addComponent(spaceship.getTiles(), new CargoHold("", connectors, "Standard", 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, doubleConnector);
         connectors.put(Direction.DOWN, doubleConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[3][3].addComponent(spaceship.getTiles(), new BatteryUnit("", Direction.UP, connectors, 3), true);
+        spaceship.getTiles()[3][3].addComponent(spaceship.getTiles(), new BatteryUnit("", connectors, 3), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[3][4].addComponent(spaceship.getTiles(), new Engine("", Direction.UP, connectors, 1, 0), true);
+        spaceship.getTiles()[3][4].addComponent(spaceship.getTiles(), new Engine("", connectors, 1, 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[3][5].addComponent(spaceship.getTiles(), new Cabin("", Direction.RIGHT, connectors, "Standard", 2), true);
+        spaceship.getTiles()[3][5].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[4][1].addComponent(spaceship.getTiles(), new Cannon("", Direction.DOWN, connectors, new EnumMap<>(Direction.class), 1), true);
+        spaceship.getTiles()[4][1].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[4][2].addComponent(spaceship.getTiles(), new Engine("", Direction.DOWN, connectors, 2, 1), true);
+        spaceship.getTiles()[4][2].addComponent(spaceship.getTiles(), new Engine("", connectors, 2, 1), true);
 
         return spaceship;
     }
@@ -200,7 +200,7 @@ class PlayerTest {
 
     @Test
     void testHand() {
-        Component component = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
+        Component component = new SewerPipes("", new EnumMap<>(Direction.class));
         player.setHand(component);
         assertSame(component, player.getHand());
         player.setHand(null);
@@ -209,7 +209,7 @@ class PlayerTest {
 
     @Test
     void testReserveComponentSuccess() {
-        Component component1 = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
+        Component component1 = new SewerPipes("", new EnumMap<>(Direction.class));
         player.setHand(component1);
         assertTrue(player.reserveComponent());
         assertAll(
@@ -226,9 +226,9 @@ class PlayerTest {
 
     @Test
     void testReserveComponentFailureFull() {
-        Component component1 = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
-        Component component2 = new LifeSupportSystem("", Direction.UP, new EnumMap<>(Direction.class), CrewType.PURPLE_ALIEN);
-        Component component3 = new BatteryUnit("", Direction.UP, new EnumMap<>(Direction.class), 3);
+        Component component1 = new SewerPipes("", new EnumMap<>(Direction.class));
+        Component component2 = new LifeSupportSystem("", new EnumMap<>(Direction.class), CrewType.PURPLE_ALIEN);
+        Component component3 = new BatteryUnit("", new EnumMap<>(Direction.class), 3);
         player.setHand(component1);
         player.reserveComponent();
         player.setHand(component2);
@@ -244,7 +244,7 @@ class PlayerTest {
 
     @Test
     void testTakeReservedComponentSuccess() {
-        Component component1 = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
+        Component component1 = new SewerPipes("", new EnumMap<>(Direction.class));
         player.setHand(component1);
         player.reserveComponent();
         player.setHand(null);
@@ -258,8 +258,8 @@ class PlayerTest {
 
     @Test
     void testTakeReservedComponentFailureFullHand() {
-        Component component1 = new SewerPipes("", Direction.UP, new EnumMap<>(Direction.class));
-        Component component2 = new LifeSupportSystem("", Direction.UP, new EnumMap<>(Direction.class), CrewType.PURPLE_ALIEN);
+        Component component1 = new SewerPipes("", new EnumMap<>(Direction.class));
+        Component component2 = new LifeSupportSystem("", new EnumMap<>(Direction.class), CrewType.PURPLE_ALIEN);
         player.setHand(component1);
         player.reserveComponent();
         player.setHand(component2);
@@ -338,7 +338,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, new Connector(ConnectorType.NONE));
         connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
-        Component componentToAdd = new SewerPipes("", Direction.UP, connectors);
+        Component componentToAdd = new SewerPipes("", connectors);
         player.setHand(componentToAdd);
         assertTrue(player.addComponent(3, 1));
         assertAll(
@@ -369,7 +369,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, new Connector(ConnectorType.NONE));
         connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
-        Component componentToAdd = new SewerPipes("", Direction.UP, connectors);
+        Component componentToAdd = new SewerPipes("", connectors);
         player.setHand(componentToAdd);
         assertFalse(player.addComponent(2, 1));
         assertAll(
@@ -387,7 +387,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, new Connector(ConnectorType.NONE));
         connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
-        Component componentToAdd = new SewerPipes("", Direction.UP, connectors);
+        Component componentToAdd = new SewerPipes("", connectors);
         player.setHand(componentToAdd);
         assertFalse(player.addComponent(0, 0));
         assertAll(
@@ -405,7 +405,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, new Connector(ConnectorType.NONE));
         connectors.put(Direction.LEFT, new Connector(ConnectorType.NONE));
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
-        Component componentToAdd = new SewerPipes("", Direction.UP, connectors);
+        Component componentToAdd = new SewerPipes("", connectors);
         player.setHand(componentToAdd);
         assertFalse(player.addComponent(-1, -1));
         assertAll(

@@ -1,12 +1,11 @@
 package it.polimi.ingsw.psp52.model.components;
 
 
-import it.polimi.ingsw.psp52.controller.visitors.CannonVisitor;
-import it.polimi.ingsw.psp52.controller.visitors.EngineVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import org.junit.jupiter.api.Test;
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 
 
 
@@ -22,7 +21,7 @@ class EngineTest {
     void testGetEnginePower() {
         Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
-        Engine engine = new Engine("E", Direction.UP, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
         player.bindController(controller);
         player.setSpaceship(new Spaceship(0, 0, createSpaceshipTiles(), ""));
         player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), engine, true);
@@ -39,7 +38,7 @@ class EngineTest {
             }
         };
         player.bindController(controller);
-        Engine engine = new Engine("E", Direction.UP, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
         assertEquals(0, engine.getEnginePower(player));
     }
 
@@ -47,7 +46,7 @@ class EngineTest {
 
     @Test
     void testGetRequiredCharge() {
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 5, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 5, 1);
         assertEquals(1, engine.getRequiredCharge());
     }
 
@@ -55,7 +54,7 @@ class EngineTest {
     @Test
     void testCheckSpecificConstraints_Valid() { // engine orientato correttamente e nessun componente sotto
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        Engine engine = new Engine("E", Direction.DOWN, connectors, 2, 1);
+        Engine engine = new Engine("E", connectors, 2, 1);
         engine.connect(1, 1);
 
         Tile[][] tiles = createSpaceshipTiles();
@@ -68,9 +67,10 @@ class EngineTest {
 
     @Test
     void testCheckSpecificConstraints_Invalid_WrongOrientation() { // engine orientato in modo errato
-        Engine engine = new Engine("E", Direction.LEFT, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
         Tile[][] tiles = createSpaceshipTiles();
         tiles[1][1].addComponent(tiles, engine, true);
+        tiles[1][1].getComponent().rotate(Direction.LEFT);
         engine.checkSpecificConstraints(tiles);
         assertFalse(tiles[1][1].isValid());
     }
@@ -78,10 +78,10 @@ class EngineTest {
     @Test
     void testCheckSpecificConstraints_Invalid_ComponentBehind() { // engine orientato correttamente ma con un componente sotto
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        Engine engine = new Engine("E", Direction.DOWN, connectors, 2, 1);
+        Engine engine = new Engine("E", connectors, 2, 1);
         engine.connect(1, 1);
 
-        Component obstacle = new Engine("Obstacle", Direction.UP, connectors, 1, 0);
+        Component obstacle = new Engine("Obstacle", connectors, 1, 0);
         obstacle.connect(2, 1);
 
         Tile[][] tiles = createSpaceshipTiles();
@@ -101,7 +101,7 @@ class EngineTest {
         Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
 
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 0);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 0);
         player.bindController(controller);
 
         assertTrue(engine.activate(player));
@@ -113,7 +113,7 @@ class EngineTest {
         Player player = new Player(null, null);
         PlayerController controller = new PlayerController(player);
 
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
         player.bindController(controller);
         Tile[][] tiles = createSpaceshipTiles();
         player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
@@ -133,14 +133,14 @@ class EngineTest {
             }
         };
         player.bindController(controller);
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
 
         assertFalse(engine.activate(player));
     }
 
     @Test
     void testTestTypeWithEngineVisitor() {
-        Engine engine = new Engine("E", Direction.DOWN, new EnumMap<>(Direction.class), 2, 1);
+        Engine engine = new Engine("E", new EnumMap<>(Direction.class), 2, 1);
         EngineVisitor visitor = new EngineVisitor();
 
         assertTrue(engine.testType(visitor));

@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Planet {
-    private final int id;
+    private int id;
     private final String icon;
     private final List<Good> goods;
     private boolean occupied = false;
 
-    public Planet(int id, String icon, List<Good> goods) {
-        this.id = id;
+    public Planet(String icon, List<Good> goods) {
+        this.id = -1;
         this.icon = icon;
         this.goods = goods;
     }
@@ -34,9 +34,17 @@ public class Planet {
     public int getId() {
         return id;
     }
+
+    public void setId(int id) {
+        if (id < 0) {
+            this.id = id;
+        }
+    }
+
     public String getIcon() {
         return icon;
     }
+
     public  List<Good> getGoods() {
         return goods;
     }

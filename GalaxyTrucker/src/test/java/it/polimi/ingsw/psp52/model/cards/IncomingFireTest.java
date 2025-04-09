@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 
 import it.polimi.ingsw.psp52.model.components.*;
@@ -56,16 +56,16 @@ class IncomingFireTest {
             }
         }
 
-        cannon = new Cannon("", Direction.UP, null, new EnumMap<>(Direction.class){{put(Direction.UP, 1.0f);}}, 0);
-        cabin1 = new Cabin("", null, null, "",2);
-        cabin2 = new Cabin("", null, null, "",2);
-        batteryUnit = new BatteryUnit("", null, null, 3);
+        cannon = new Cannon("", null, new EnumMap<>(Direction.class){{put(Direction.UP, 1.0f);}}, 0);
+        cabin1 = new Cabin("", null, "",2);
+        cabin2 = new Cabin("", null, "",2);
+        batteryUnit = new BatteryUnit("", null, 3);
         Set<Direction> shieldDirections = new HashSet<>();
         shieldDirections.add(Direction.UP);
         shieldDirections.add(Direction.LEFT);
-        shield = new Shield("", null, null, shieldDirections, 1);
-        cargoHold = new CargoHold("", null, connectors, "", 3);
-        engine = new Engine("", null, null, 2,0);
+        shield = new Shield("", null, shieldDirections, 1);
+        cargoHold = new CargoHold("", connectors, "", 3);
+        engine = new Engine("", null, 2,0);
         boolean check1 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cannon, true);
         boolean check2 = spaceship.getTiles()[1][1].addComponent(spaceship.getTiles(), cabin1, true);
         boolean check3 = spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), cabin2, true);

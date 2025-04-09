@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
@@ -58,7 +58,7 @@ class OpenSpaceCardTest {
         Cabin cabin;
 
         for(Player p : game.getPlayers()) {
-            cabin = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+            cabin = new Cabin("iconCabin", connectors, "Normal", 2);
             p.getSpaceship().getTiles()[1][3].addComponent(p.getSpaceship().getTiles(), cabin, true);
             cabin.addCanHouse(CrewType.BROWN_ALIEN);
             cabin.addCrew(new Crew(CrewType.BROWN_ALIEN, 2));
@@ -69,10 +69,10 @@ class OpenSpaceCardTest {
     @Test
     void testAllOk() {
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
@@ -84,7 +84,7 @@ class OpenSpaceCardTest {
     @Test
     void testSecondNegative() {
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
@@ -96,7 +96,7 @@ class OpenSpaceCardTest {
     @Test
     void testFirstNegative() {
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
@@ -108,10 +108,10 @@ class OpenSpaceCardTest {
     @Test
     void testOvertake() {
         for(int i = 1; i <= 2; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
@@ -123,10 +123,10 @@ class OpenSpaceCardTest {
     @Test
     void testOvertakeLimit() {
         for(int i = 1; i <= 2; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(

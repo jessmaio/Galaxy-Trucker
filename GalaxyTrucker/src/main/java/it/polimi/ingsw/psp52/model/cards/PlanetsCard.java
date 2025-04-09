@@ -16,6 +16,9 @@ public class PlanetsCard extends Card {
         super("Planets", icon, level);
         this.flightDays = flightDays;
         this.planets = planets;
+        for (int i = 0; i < planets.size(); i++) {
+            this.planets.get(i).setId(i);
+        }
     }
 
     private PlanetsCard(PlanetsCard card) {
@@ -56,4 +59,6 @@ public class PlanetsCard extends Card {
             }
         }
     }
+
+    // choosePlanet
 }

@@ -14,4 +14,28 @@ public enum Direction {
             case RIGHT -> Direction.LEFT;
         };
     }
+
+    public Direction getRotated(Direction verse) {
+        switch (verse) {
+            case LEFT -> {
+                return switch (this) {
+                    case UP -> LEFT;
+                    case DOWN -> RIGHT;
+                    case LEFT -> DOWN;
+                    case RIGHT -> UP;
+                };
+            }
+            case RIGHT -> {
+                return switch (this) {
+                    case UP -> RIGHT;
+                    case DOWN -> LEFT;
+                    case LEFT -> UP;
+                    case RIGHT -> DOWN;
+                };
+            }
+            default -> {
+                return this;
+            }
+        }
+    }
 }

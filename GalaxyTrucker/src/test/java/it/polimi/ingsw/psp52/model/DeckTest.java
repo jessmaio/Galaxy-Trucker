@@ -18,16 +18,16 @@ class DeckTest {
     void setUp() {
         deck = new Deck();
         card1 = new PlanetsCard("", GameLevel.FIRST_FLIGHT, 2, List.of(
-                new Planet(0, "", List.of(
+                new Planet("", List.of(
                         new Good(GoodType.RED),
                         new Good(GoodType.RED)
                 )),
-                new Planet(1, "", List.of(
+                new Planet("", List.of(
                         new Good(GoodType.RED),
                         new Good(GoodType.BLUE),
                         new Good(GoodType.BLUE)
                 )),
-                new Planet(2, "", List.of(
+                new Planet("", List.of(
                         new Good(GoodType.YELLOW)
                 ))
         ));
@@ -56,7 +56,7 @@ class DeckTest {
         deck.add(card1);
         assertAll(
                 () -> assertEquals(1, deck.getCards().size()),
-                () -> assertNotSame(card1, deck.getCards().getLast()),
+                () -> assertSame(card1, deck.getCards().getLast()),
                 () -> assertEquals(card1.getName(), deck.getCards().getLast().getName())
         );
     }

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.controller.PlayerController;
+import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Crew;
@@ -67,22 +67,22 @@ class CombatZoneCardTest {
         firepower.put(Direction.RIGHT, 0.5f);
 
         //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", Direction.UP, connectors, "Central", 2);
+        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
-        Cabin cabin1 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
-        Cabin cabin2 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", Direction.UP, connectors, "Central", 2);
+        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
-        Cabin cabin3 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin3, true);
-        Cabin cabin4 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin4 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin4, true);
-        Cabin cabin5 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin5 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin5, true);
-        Cabin cabin6 = new Cabin("iconCabin", Direction.UP, connectors, "Normal", 2);
+        Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getPlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
         //inizzializzazione equipaggio sulla nave (player 1 ha più equipaggio)
@@ -225,20 +225,20 @@ class CombatZoneCardTest {
 
         //inizzializzazione cannoni (player 1 ha più cannoni)
         for(int i = 2; i < 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", Direction.UP, connectors, firepower, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         for(int i = 1; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", Direction.UP, connectors, firepower, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         //inizzializzazione motori (player 0 ha più motori)
         for(int i = 2; i < 5; i++){
             if(i != 3){
-                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
         for(int i = 1; i < 6; i++){
             if(i != 3){
-                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
         Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent();
@@ -365,26 +365,26 @@ class CombatZoneCardTest {
 
         //inizzializzazione cannoni (player 1 ha più cannoni)
         for(int i = 2; i < 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", Direction.UP, connectors, firepower, 0), true);
+            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         for(int i = 1; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", Direction.UP, connectors, firepower, 0), true);
+            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         //inizzializzazione motori (player 0 ha più motori)
         for(int i = 2; i < 5; i++){
             if(i != 3){
-                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
         for(int i = 1; i < 6; i++){
             if(i != 3){
-                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", Direction.DOWN, connectors, 1, 0), true);
+                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
 
         CargoHold cargoHold;
         for(int i = 2; i < 5; i++){
-            cargoHold = new CargoHold("iconCargoHold", Direction.UP, connectors, "Special", 3);
+            cargoHold = new CargoHold("iconCargoHold", connectors, "Special", 3);
             game.getPlayers().get(1).getSpaceship().getTiles()[1][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cargoHold, true);
             for(int j = 0; j < 3; j++){
                 cargoHold.addGood(new Good(GoodType.RED));
