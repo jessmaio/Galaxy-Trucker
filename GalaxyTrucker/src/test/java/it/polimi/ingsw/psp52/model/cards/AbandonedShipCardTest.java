@@ -56,25 +56,25 @@ class AbandonedShipCardTest {
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
         Cabin cabin1 = new Cabin("iconCabin", connectors, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
 
         Cabin cabin2 = new Cabin("iconCabin", connectors, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
         Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
 
         Cabin cabin3 = new Cabin("iconCabin", connectors, "Standard", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin3, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
 
         Cabin cabin4 = new Cabin("iconCabin", connectors, "Standard", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
 
         Cabin cabin5 = new Cabin("iconCabin", connectors, "Standard", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin5, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
 
         //inizzializzazione equipaggio sulla nave
         centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
@@ -99,12 +99,12 @@ class AbandonedShipCardTest {
         abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 3);
         abandonedShipCard.discover(game);
         assertAll(
-                () -> assertEquals(4, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(5, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(3, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(4, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(5, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(3, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -113,12 +113,12 @@ class AbandonedShipCardTest {
         abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 7);
         abandonedShipCard.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(3, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(7, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(3, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(7, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -127,12 +127,12 @@ class AbandonedShipCardTest {
         abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 9);
         abandonedShipCard.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -141,12 +141,12 @@ class AbandonedShipCardTest {
         abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 6);
         abandonedShipCard.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(3, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(6, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(3, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(6, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -155,12 +155,12 @@ class AbandonedShipCardTest {
         abandonedShipCard = new AbandonedShipCard("AbandonedShipIcon", GameLevel.FIRST_FLIGHT, 1, 4, 8);
         abandonedShipCard.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 

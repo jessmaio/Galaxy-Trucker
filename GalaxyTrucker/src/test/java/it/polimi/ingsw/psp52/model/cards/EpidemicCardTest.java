@@ -70,16 +70,16 @@ class EpidemicCardTest {
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connector1, "Central", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
         Cabin cabin1 = new Cabin("iconCabin", connector2, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
 
         Cabin centralCabin2 = new Cabin("iconCentralCabin", connector3, "Central", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
 
         Cabin cabin2 = new Cabin("iconCabin", connector4, "Standard", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin2, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin2, true);
 
         //inizzializzazione equipaggio sulla nave
         centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
@@ -100,8 +100,8 @@ class EpidemicCardTest {
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(2, crew.count(game.getPlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
+                () -> assertEquals(2, crew.count(game.getActivePlayers().getFirst())),
+                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
         );
     }
 
@@ -113,13 +113,13 @@ class EpidemicCardTest {
         }
 
         Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(2, crew.count(game.getPlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
+                () -> assertEquals(2, crew.count(game.getActivePlayers().getFirst())),
+                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
         );
     }
 
@@ -131,14 +131,14 @@ class EpidemicCardTest {
         }
 
         Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(1, crew.count(game.getPlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
+                () -> assertEquals(1, crew.count(game.getActivePlayers().getFirst())),
+                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
         );
     }
 
@@ -150,19 +150,19 @@ class EpidemicCardTest {
         }
 
         Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[1][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
         cabin.addCrew(new Crew(CrewType.HUMAN, 1));
 
         epidemicCard.discover(game);
         Crew crew = new Crew(CrewType.HUMAN, 1);
         assertAll(
-                () -> assertEquals(0, crew.count(game.getPlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getPlayers().get(1)))
+                () -> assertEquals(0, crew.count(game.getActivePlayers().getFirst())),
+                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
         );
     }
 

@@ -2,25 +2,48 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
+
+import java.util.function.BiFunction;
 
 public abstract class Card {
+    private String cardActionBaseName;
+
     private final String name;
     private final String icon;
     private final GameLevel level;
 
+    // Only set when card is being used
+    private Game game;
+
     public Card(String name, String icon, GameLevel level) {
+        this.cardActionBaseName = "card/";
+
         this.name = name;
         this.icon = icon;
         this.level = level;
+        this.game = null;
     }
 
     protected Card(Card card) {
+        this.cardActionBaseName = card.getCardActionBaseName();
+
         this.name = card.getName();
         this.icon = card.getIcon();
-        this.level = card.getGameLevel();
+        this.level = card.getLevel();
+        this.game = null;
     }
 
     public abstract Card copy();
+
+    public String getCardActionBaseName() {
+        return cardActionBaseName;
+    }
+
+    public void setCardActionBaseName(String cardActionBaseName) {
+        this.cardActionBaseName = cardActionBaseName;
+    }
 
     public String getName() {
         return name;
@@ -30,9 +53,20 @@ public abstract class Card {
         return icon;
     }
 
-    public GameLevel getGameLevel() {
+    public GameLevel getLevel() {
         return level;
     }
 
-    public abstract void discover(Game game);
+    protected Game getGame() {
+        return game;
+    }
+
+    public void discover(Game game) {
+        this.game = game;
+    }
+
+    protected void registerAction(Player player, String name, BiFunction<VirtualView, Object, Object> handler) {
+        player.getUser().getVirtualView()
+                .getDispatcher().registerHandler(cardActionBaseName + name, handler);
+    }
 }

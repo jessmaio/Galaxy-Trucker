@@ -51,6 +51,19 @@ public class Spaceship {
         return new Spaceship(startingRow, startingCol, tiles, icon);
     }
 
+    public Spaceship copy() {
+        Spaceship copy = copyEmpty();
+        copy.copyTilesStructure(tiles);
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                if (tiles[i][j].getComponent() != null) {
+                    copy.tiles[i][j].addComponent(tiles, tiles[i][j].getComponent(), true);
+                }
+            }
+        }
+        return copy;
+    }
+
     public boolean checkIntegrity() {
         for (Tile[] tilesRow : tiles) {
             for (Tile tile : tilesRow) {

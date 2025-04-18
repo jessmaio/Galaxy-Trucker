@@ -1,9 +1,7 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.EnumMap;
@@ -11,6 +9,7 @@ import java.util.EnumMap;
 public class Engine extends Component {
     private final int enginePower;
     private final int requiredCharge;
+    private boolean active;
 
     public Engine(String icon,
                   EnumMap<Direction, Connector> connectors,
@@ -19,28 +18,35 @@ public class Engine extends Component {
         super("Engine", icon, connectors);
         this.enginePower = enginePower;
         this.requiredCharge = requiredCharge;
+        this.active = false;
     }
 
     private Engine(Engine engine) {
         super(engine);
         this.enginePower = engine.enginePower;
         this.requiredCharge = engine.requiredCharge;
+        this.active = engine.active;
+    }
+
+    public int getEnginePower() {
+        return isAlwaysActive() || active ? enginePower : 0;
+    }
+
+    public int getRequiredCharge() {
+        return requiredCharge;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public boolean isAlwaysActive() {
+        return requiredCharge == 0;
     }
 
     @Override
     public Component copy() {
         return new Engine(this);
-    }
-
-    public int getEnginePower(Player player) {
-        if (activate(player)) {
-            return enginePower;
-        }
-        return 0;
-    }
-
-    public int getRequiredCharge() {
-        return requiredCharge;
     }
 
     @Override
@@ -59,13 +65,8 @@ public class Engine extends Component {
         }
     }
 
-    private boolean alwaysActive() {
-        return requiredCharge == 0;
-    }
-
-    public boolean activate(Player player) {
-        // Always active or ask player
-        return alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge);
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override

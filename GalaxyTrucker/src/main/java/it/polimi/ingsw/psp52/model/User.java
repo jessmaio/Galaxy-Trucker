@@ -1,52 +1,70 @@
 package it.polimi.ingsw.psp52.model;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 public class User {
+    private static long usersCreated = 0;
     private final long id;
-    private String nickname;
-    private String password;
+    private final UserCredentials credentials;
 
-    public User(long id, String nickname, String password) {
+    private Player player;
+
+    private VirtualView virtualView;
+
+    public User(UserCredentials credentials) {
+        this.id = usersCreated++;
+        this.credentials = credentials;
+    }
+
+    private User(long id, UserCredentials credentials) {
         this.id = id;
-        this.nickname = nickname;
-        this.password = getPasswordHash(password);
+        this.credentials = credentials;
     }
 
     public long getId() {
         return id;
     }
 
-    public String getNickname() {
-        return nickname;
+    public UserCredentials getCredentials() {
+        return credentials;
     }
 
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
+    public Player getPlayer() {
+        return player;
     }
 
-    public String getPassword() {
-        return password;
+    public void setPlayer(Player player) {
+        this.player = player;
     }
 
-    public boolean changePassword(String oldPassword, String newPassword) {
-        if (password.equals(getPasswordHash(oldPassword))) {
-            this.password = getPasswordHash(newPassword);
-            return true;
+    public VirtualView getVirtualView() {
+        return virtualView;
+    }
+
+    public void setVirtualView(VirtualView virtualView) {
+        if (this.virtualView != null) {
+            this.virtualView = virtualView;
         }
-        return false;
     }
 
-    private String getPasswordHash(String password) {
+    public String toCSV() {
+        return id + "," + credentials.getNickname() + "," + credentials.getPassword();
+    }
+
+    public static User fromCSV(String line) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encodedHash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(encodedHash);
-        } catch (NoSuchAlgorithmException e) { // Shouldn't happen
-            throw new RuntimeException(e);
+            String[] fields = line.split(",");
+            if (fields.length == 3) {
+                long id = Long.parseLong(fields[0]);
+                String nickname = fields[1];
+                String password = fields[2];
+                UserCredentials credentials = new UserCredentials(nickname, password);
+                return new User(id, credentials);
+            }
         }
+        catch (Exception e) {
+            // Ignore and return null
+        }
+        return null;
     }
 }

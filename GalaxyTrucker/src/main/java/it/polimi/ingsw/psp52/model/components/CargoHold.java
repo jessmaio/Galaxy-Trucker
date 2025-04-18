@@ -13,7 +13,6 @@ import java.util.Objects;
 public class CargoHold extends Component {
     private final String cargoHoldType;
     private final int maxCapacity;
-    private int capacity;
     private final Good[] goods;
 
     public CargoHold(String icon,
@@ -23,7 +22,6 @@ public class CargoHold extends Component {
         super("Cargo Hold", icon, connectors);
         this.cargoHoldType = cargoHoldType;
         this.maxCapacity = maxCapacity;
-        this.capacity = 0;
         this.goods = new Good[maxCapacity];
     }
 
@@ -31,13 +29,16 @@ public class CargoHold extends Component {
         super(cargoHold);
         this.cargoHoldType = cargoHold.cargoHoldType;
         this.maxCapacity = cargoHold.maxCapacity;
-        this.capacity = 0;
         this.goods = new Good[cargoHold.maxCapacity];
     }
 
     @Override
     public Component copy() {
-        return new CargoHold(this);
+        CargoHold copy = new CargoHold(this);
+        for (int i = 0; i < maxCapacity; i++) {
+            copy.goods[i] = goods[i].copy();
+        }
+        return copy;
     }
 
     public int getMaxCapacity() {
@@ -52,27 +53,24 @@ public class CargoHold extends Component {
         return Arrays.stream(goods).filter(Objects::nonNull).toList();
     }
 
-    public boolean addGood(Good good) {
-        if (canStore(good.getGoodType()) && capacity < maxCapacity) {
-            for (int i = 0; i < maxCapacity; i++) {
-                if (goods[i] == null) {
-                    goods[i] = good;
-                    capacity++;
-                    return true;
-                }
-            }
+    public boolean addGood(Good good, int slot) {
+        if (slot < 0 || slot >= maxCapacity) {
+            return false;
+        }
+        if (canStore(good.getGoodType()) && goods[slot] == null) {
+            goods[slot] = good;
+            return true;
         }
         return false;
     }
 
-    public Good removeGood(int index) {
-        if (index < 0 || index >= goods.length) {
+    public Good removeGood(int slot) {
+        if (slot < 0 || slot >= goods.length) {
             return null;
         }
-        if (goods[index] != null) {
-            Good good = goods[index];
-            goods[index] = null;
-            capacity--;
+        if (goods[slot] != null) {
+            Good good = goods[slot];
+            goods[slot] = null;
             return good;
         }
         return null;

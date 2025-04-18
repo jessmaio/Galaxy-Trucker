@@ -57,46 +57,46 @@ class StardustCardTest {
 
     @Test
     void testAllOk() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
         stardustCard.discover(game);
 
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
-                () -> assertEquals(2, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
+                () -> assertEquals(2, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition())
         );
     }
 
     @Test
     void testOvertake() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
         stardustCard.discover(game);
 
         assertAll(
-                () -> assertEquals(-1, game.getPlayers().getFirst().getLap()),
-                () -> assertEquals(15, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(-1, game.getActivePlayers().getFirst().getLap()),
+                () -> assertEquals(15, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition())
         );
     }
 
     @Test
     void testOvertakeLimit() {
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
-        game.changePosition(game.getPlayers().getFirst(), 2);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][5].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new SewerPipes("iconSewerPipes", connectors), true);
+        game.changePosition(game.getActivePlayers().getFirst(), 2);
         stardustCard.discover(game);
 
         assertAll(
-                () -> assertEquals(-1, game.getPlayers().getFirst().getLap()),
-                () -> assertEquals(17, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(-1, game.getActivePlayers().getFirst().getLap()),
+                () -> assertEquals(17, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition())
         );
     }
 

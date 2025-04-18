@@ -75,7 +75,7 @@ class DeckTest {
 
         deck.shuffle(GameLevel.TWO);
 
-        assertEquals(GameLevel.TWO, deck.getCards().getLast().getGameLevel());
+        assertEquals(GameLevel.TWO, deck.getCards().getLast().getLevel());
     }
 
     @Test

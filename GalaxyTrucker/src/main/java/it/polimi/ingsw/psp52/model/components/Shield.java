@@ -1,8 +1,6 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.HashSet;
@@ -12,6 +10,7 @@ import java.util.Set;
 public class Shield extends Component {
     private final HashSet<Direction> shieldedDirections;
     private final int requiredCharge;
+    private boolean active;
 
     public Shield(String icon,
                   EnumMap<Direction, Connector> connectors,
@@ -22,6 +21,7 @@ public class Shield extends Component {
         // Deep copy
         this.shieldedDirections.addAll(shieldedDirections);
         this.requiredCharge = requiredCharge;
+        this.active = false;
     }
 
     private Shield(Shield shield) {
@@ -29,6 +29,7 @@ public class Shield extends Component {
         this.shieldedDirections = new HashSet<>();
         this.shieldedDirections.addAll(shield.getShieldedDirections());
         this.requiredCharge = shield.requiredCharge;
+        this.active = shield.active;
     }
 
     public Set<Direction> getShieldedDirections() {
@@ -37,6 +38,18 @@ public class Shield extends Component {
 
     public int getRequiredCharge() {
         return requiredCharge;
+    }
+
+    public boolean isShielded(Direction direction) {
+        return shieldedDirections.contains(direction) && (isAlwaysActive() || active);
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override
@@ -55,13 +68,8 @@ public class Shield extends Component {
         this.shieldedDirections.addAll(newShieldedDirections);
     }
 
-    private boolean alwaysActive() {
+    public boolean isAlwaysActive() {
         return requiredCharge == 0;
-    }
-
-    public boolean activate(Player player, Direction direction) {
-        return shieldedDirections.contains(direction) &&
-                (alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge));
     }
 
     @Override

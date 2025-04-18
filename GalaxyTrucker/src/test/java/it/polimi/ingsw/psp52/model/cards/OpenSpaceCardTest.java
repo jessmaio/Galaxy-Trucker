@@ -57,7 +57,7 @@ class OpenSpaceCardTest {
 
         Cabin cabin;
 
-        for(Player p : game.getPlayers()) {
+        for(Player p : game.getActivePlayers()) {
             cabin = new Cabin("iconCabin", connectors, "Normal", 2);
             p.getSpaceship().getTiles()[1][3].addComponent(p.getSpaceship().getTiles(), cabin, true);
             cabin.addCanHouse(CrewType.BROWN_ALIEN);
@@ -69,69 +69,69 @@ class OpenSpaceCardTest {
     @Test
     void testAllOk() {
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
-                () -> assertEquals(12, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(9, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(12, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(9, game.getActivePlayers().get(1).getPosition())
         );
     }
 
     @Test
     void testSecondNegative() {
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
-                () -> assertEquals(12, game.getPlayers().getFirst().getPosition()),
-                () -> assertTrue(game.getPlayers().get(1).hasAbandoned())
+                () -> assertEquals(12, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertTrue(game.getActivePlayers().get(1).hasAbandoned())
         );
     }
 
     @Test
     void testFirstNegative() {
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
-                () -> assertEquals(10, game.getPlayers().get(1).getPosition()),
-                () -> assertTrue(game.getPlayers().getFirst().hasAbandoned())
+                () -> assertEquals(10, game.getActivePlayers().get(1).getPosition()),
+                () -> assertTrue(game.getActivePlayers().getFirst().hasAbandoned())
         );
     }
 
     @Test
     void testOvertake() {
         for(int i = 1; i <= 2; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 5; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
-                () -> assertEquals(9, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(11, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(9, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(11, game.getActivePlayers().get(1).getPosition())
         );
     }
 
     @Test
     void testOvertakeLimit() {
         for(int i = 1; i <= 2; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         for(int i = 1; i <= 4; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
         }
         openSpaceCard.discover(game);
         assertAll(
-                () -> assertEquals(9, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(10, game.getPlayers().get(1).getPosition())
+                () -> assertEquals(9, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(10, game.getActivePlayers().get(1).getPosition())
         );
     }
 

@@ -10,10 +10,11 @@ import java.util.stream.IntStream;
 
 public class Player {
     private final User user;
-    private final PlayerColor color;
+    private PlayerColor color;
+    private boolean finishedBuilding = false;
     private boolean abandoned = false;
     private int lap = 0;
-    private int position = 0;
+    private int position = -1;
     private int credits = 0;
     private boolean landed = false;
     private Spaceship spaceship;
@@ -22,12 +23,13 @@ public class Player {
     private final List<Component> discardPile = new ArrayList<>();
     private final List<Resource> grantedResources = new ArrayList<>();
     private final List<Resource> revokedResources = new ArrayList<>();
+    private boolean isBusy = false;
 
     private PlayerController controller;
 
-    public Player(User user, PlayerColor color) {
+    public Player(User user) {
         this.user = user;
-        this.color = color;
+        user.setPlayer(this);
     }
 
     public User getUser() {
@@ -36,6 +38,18 @@ public class Player {
 
     public PlayerColor getColor() {
         return this.color;
+    }
+
+    public void setColor(PlayerColor color) {
+        this.color = color;
+    }
+
+    public boolean hasFinishedBuilding() {
+        return this.finishedBuilding;
+    }
+
+    public void setFinishedBuilding(boolean finishedBuilding) {
+        this.finishedBuilding = finishedBuilding;
     }
 
     public boolean hasAbandoned() {
@@ -147,6 +161,7 @@ public class Player {
         if (resource == null) {
             return false;
         }
+        setBusy(true);
         return grantedResources.add(resource);
     }
 
@@ -158,6 +173,7 @@ public class Player {
         if (resource == null) {
             return false;
         }
+        setBusy(true);
         return revokedResources.add(resource);
     }
 
@@ -182,6 +198,14 @@ public class Player {
                 .mapToObj(i -> String.format("Spaceship-%d", i))
                 .toList().toArray(String[]::new));
         setSpaceship(spaceshipPieces.get(index));
+    }
+
+    public boolean isBusy() {
+        return isBusy;
+    }
+
+    public void setBusy(boolean busy) {
+        isBusy = busy;
     }
 
     public boolean addComponent(int row, int column) {

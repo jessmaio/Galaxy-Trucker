@@ -2,38 +2,39 @@ package it.polimi.ingsw.psp52.model;
 
 import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.model.cards.Card;
-import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.resources.Good;
+import it.polimi.ingsw.psp52.model.components.*;
+import it.polimi.ingsw.psp52.model.resources.*;
+import it.polimi.ingsw.psp52.util.generators.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class Game {
+    private static long gamesCreated = 0;
+
+    private final long gameId;
     private GamePhase phase;
     private final GameLevel level;
     private final List<Player> players;
-    private final List<Player> abandonedPlayers;
-    private final Component[] components;
-    private final List<Good> goods;
-    private final List<Deck> piles;
-    private final Board board;
-    private final List<Player> turn;
+    private List<Player> activePlayers;
+    private List<Player> abandonedPlayers;
+    private Component[] components;
+    private List<Good> goods;
+    private List<Deck> piles;
+    private Board board;
+    private List<Player> turn;
     private Card discoveredCard;
 
     private GameController controller;
 
-    // TODO: remove everything except players and get others from game level
-    public Game(GameLevel level, List<Player> players, Component[] components, List<Good> goods, List<Deck> piles, Board board) {
-        this.phase = GamePhase.SHIP_BUILD;
+    public Game(GameLevel level) {
+        this.gameId = gamesCreated++;
+        this.phase = GamePhase.BEFORE_START;
         this.level = level;
-        this.players = players;
-        this.abandonedPlayers = new ArrayList<>();
-        this.components = components;
-        this.goods = goods;
-        this.piles = piles;
-        this.board = board;
-        this.turn = players;
-        this.discoveredCard = null;
+        this.players = new ArrayList<>();
+    }
+
+    public long getGameId() {
+        return gameId;
     }
 
     public GamePhase getPhase() {
@@ -44,34 +45,26 @@ public class Game {
         this.phase = phase;
     }
 
-    public List<Player> getTurn() {
-        return turn;
-    }
-
-    public void nextTurn() {
-        if (!turn.isEmpty()) {
-            turn.removeFirst();
-        }
-    }
-
-    public void resetTurn() {
-        turn.addAll(players);
-    }
-
-    public Card getDiscoveredCard() {
-        return discoveredCard;
-    }
-
-    public void setDiscoveredCard(Card discoveredCard) {
-        this.discoveredCard = discoveredCard;
-    }
-
     public GameLevel getLevel() {
         return level;
     }
 
     public List<Player> getPlayers() {
         return players;
+    }
+
+    public void addPlayer(Player player) {
+        if (players.size() < 4) {
+            players.add(player);
+        }
+    }
+
+    public void removePlayer(Player player) {
+        players.remove(player);
+    }
+
+    public List<Player> getActivePlayers() {
+        return activePlayers;
     }
 
     public List<Player> getAbandonedPlayers() {
@@ -92,6 +85,105 @@ public class Game {
 
     public Board getBoard() {
         return board;
+    }
+
+    public List<Player> getTurn() {
+        return turn;
+    }
+
+    public void nextTurn() {
+        if (!turn.isEmpty()) {
+            turn.removeFirst();
+        }
+    }
+
+    public void resetTurn() {
+        turn.addAll(activePlayers);
+    }
+
+    public Card getDiscoveredCard() {
+        return discoveredCard;
+    }
+
+    public void setDiscoveredCard(Card discoveredCard) {
+        this.discoveredCard = discoveredCard;
+    }
+
+    public GameController getController() {
+        return controller;
+    }
+
+    public void bindController(GameController controller) {
+        if (this.controller == null) {
+            this.controller = controller;
+        }
+    }
+
+    public void startBuilding() {
+        activePlayers = new ArrayList<>();
+        activePlayers.addAll(players);
+
+        Random random = new Random();
+
+        for (Player player : activePlayers) {
+            player.setSpaceship(SpaceshipsGenerator.generateSpaceship(level, player));
+        }
+
+        List<Component> components = ComponentsGenerator.generateComponents();
+        Collections.shuffle(components);
+        // Randomly rotates components
+        for (Component component : components) {
+            for (int i = 0; i < random.nextInt(4); i++) {
+                component.rotate(Direction.LEFT);
+            }
+        }
+        this.components = components.toArray(new Component[0]);
+
+        EnumMap<GameLevel, List<Card>> cardsByLevel = new EnumMap<>(GameLevel.class);
+        for (GameLevel gameLevel : GameLevel.values()) {
+            cardsByLevel.put(gameLevel, CardsGenerator.generateCards(gameLevel));
+            Collections.shuffle(cardsByLevel.get(gameLevel));
+        }
+
+        piles = new ArrayList<>(4);
+        switch (level) {
+            case FIRST_FLIGHT -> {
+                // One deck with just the cards given back by the generator
+                Deck deck = new Deck();
+                deck.addAll(cardsByLevel.get(GameLevel.FIRST_FLIGHT));
+                piles.add(deck);
+            }
+            case ONE -> {
+                // Four decks with two level 1 cards each
+                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
+                sizeByLevel.put(GameLevel.ONE, 2);
+                for (int i = 0; i < 4; i++) {
+                    Deck deck = new Deck();
+                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
+                        if (sizeByLevel.get(gameLevel) != null) {
+                            deck.addAll(cardsByLevel.get(gameLevel)
+                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
+                        }
+                    }
+                    piles.add(deck);
+                }
+            }
+            case TWO -> {
+                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
+                sizeByLevel.put(GameLevel.ONE, 1);
+                sizeByLevel.put(GameLevel.TWO, 2);
+                for (int i = 0; i < 4; i++) {
+                    Deck deck = new Deck();
+                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
+                        if (sizeByLevel.get(gameLevel) != null) {
+                            deck.addAll(cardsByLevel.get(gameLevel)
+                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
+                        }
+                    }
+                    piles.add(deck);
+                }
+            }
+        }
     }
 
     public boolean takeComponent(Player player, int index) {
@@ -118,6 +210,79 @@ public class Game {
             }
         }
         return false;
+    }
+
+    public boolean placeRocket(Player player, int index) {
+        if (player.getPosition() != -1 || index < 0 || index >= board.getStartPositions().length) {
+            return false;
+        }
+        int position = board.getStartPositions()[index];
+        if (!board.getPath()[position].isOccupied()) {
+            player.setPosition(position);
+            board.getPath()[position].setOccupied(true);
+            return true;
+        }
+        return false;
+    }
+
+    public void startAdventure() {
+        components = null;
+
+        abandonedPlayers = new ArrayList<>();
+
+        // Adds all cards to first pile
+        for (int i = 1; i < piles.size(); i++) {
+            piles.getFirst().addAll(piles.get(i).getCards());
+        }
+        piles.getFirst().shuffle(level);
+
+        // TODO: check how many goods there are
+        goods = new ArrayList<>(100);
+        for (GoodType type : GoodType.values()) {
+            for (int i = 0; i < 10; i++) {
+                goods.add(new Good(type));
+            }
+        }
+
+        board = BoardsGenerator.generateBoard(level);
+
+        turn = activePlayers;
+
+        discoveredCard = null;
+
+        for (Player player : activePlayers) {
+            List<BatteryUnit> batteryUnits = player.getController().getBatteryUnits();
+            for (BatteryUnit batteryUnit : batteryUnits) {
+                for (int i = 0; i < batteryUnit.getMaxCapacity(); i++) {
+                    batteryUnit.addBattery(new Battery(), i);
+                }
+            }
+            List<Cabin> cabins = player.getController().getCabins();
+            EnumMap<CrewType, Integer> crewToPlace = new EnumMap<>(CrewType.class);
+            for (CrewType crewType : CrewType.values()) {
+                crewToPlace.put(crewType, 0);
+            }
+            for (Cabin cabin : cabins) {
+                if (cabin.canHouse().size() == 1) {
+                    Crew crew = new Crew(cabin.canHouse().iterator().next());
+                    for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
+                        cabin.addCrew(crew.copy(), i);
+                    }
+                }
+                else {
+                    for (CrewType crewType : cabin.canHouse()) {
+                        Crew crew = new Crew(crewType);
+                        for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
+                            crewToPlace.compute(crewType, (ct, quantity) -> ct == CrewType.HUMAN ? quantity + 2 : 1);
+                        }
+                    }
+                }
+            }
+            for (CrewType crewType : crewToPlace.keySet()) {
+                Crew crew = new Crew(crewType);
+                crew.grant(player, crewToPlace.get(crewType));
+            }
+        }
     }
 
     public void changePosition(Player player, int flightDays) {
@@ -165,13 +330,38 @@ public class Game {
         board.getPath()[player.getPosition()].setOccupied(true);
     }
 
-    public GameController getController() {
-        return controller;
-    }
-
-    public void bindController(GameController controller) {
-        if (this.controller == null) {
-            this.controller = controller;
+    public void endOfGame() {
+        int minExposedConnectors = Integer.MAX_VALUE;
+        for (int i = 0; i < activePlayers.size(); i++) {
+            activePlayers.get(i).creditsTransaction(board.getFinishOrderReward()[i]);
+            int playerExposedConnectors = activePlayers.get(i).getController().countExposedConnectors();
+            if (playerExposedConnectors < minExposedConnectors) {
+                minExposedConnectors = playerExposedConnectors;
+            }
         }
+        for (Player activePlayer : activePlayers) {
+            if (activePlayer.getController().countExposedConnectors() == minExposedConnectors) {
+                activePlayer.creditsTransaction(board.getBestShipAwardPoints());
+            }
+        }
+        for (Player player : players) {
+            // Sell goods
+            int creditsForGoods = 0;
+            List<Good> spaceshipGoods = player.getController().getCargoHolds().stream()
+                    .flatMap(ch -> ch.getGoods().stream()).toList();
+            for (Good good : spaceshipGoods) {
+                creditsForGoods += good.getGoodType().getValue() * board.getGoodsValueMultiplier();
+            }
+            if (player.hasAbandoned()) {
+                // If player has abandoned cut the goods' price in half
+                creditsForGoods = Math.round(creditsForGoods * 1.0f / 2);
+            }
+            player.creditsTransaction(creditsForGoods);
+
+            // Pay discarded components
+            player.creditsTransaction(player.getDiscardPile().size() * board.getLostComponentPenalty());
+        }
+
+        players.clear();
     }
 }

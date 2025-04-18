@@ -1,6 +1,8 @@
 package it.polimi.ingsw.psp52.model.resources;
 
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.components.BatteryUnit;
+import it.polimi.ingsw.psp52.model.components.Component;
 
 public class Battery extends Resource {
 
@@ -10,6 +12,11 @@ public class Battery extends Resource {
 
     private Battery(Battery other) {
         super(other.getType(), other.getIcon());
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return super.equals(obj) && obj instanceof Battery;
     }
 
     @Override
@@ -44,6 +51,28 @@ public class Battery extends Resource {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
                 break; // Interrompo se non riesco ad aggiungere al buffer
             }
+        }
+    }
+
+    @Override
+    public boolean store(Component component, int slot) {
+        try {
+            BatteryUnit batteryUnit = (BatteryUnit) component;
+            return batteryUnit.addBattery(this, slot);
+        }
+        catch (ClassCastException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public Battery take(Component component, int slot) {
+        try {
+            BatteryUnit batteryUnit = (BatteryUnit) component;
+            return batteryUnit.removeBattery(slot);
+        }
+        catch (ClassCastException e) {
+            return null;
         }
     }
 }

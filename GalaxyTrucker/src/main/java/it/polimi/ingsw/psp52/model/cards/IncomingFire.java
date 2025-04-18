@@ -1,11 +1,10 @@
 package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.ConnectorType;
-import it.polimi.ingsw.psp52.model.components.Shield;
 
 public class IncomingFire {
     private final IncomingFireType incomingFireType;
@@ -37,7 +36,7 @@ public class IncomingFire {
         this.file = file;
     }
 
-    public void fire (Player player) {
+    public void fire (Player player, GameLevel gameLevel) {
         if (file == null) {
             return;
         }
@@ -47,7 +46,7 @@ public class IncomingFire {
         int c = 0;
 
         switch (direction) {
-            case UP:
+            case UP -> {
                 for (int row = 0; row < tiles.length; row++) {
                     if (tiles[row][file].getComponent() != null) {
                         impactTile = tiles[row][file];
@@ -56,8 +55,8 @@ public class IncomingFire {
                         break;
                     }
                 }
-                break;
-            case DOWN:
+            }
+            case DOWN -> {
                 for (int row = tiles.length - 1; row >= 0; row--) {
                     if (tiles[row][file].getComponent() != null) {
                         impactTile = tiles[row][file];
@@ -66,8 +65,8 @@ public class IncomingFire {
                         break;
                     }
                 }
-                break;
-            case LEFT:
+            }
+            case LEFT -> {
                 for (int column = 0; column < tiles[0].length; column++) {
                     if (tiles[file][column].getComponent() != null) {
                         impactTile = tiles[file][column];
@@ -76,8 +75,8 @@ public class IncomingFire {
                         break;
                     }
                 }
-                break;
-            case RIGHT:
+            }
+            case RIGHT -> {
                 for (int column = tiles[0].length - 1; column >= 0; column--) {
                     if (tiles[file][column].getComponent() != null) {
                         impactTile = tiles[file][column];
@@ -86,7 +85,7 @@ public class IncomingFire {
                         break;
                     }
                 }
-                break;
+            }
         }
 
         if (impactTile == null) {
@@ -96,73 +95,89 @@ public class IncomingFire {
         //ora facciamo il conto del danno
         boolean shielded = false;
         switch (incomingFireType) { // non ha senso mettere il caso in cui non colpisce nulla giusto?
-            case METEOR_SMALL:
+            case METEOR_SMALL -> {
                 //se il meteorite è piccolo non rimuovi il componente se è un lato liscio
                 //oppure se è non è un lato liscio ma decidi di attivare uno scudo correttamente orientato
                 // (consumando una batteria)
 
                 //se il componente ha un lato liscio nella direzione dell'impatto non succede nulla
-                if(impactTile.getComponent() != null && impactTile.getComponent().getConnectors().get(direction).getType() == ConnectorType.NONE) {
+                if (impactTile.getComponent() != null && impactTile.getComponent().getConnectors().get(direction).getType() == ConnectorType.NONE) {
                     break;
                 }
                 // se il componente ha un lato non liscio nella direzione dell'impatto
                 // allora controllo se c'è uno scudo che lo puo proteggere
-                for (Shield shield : player.getController().getShields()) {
-                    if (shield.activate(player, direction)) {
-                        shielded = true;
-                        break;
-                    }
-                }
 
                 // Se nessuno scudo protegge, il componente viene distrutto
-                if (!shielded) {
+                if (!hasShieldActive(player)) {
                     player.discardComponent(r, c);
                 }
-                break;
+            }
 
-            case METEOR_BIG:
+            case METEOR_BIG -> {
                 //se il meteorite è grande non rimuovi il componente solo nel caso in cui
                 //c'è un cannone girato nella stessa direzione di impatto del meteorite
 
-                //il componente si salva solo se c'è un cannone è correttamente orientato attivo
-                boolean protectedByCannon = false;
-                for (Cannon cannon : player.getController().getCannons()) {
-                    if (cannon.getOrientation() == direction && cannon.activate(player)) {
-                        protectedByCannon = true;
-                        break;
-                    }
-                }
-
                 // Se nessun cannone protegge, il componente viene distrutto
-                if (!protectedByCannon) {
+                if (!hasCannonActive(player, gameLevel)) {
                     player.discardComponent(r, c);
                 }
-                break;
+            }
 
-            case CANNON_LIGHT:
+            case CANNON_LIGHT -> {
                 // se il cannone è leggero non rimuovi il componente solo se attivi uno scudo correttamente orientato
                 // (consumando una batteria)
 
                 //il componente si salva solo se uno scudo lo protegge
-                for (Shield shield : player.getController().getShields()) {
-                    if (shield.activate(player, direction)) {
-                        shielded = true;
-                        break;
-                    }
-                }
 
                 // Se nessuno scudo protegge, il componente viene distrutto
-                if (!shielded) {
+                if (!hasShieldActive(player)) {
                     player.discardComponent(r, c);
                 }
-                break;
+            }
 
-            case CANNON_HEAVY:
+            case CANNON_HEAVY -> {
                 // se il cannone è pesante rimuovi il componente sempre
                 player.discardComponent(r, c);
-
-                break;
+            }
         }
+    }
+
+    private boolean hasShieldActive(Player player) {
+        return player.getController().getShields().stream().anyMatch((s) -> s.isShielded(direction));
+    }
+
+    private boolean hasCannonActive(Player player, GameLevel gameLevel) {
+        switch (gameLevel) {
+            case FIRST_FLIGHT, ONE -> {
+                if (direction == Direction.UP) {
+                    return player.getController().getCannons().stream().anyMatch((c) ->
+                            c.isActive() &&
+                                    c.getOrientation() == direction &&
+                                    c.getColumn() == file - player.getSpaceship().getStartingCol()
+                    );
+                }
+            }
+            case TWO -> {
+                switch (direction) {
+                    case UP -> {
+                        return player.getController().getCannons().stream().anyMatch((c) ->
+                                c.isActive() &&
+                                        c.getOrientation() == direction &&
+                                        c.getColumn() == file - player.getSpaceship().getStartingCol()
+                        );
+                    }
+                    case LEFT, RIGHT -> {
+                        return player.getController().getCannons().stream().anyMatch((c) ->
+                                c.isActive() &&
+                                        c.getOrientation() == direction &&
+                                        c.getRow() >= file - player.getSpaceship().getStartingRow() - 1 &&
+                                        c.getRow() >= file - player.getSpaceship().getStartingRow() + 1
+                        );
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
 

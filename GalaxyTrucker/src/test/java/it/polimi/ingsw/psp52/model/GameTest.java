@@ -304,12 +304,12 @@ class GameTest {
     @Test
     void testCorrectInit() {
         assertAll(
-                () -> assertEquals(GamePhase.SHIP_BUILD, game.getPhase()),
+                () -> assertEquals(GamePhase.BEFORE_START, game.getPhase()),
                 () -> assertEquals(GameLevel.TWO, game.getLevel()),
                 () -> {
-                    assertSame(players, game.getPlayers());
+                    assertSame(players, game.getActivePlayers());
                     for (int i = 0; i < players.size(); i++) {
-                        assertSame(players.get(i), game.getPlayers().get(i));
+                        assertSame(players.get(i), game.getActivePlayers().get(i));
                     }
                 },
                 () -> {
@@ -384,7 +384,7 @@ class GameTest {
 
     @Test
     void testTakeComponentSuccess() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         Component component = game.getComponents()[0];
         assertTrue(game.takeComponent(player, 0));
         assertAll(
@@ -395,7 +395,7 @@ class GameTest {
 
     @Test
     void testTakeComponentFailureNull() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         game.getComponents()[0] = null;
         assertFalse(game.takeComponent(player, 0));
         assertAll(
@@ -406,7 +406,7 @@ class GameTest {
 
     @Test
     void testTakeComponentFailureFullHand() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         game.takeComponent(player, 0);
         Component component = game.getComponents()[3];
         assertFalse(game.takeComponent(player, 3));
@@ -418,7 +418,7 @@ class GameTest {
 
     @Test
     void testTakeComponentFailureOutOfBounds() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         assertFalse(game.takeComponent(player, -1));
         assertNull(player.getHand());
         assertFalse(game.takeComponent(player, game.getComponents().length));
@@ -427,7 +427,7 @@ class GameTest {
 
     @Test
     void testReturnComponentSuccess() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         game.takeComponent(player, 0);
         Component component = player.getHand();
         assertTrue(game.returnComponent(player));
@@ -439,7 +439,7 @@ class GameTest {
 
     @Test
     void testReturnComponentFailureNull() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         game.getComponents()[0] = null;
         assertFalse(game.returnComponent(player));
         assertAll(
@@ -450,7 +450,7 @@ class GameTest {
 
     @Test
     void testReturnComponentFailureFull() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         Component component = new SewerPipes("", new EnumMap<>(Direction.class));
         player.setHand(component);
         assertFalse(game.returnComponent(player));
@@ -461,7 +461,7 @@ class GameTest {
 
     @Test
     void testReturnComponentMultipleSuccess() {
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         assertTrue(game.takeComponent(player, 0));
         player.setHand(null);
         assertTrue(game.takeComponent(player, 3));
@@ -474,7 +474,7 @@ class GameTest {
     }
 
     void playersBoardInit() {
-        for (int i = 0; i < game.getPlayers().size(); i++) {
+        for (int i = 0; i < game.getActivePlayers().size(); i++) {
             int position = game.getBoard().getStartPositions()[i];
             players.get(i).setPosition(position);
             game.getBoard().getPath()[position].setOccupied(true);
@@ -484,7 +484,7 @@ class GameTest {
     @Test
     void testChangePositionSuccessForward() {
         playersBoardInit();
-        Player player = game.getPlayers().getLast();
+        Player player = game.getActivePlayers().getLast();
         game.changePosition(player, 4);
         assertAll(
                 () -> assertFalse(game.getBoard().getPath()[0].isOccupied()),
@@ -497,7 +497,7 @@ class GameTest {
     @Test
     void testChangePositionSuccessBackward() {
         playersBoardInit();
-        Player player = game.getPlayers().getFirst();
+        Player player = game.getActivePlayers().getFirst();
         game.changePosition(player, -4);
         assertAll(
                 () -> assertFalse(game.getBoard().getPath()[4].isOccupied()),
@@ -510,7 +510,7 @@ class GameTest {
     @Test
     void testChangePositionFailureZero() {
         playersBoardInit();
-        Player player = game.getPlayers().getLast();
+        Player player = game.getActivePlayers().getLast();
         game.changePosition(player, 0);
         assertAll(
                 () -> assertTrue(game.getBoard().getPath()[0].isOccupied()),

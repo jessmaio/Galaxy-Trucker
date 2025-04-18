@@ -1,98 +1,300 @@
 package it.polimi.ingsw.psp52.controller.server;
 
+import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
-import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.resources.Good;
-import it.polimi.ingsw.psp52.model.resources.GoodType;
-import it.polimi.ingsw.psp52.util.generators.BoardsGenerator;
-import it.polimi.ingsw.psp52.util.generators.CardsGenerator;
-import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
-import it.polimi.ingsw.psp52.util.generators.SpaceshipsGenerator;
-
-import java.util.*;
-import java.util.function.BiFunction;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 public class GameController {
-    private final Random random = new Random();
-
-    // BiFunction<Player, RequestBody, ResponseBody>
-    private final Map<String, BiFunction<Player, Object, Object>> handlers = new HashMap<>();
+    // General handlers valid for all players
+    private final MessageDispatcher beforeStartDispatcher = new MessageDispatcher();
 
     private final Game game;
 
-    public GameController(GameLevel level, List<Player> players) {
-        List<Component> components = ComponentsGenerator.generateComponents();
-        Collections.shuffle(components);
-        // Randomly rotates components
-        for (Component component : components) {
-            for (int i = 0; i < random.nextInt(4); i++) {
-                component.rotate(Direction.LEFT);
-            }
-        }
+    public GameController(GameLevel level) {
+        this(new Game(level));
+    }
 
-        for (Player player : players) {
-            player.setSpaceship(SpaceshipsGenerator.generateSpaceship(level, player));
-        }
-
-        // TODO: check how many goods there are
-        List<Good> goods = new ArrayList<>(100);
-        for (GoodType type : GoodType.values()) {
-            for (int i = 0; i < 10; i++) {
-                goods.add(new Good(type));
-            }
-        }
-
-
-        EnumMap<GameLevel, List<Card>> cardsByLevel = new EnumMap<>(GameLevel.class);
-        for (GameLevel gameLevel : GameLevel.values()) {
-            cardsByLevel.put(gameLevel, CardsGenerator.generateCards(gameLevel));
-            Collections.shuffle(cardsByLevel.get(gameLevel));
-        }
-
-        List<Deck> piles = new ArrayList<>();
-        // TODO: do first flight cards count as level 1?
-        switch (level) {
-            case FIRST_FLIGHT -> {
-                // One deck with just the cards given back by the generator
-                Deck deck = new Deck();
-                deck.addAll(cardsByLevel.get(GameLevel.FIRST_FLIGHT));
-                piles.add(deck);
-            }
-            case ONE -> {
-                // Four decks with two level 1 cards each
-                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
-                sizeByLevel.put(GameLevel.ONE, 2);
-                for (int i = 0; i < 4; i++) {
-                    Deck deck = new Deck();
-                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
-                        if (sizeByLevel.get(gameLevel) != null) {
-                            deck.addAll(cardsByLevel.get(gameLevel)
-                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
-                        }
-                    }
-                }
-            }
-            case TWO -> {
-                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
-                sizeByLevel.put(GameLevel.ONE, 1);
-                sizeByLevel.put(GameLevel.TWO, 2);
-                for (int i = 0; i < 4; i++) {
-                    Deck deck = new Deck();
-                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
-                        if (sizeByLevel.get(gameLevel) != null) {
-                            deck.addAll(cardsByLevel.get(gameLevel)
-                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
-                        }
-                    }
-                }
-            }
-        }
-
-        Board board = BoardsGenerator.generateBoard(level);
-
-        game = new Game(level, players, components.toArray(new Component[0]), goods, piles, board);
-
+    public GameController(Game game) {
+        this.game = game;
         game.bindController(this);
+
+        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame);
+
+        if (!this.game.getActivePlayers().isEmpty()) {
+            this.game.getActivePlayers().getFirst()
+                    .getUser().getVirtualView()
+                    .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame);
+        }
+    }
+
+    public MessageDispatcher getDispatcher() {
+        return beforeStartDispatcher;
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public synchronized Game startGame(VirtualView virtualView, Object body) {
+        if (game.getPhase() == GamePhase.BEFORE_START &&
+                game.getPlayers().size() > 1 &&
+                game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
+            nextGamePhase();
+            return game;
+        }
+        return null;
+    }
+
+    public synchronized Object exitGame(VirtualView virtualView, Object body) {
+        if (game.getPhase() == GamePhase.BEFORE_START && game.getActivePlayers().stream()
+                .anyMatch(p -> p.getUser().equals(virtualView.getUser()))) {
+            Player player = game.getActivePlayers().stream().filter((p) -> p.getUser().equals(virtualView.getUser())).findFirst().orElse(null);
+            if (player != null) {
+                game.removePlayer(player);
+                virtualView.getUser().setPlayer(null);
+                virtualView.getDispatcher().clearAll();
+                virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
+
+                // If leader exits, lobby control passes to next player
+                if (!game.getActivePlayers().isEmpty()) {
+                    game.getActivePlayers().getFirst()
+                            .getUser().getVirtualView()
+                            .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame);
+                }
+            }
+        }
+        return null;
+    }
+
+    public boolean placeRocket(VirtualView virtualView, Object body) {
+        Integer position;
+        try {
+            position = (Integer) body;
+        }
+        catch (ClassCastException e) {
+            return false;
+        }
+        if (game.placeRocket(virtualView.getUser().getPlayer(), position)) {
+            virtualView.getUser().getPlayer().setFinishedBuilding(true);
+            if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                nextGamePhase();
+            }
+            virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
+            virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
+            return true;
+        }
+        return false;
+    }
+
+    public boolean discoverCard(VirtualView virtualView, Object body) {
+        if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
+                virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
+            Card card = game.getPiles().getFirst().draw();
+            if (card != null) {
+                game.setDiscoveredCard(card);
+            }
+            nextGamePhase();
+            return card != null;
+        }
+        return false;
+    }
+
+    public void nextGamePhase() {
+        switch (game.getPhase()) {
+            case BEFORE_START -> {
+                game.setPhase(GamePhase.SHIP_BUILD);
+                game.startBuilding();
+            }
+            case SHIP_BUILD -> {
+                game.setPhase(GamePhase.SHIP_FIX);
+                for (Player player : game.getActivePlayers()) {
+                    player.setFinishedBuilding(true);
+                    player.getDiscardPile().add(player.getHand());
+                    player.setHand(null);
+                    for (int i = 0; i < player.getReservedComponents().length; i++) {
+                        if (player.getReservedComponents()[i] != null) {
+                            player.getDiscardPile().add(player.getReservedComponents()[i]);
+                            player.getReservedComponents()[i] = null;
+                        }
+                    }
+                    // Remove rocket from board if player placed it
+                    if (player.getPosition() != -1 &&
+                            (player.getSpaceship().getSpaceshipPieces(player, false).size() > 1 ||
+                            !player.getSpaceship().checkIntegrity())) {
+                        game.getBoard().getPath()[player.getPosition()].setOccupied(false);
+                        player.setPosition(-1);
+                        player.setFinishedBuilding(false);
+                    }
+                }
+            }
+            case SHIP_FIX -> {
+                game.setPhase(GamePhase.ADVENTURE_IDLE);
+                game.startAdventure();
+            }
+            case ADVENTURE_IDLE -> {
+                game.setPhase(GamePhase.CARD_DISCOVERED);
+                Card card = game.getDiscoveredCard();
+                if (card != null) {
+                    card.discover(game);
+                }
+                game.resetTurn();
+            }
+            case CARD_DISCOVERED -> {
+                game.setDiscoveredCard(null);
+                if (game.getPiles().getFirst().getCards().isEmpty()) {
+                    game.setPhase(GamePhase.END_OF_GAME);
+                    game.endOfGame();
+                }
+                else {
+                    game.setPhase(GamePhase.ADVENTURE_IDLE);
+                }
+            }
+        }
+        setPhaseHandlers();
+    }
+
+    private void setPhaseHandlers() {
+        for (Player player : game.getPlayers()) {
+            VirtualView view = player.getUser().getVirtualView();
+            view.getDispatcher().clearAll();
+        }
+
+        switch (game.getPhase()) {
+            case SHIP_BUILD -> {
+                for (Player player : game.getPlayers()) {
+                    VirtualView view = player.getUser().getVirtualView();
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/piles/look",
+                            (virtualView, body) -> {
+                                Integer index;
+                                try {
+                                    index = (Integer) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return null;
+                                }
+                                if (index > 0 && index < game.getPiles().size()) {
+                                    return game.getPiles().get(index).getCards();
+                                }
+                                return null;
+                            });
+
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",
+                            (virtualView, body) -> {
+                                Integer index;
+                                try {
+                                    index = (Integer) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return false;
+                                }
+                                return game.takeComponent(virtualView.getUser().getPlayer(), index);
+                            });
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/return",
+                            (virtualView, body) -> game.returnComponent(virtualView.getUser().getPlayer()));
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/reserve",
+                            (virtualView, body) -> virtualView.getUser().getPlayer().reserveComponent());
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/de-reserve",
+                            (virtualView, body) -> {
+                                Integer index;
+                                try {
+                                    index = (Integer) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return false;
+                                }
+                                return virtualView.getUser().getPlayer().takeReservedComponent(index);
+                            });
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/rotate",
+                            (virtualView, body) -> {
+                                Direction direction;
+                                try {
+                                    direction = (Direction) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return null;
+                                }
+                                if (virtualView.getUser().getPlayer().getHand() != null) {
+                                    virtualView.getUser().getPlayer().getHand().rotate(direction);
+                                    return true;
+                                }
+                                return false;
+                            });
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/place",
+                            (virtualView, body) -> {
+                                Integer[] position;
+                                try {
+                                    position = (Integer[]) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return false;
+                                }
+                                if (position != null && position.length == 2) {
+                                    return virtualView.getUser().getPlayer().addComponent(position[0], position[1]);
+                                }
+                                return false;
+                            });
+
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket", this::placeRocket);
+                    if (game.getBoard().getHourglassSlots() != null && game.getBoard().getHourglassSlots().length > 0) {
+                        view.getDispatcher().registerHandler(game.getPhase().name() + "/hourglass/rotate",
+                                (virtualView, body) -> null); // TODO: implement the hourglass
+                    }
+                }
+            }
+            case SHIP_FIX -> {
+                for (Player player : game.getPlayers()) {
+                    VirtualView view = player.getUser().getVirtualView();
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
+                            (virtualView, body) -> {
+                                Integer[] position;
+                                try {
+                                    position = (Integer[]) body;
+                                }
+                                catch (ClassCastException e) {
+                                    return false;
+                                }
+                                if (position != null && position.length == 2) {
+                                    if (virtualView.getUser().getPlayer().discardComponent(position[0], position[1])) {
+                                        virtualView.getUser().getPlayer().getSpaceship().checkIntegrity();
+                                        return true;
+                                    }
+                                }
+                                return false;
+                            });
+
+                    // Move to checkIntegrity
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket", this::placeRocket);
+                }
+            }
+            case ADVENTURE_IDLE -> {
+                for (Player player : game.getPlayers()) {
+                    VirtualView view = player.getUser().getVirtualView();
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/abandon",
+                            (virtualView, body) -> {
+                                if (!virtualView.getUser().getPlayer().hasAbandoned()) {
+                                    virtualView.getUser().getPlayer().abandonTrip();
+                                    game.getActivePlayers().remove(virtualView.getUser().getPlayer());
+                                    game.getAbandonedPlayers().add(virtualView.getUser().getPlayer());
+                                    if (!game.getActivePlayers().isEmpty()) {
+                                        game.getActivePlayers().getFirst()
+                                                .getUser().getVirtualView()
+                                                .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card", this::discoverCard);
+                                    }
+                                    return true;
+                                }
+                                return false;
+                            });
+                }
+                if (!game.getActivePlayers().isEmpty()) {
+                    game.getActivePlayers().getFirst()
+                            .getUser().getVirtualView()
+                            .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card", this::discoverCard);
+                }
+            }
+            default -> {
+
+            }
+        }
     }
 }

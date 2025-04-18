@@ -56,7 +56,7 @@ class MeteorsCardTest {
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getPlayers()){
+                    for (Player p : game.getActivePlayers()){
                         meteor.fire(p);
                     }
                 }
@@ -69,17 +69,17 @@ class MeteorsCardTest {
         }
 
         SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
         SewerPipes sewerPipes2 = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes2, true);
 
         meteorsCardTestOverride.discover(game);
         assertAll(
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes2)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent())
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes2)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent())
 
         );
     }
@@ -92,7 +92,7 @@ class MeteorsCardTest {
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getPlayers()){
+                    for (Player p : game.getActivePlayers()){
                         meteor.fire(p);
                     }
                 }
@@ -105,7 +105,7 @@ class MeteorsCardTest {
         }
 
         SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
 
         Set<Direction> shieldedDirections = new HashSet<>();
 
@@ -113,11 +113,11 @@ class MeteorsCardTest {
         shieldedDirections.add(Direction.RIGHT);
 
         Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), shield, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), shield, true);
         meteorsCardTestOverride.discover(game);
         assertAll(
-                () -> assertFalse(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes)),
-                () -> assertNotNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
+                () -> assertFalse(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes)),
+                () -> assertNotNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
         );
     }
 
@@ -129,7 +129,7 @@ class MeteorsCardTest {
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getPlayers()){
+                    for (Player p : game.getActivePlayers()){
                         meteor.fire(p);
                     }
                 }
@@ -142,7 +142,7 @@ class MeteorsCardTest {
         }
 
         SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
 
         Set<Direction> shieldedDirections = new HashSet<>();
 
@@ -150,11 +150,11 @@ class MeteorsCardTest {
         shieldedDirections.add(Direction.RIGHT);
 
         Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), shield, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), shield, true);
         meteorsCardTestOverride.discover(game);
         assertAll(
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
         );
     }
 
@@ -168,7 +168,7 @@ class MeteorsCardTest {
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getPlayers()){
+                    for (Player p : game.getActivePlayers()){
                         meteor.fire(p);
                     }
                 }
@@ -182,12 +182,12 @@ class MeteorsCardTest {
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
 
         SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
         meteorsCardTestOverride.discover(game);
         assertAll(
-                () -> assertFalse(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertNotNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
+                () -> assertFalse(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
+                () -> assertNotNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
         );
     }
 
@@ -201,7 +201,7 @@ class MeteorsCardTest {
             @Override
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getPlayers()){
+                    for (Player p : game.getActivePlayers()){
                         meteor.fire(p);
                     }
                 }
@@ -215,12 +215,12 @@ class MeteorsCardTest {
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
 
         SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
 
         meteorsCardTestOverride.discover(game);
         assertAll(
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
         );
     }
 

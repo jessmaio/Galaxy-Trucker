@@ -86,6 +86,9 @@ public abstract class Component {
     }
 
     public void rotate(Direction direction) {
+        if (connected) {
+            return;
+        }
         Connector temp = connectors.get(Direction.UP);
         switch (direction) {
             case LEFT:
@@ -142,12 +145,15 @@ public abstract class Component {
 
     private boolean canConnect(Tile[][] tiles, Direction direction) {
         Component neighbor = getNeighborComponent(tiles, direction);
-        return switch (direction) {
-            case UP -> neighbor == null || connectors.get(Direction.UP).matches(neighbor.connectors.get(Direction.DOWN));
-            case DOWN -> neighbor == null || connectors.get(Direction.DOWN).matches(neighbor.connectors.get(Direction.UP));
-            case LEFT -> neighbor == null || connectors.get(Direction.LEFT).matches(neighbor.connectors.get(Direction.RIGHT));
-            case RIGHT -> neighbor == null || connectors.get(Direction.RIGHT).matches(neighbor.connectors.get(Direction.LEFT));
-        };
+        if (neighbor == null) {
+            return true;
+        }
+        if (connectors.get(direction).matches(neighbor.connectors.get(direction.getOpposite()))) {
+            connectors.get(direction).setExposed(false);
+            return true;
+        }
+        connectors.get(direction).setExposed(true);
+        return false;
     }
 
     public Component getNeighborComponent(Tile[][] tiles, Direction direction) {

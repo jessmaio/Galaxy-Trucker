@@ -63,32 +63,32 @@ class SmugglersCardTest {
 
         //inizzializzazione cannoni
         Cannon cannon1 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
         Cannon cannon2 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][1].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][1].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
         Cannon cannon3 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
 
         Cannon cannon4 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon4, true);
         Cannon cannon5 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon5, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon5, true);
         Cannon cannon6 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon6, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon6, true);
         Cannon cannon7 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon7, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon7, true);
         Cannon cannon8 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon8, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon8, true);
 
         CargoHold cargoHold1 = new CargoHold("iconCargoHold", connectors, "Special", 3);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cargoHold1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cargoHold1, true);
         CargoHold cargoHold2 = new CargoHold("iconCargoHold", connectors, "Special", 3);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cargoHold2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cargoHold2, true);
 
         CargoHold cargoHold3 = new CargoHold("iconCargoHold", connectors, "Special", 3);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cargoHold3, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cargoHold3, true);
         CargoHold cargoHold4 = new CargoHold("iconCargoHold", connectors, "Special", 3);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cargoHold4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cargoHold4, true);
 
         //creazione good to grant
         Good good1 = new Good(GoodType.YELLOW);
@@ -128,12 +128,12 @@ class SmugglersCardTest {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 2, 2, goods);
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(5, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(goods, game.getPlayers().getFirst().getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(5, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(goods, game.getActivePlayers().getFirst().getGrantedResources()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -142,12 +142,12 @@ class SmugglersCardTest {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 4, 2, goods);
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(2, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(3, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(goods, game.getPlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(3, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(goods, game.getActivePlayers().get(1).getGrantedResources()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -156,12 +156,12 @@ class SmugglersCardTest {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 6, 2, goods);
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(2, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(2, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -170,12 +170,12 @@ class SmugglersCardTest {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(3, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(goods, game.getPlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(3, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(goods, game.getActivePlayers().get(1).getGrantedResources()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -183,16 +183,16 @@ class SmugglersCardTest {
     void testFirstPlayerDrawAndSecondPlayerNegative() {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 3, 2, goods);
         for(int i = 3; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new SewerPipes("sewerPipesIcon", connectors), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new SewerPipes("sewerPipesIcon", connectors), true);
         }
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(2, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -201,12 +201,12 @@ class SmugglersCardTest {
         smugglersCard = new SmugglersCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 1, 5, 2, goods);
         smugglersCard.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(2, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 

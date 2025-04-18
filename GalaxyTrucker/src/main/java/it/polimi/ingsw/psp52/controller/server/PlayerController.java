@@ -3,15 +3,16 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.*;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.model.resources.Resource;
+import it.polimi.ingsw.psp52.model.resources.*;
+import it.polimi.ingsw.psp52.model.resources.transactions.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 public class PlayerController {
+
     private final Player player;
 
     private final Random rand = new Random();
@@ -26,21 +27,7 @@ public class PlayerController {
     }
 
     public int throwDice() {
-        return rand.nextInt(6) + rand.nextInt(6) + 2;
-    }
-
-    public boolean chooseToUse(Card card) {
-        return true; // TODO: implement view request
-    }
-
-    public boolean askActivationCost(Component component, Resource resource, int quantity) {
-        // TODO: implement view request
-        boolean viewResponse = true;
-        if (viewResponse) {
-            resource.revoke(player, quantity);
-            // TODO: controller method to remove resource from buffer
-        }
-        return viewResponse;
+        return rand.nextInt(6) + 1;
     }
 
     public int chooseOne(String[] options) {
@@ -52,6 +39,97 @@ public class PlayerController {
             }
         }
         return -1;
+    }
+
+    public boolean storeResources(List<ResourceTransaction> resourceTransaction) {
+        // Do transactions on copy to check if they are possible
+        Tile[][] tiles = player.getSpaceship().copy().getTiles();
+        List<Resource> grantedResources = new ArrayList<>(player.getGrantedResources());
+        List<Resource> revokedResources = new ArrayList<>(player.getRevokedResources());
+        // Checks if player has done only permitted actions (non-destructive: done on copies)
+        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) {
+            return false;
+        }
+        // Actually removes resources
+        return storeResourcesProcedure(
+                resourceTransaction,
+                player.getSpaceship().getTiles(),
+                player.getGrantedResources(),
+                player.getRevokedResources()
+        );
+    }
+
+    private boolean storeResourcesProcedure(List<ResourceTransaction> resourceTransaction, Tile[][] tiles, List<Resource> grantedResources, List<Resource> revokedResources) {
+        List<Resource> actuallyRevokedResources = new ArrayList<>();
+        for (ResourceTransaction transaction : resourceTransaction) {
+            if (transaction.row() < 0 || transaction.row() >= tiles.length ||
+                    transaction.col() < 0 || transaction.col() >= tiles[transaction.row()].length ||
+                    transaction.index() < 0) {
+                return false;
+            }
+            switch (transaction.from()) {
+                case GRANTED_BUFFER -> {
+                    if (transaction.index() >= grantedResources.size()) {
+                        return false;
+                    }
+                    Resource resource = grantedResources.remove(transaction.index());
+                    if (transaction.to() != ResourcePlacement.COMPONENT) {
+                        return false;
+                    }
+                    Component component = tiles[transaction.row()][transaction.col()].getComponent();
+                    if (component == null) {
+                        return false;
+                    }
+                    if (!resource.store(component, transaction.slot())) {
+                        return false;
+                    }
+                }
+                case REVOKED_BUFFER -> {
+                    if (transaction.index() >= actuallyRevokedResources.size()) {
+                        return false;
+                    }
+                    Resource resource = actuallyRevokedResources.remove(transaction.index());
+                    if (transaction.to() != ResourcePlacement.COMPONENT) {
+                        return false;
+                    }
+                    Component component = tiles[transaction.row()][transaction.col()].getComponent();
+                    if (component == null) {
+                        return false;
+                    }
+                    if (!resource.store(component, transaction.slot())) {
+                        return false;
+                    }
+                }
+                case COMPONENT -> {
+                    Component component = tiles[transaction.row()][transaction.col()].getComponent();
+                    if (component == null) {
+                        return false;
+                    }
+                    Resource resource;
+                    switch (component) {
+                        case BatteryUnit batteryUnit -> resource = batteryUnit.removeBattery(transaction.slot());
+                        case Cabin cabin -> resource = cabin.removeCrew(transaction.slot());
+                        case CargoHold cargoHold -> resource = cargoHold.removeGood(transaction.slot());
+                        default -> {
+                            return false;
+                        }
+                    }
+                    if (resource == null) {
+                        return false;
+                    }
+                    switch (transaction.to()) {
+                        case GRANTED_BUFFER -> grantedResources.add(resource);
+                        case REVOKED_BUFFER -> actuallyRevokedResources.add(resource);
+                    }
+                }
+            }
+        }
+        if (!actuallyRevokedResources.containsAll(revokedResources)) {
+            return false;
+        }
+        grantedResources.clear();
+        revokedResources.clear();
+        return true;
     }
 
     public List<Cannon> getCannons() {
@@ -138,7 +216,7 @@ public class PlayerController {
         return batteryUnits;
     }
 
-    public List<LifeSupportSystem> letLifeSupportSystems() {
+    public List<LifeSupportSystem> getLifeSupportSystems() {
         List<LifeSupportSystem> lifeSupportSystems = new ArrayList<>();
         ComponentVisitor cv = new LifeSupportSystemVisitor();
         for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
@@ -150,5 +228,22 @@ public class PlayerController {
             }
         }
         return lifeSupportSystems;
+    }
+
+    public int countExposedConnectors() {
+        int count = 0;
+        for (Tile[] tileRow : getPlayer().getSpaceship().getTiles()) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null) {
+                    for (Connector connector : c.getConnectors().values()) {
+                        if (connector.isExposed()) {
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+        return count;
     }
 }

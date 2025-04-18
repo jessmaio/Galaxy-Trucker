@@ -1,9 +1,7 @@
 package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
-import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.EnumMap;
@@ -11,6 +9,7 @@ import java.util.EnumMap;
 public class Cannon extends Component {
     private final EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
     private final int requiredCharge;
+    private boolean active;
 
     public Cannon(String icon,
                   EnumMap<Direction, Connector> connectors,
@@ -19,6 +18,7 @@ public class Cannon extends Component {
         super("Cannon", icon, connectors);
         this.firepower.putAll(firepower);
         this.requiredCharge = requiredCharge;
+        this.active = false;
     }
 
     private Cannon(Cannon cannon) {
@@ -27,22 +27,28 @@ public class Cannon extends Component {
             firepower.put(direction, cannon.firepower.get(direction));
         }
         this.requiredCharge = cannon.requiredCharge;
+        this.active = cannon.active;
+    }
+
+    public float getFirepower() {
+        return isAlwaysActive() || active ? firepower.get(getOrientation()) : 0;
+    }
+
+    public int getRequiredCharge() {
+        return requiredCharge;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override
     public Component copy() {
         return new Cannon(this);
-    }
-
-    public float getFirepower(Player player) {
-        if (activate(player)) {
-            return firepower.get(getOrientation());
-        }
-        return 0;
-    }
-
-    public int getRequiredCharge() {
-        return requiredCharge;
     }
 
     @Override
@@ -57,13 +63,8 @@ public class Cannon extends Component {
         }
     }
 
-    private boolean alwaysActive() {
+    public boolean isAlwaysActive() {
         return requiredCharge == 0;
-    }
-
-    public boolean activate(Player player) {
-        // Always active or ask player
-        return alwaysActive() || player.getController().askActivationCost(this, new Battery(), requiredCharge);
     }
 
     @Override

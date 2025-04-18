@@ -28,7 +28,7 @@ public class Deck {
     public void shuffle(GameLevel level) {
         do {
             Collections.shuffle(cards);
-        } while (cards.getLast().getGameLevel() != level);
+        } while (cards.getLast().getLevel() != level);
     }
 
     public Card draw() {

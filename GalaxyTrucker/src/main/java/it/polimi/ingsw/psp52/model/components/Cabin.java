@@ -1,12 +1,13 @@
 package it.polimi.ingsw.psp52.model.components;
 
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.LifeSupportSystemVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.util.*;
-
 
 public class Cabin extends Component {
     private final String cabinType;
@@ -37,7 +38,12 @@ public class Cabin extends Component {
 
     @Override
     public Component copy() {
-        return new Cabin(this);
+        Cabin copy = new Cabin(this);
+        for (int i = 0; i < 2; i++) {
+            copy.crew[i] = copy.crew[i].copy();
+        }
+        copy.canHouse().addAll(canHouse);
+        return copy;
     }
 
     public boolean isCentral() {
@@ -48,8 +54,8 @@ public class Cabin extends Component {
         return housingSpace;
     }
 
-    public boolean canHouse(CrewType crewType) {
-        return canHouse.contains(crewType);
+    public Set<CrewType> canHouse() {
+        return canHouse;
     }
 
     public boolean addCanHouse(CrewType crewType) {
@@ -59,30 +65,51 @@ public class Cabin extends Component {
         return false;
     }
 
+    @Override
+    public void checkIntegrity(Tile[][] tiles) {
+        super.checkIntegrity(tiles);
+        canHouse.clear();
+        for (Direction direction : Direction.values()) {
+            Component neighbor = getNeighborComponent(tiles, direction);
+            if (neighbor != null && isConnectedTo(neighbor)) {
+                if (new LifeSupportSystemVisitor().visit(neighbor)) {
+                    LifeSupportSystem lss = (LifeSupportSystem) neighbor;
+                    addCanHouse(lss.getAlienType());
+                }
+            }
+        }
+        for (int i = 0; i < crew.length; i++) {
+            if (!canHouse.contains(crew[i].getCrewType())) {
+                crew[i] = null;
+            }
+        }
+    }
+
     public List<Crew> getCrew() {
         return Arrays.stream(crew).filter(Objects::nonNull).toList();
     }
 
-    public boolean addCrew(Crew crewMember) {
+    public boolean addCrew(Crew crewMember, int slot) {
+        if (slot < 0 || slot >= crew.length) {
+            return false;
+        }
         int capacity = Arrays.stream(crew).filter(Objects::nonNull).mapToInt(Crew::getHousingSpace).sum() + crewMember.getHousingSpace();
-        if (canHouse(crewMember.getCrewType()) && capacity <= housingSpace) {
-            for (int i = 0; i < housingSpace; i++) {
-                if (crew[i] == null) {
-                    crew[i] = crewMember;
-                    return true;
-                }
+        if (canHouse.contains(crewMember.getCrewType()) && capacity <= housingSpace) {
+            if (crew[slot] == null) {
+                crew[slot] = crewMember;
+                return true;
             }
         }
         return false;
     }
 
-    public Crew removeCrew(int index) {
-        if (index < 0 || index >= crew.length) {
+    public Crew removeCrew(int slot) {
+        if (slot < 0 || slot >= crew.length) {
             return null;
         }
-        if (crew[index] != null) {
-            Crew crewMember = crew[index];
-            crew[index] = null;
+        if (crew[slot] != null) {
+            Crew crewMember = crew[slot];
+            crew[slot] = null;
             return crewMember;
         }
         return null;

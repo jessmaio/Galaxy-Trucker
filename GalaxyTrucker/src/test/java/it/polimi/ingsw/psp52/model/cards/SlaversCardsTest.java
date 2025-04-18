@@ -63,41 +63,41 @@ class SlaversCardsTest {
 
         //inizzializzazione cannoni
         Cannon cannon1 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
         Cannon cannon2 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
         Cannon cannon3 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
 
         Cannon cannon4 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon4, true);
         Cannon cannon5 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon5, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon5, true);
         Cannon cannon6 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon6, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon6, true);
         Cannon cannon7 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon7, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon7, true);
         Cannon cannon8 = new Cannon("iconCannon", connectors, firepower, 0);
-        game.getPlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cannon8, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon8, true);
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
         Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
         Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
         Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
         Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin3, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
         Cabin cabin4 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
         Cabin cabin5 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin5, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
         Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin6, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
         //inizzializzazione equipaggio sulla nave
         centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
@@ -124,12 +124,12 @@ class SlaversCardsTest {
         slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
         slaversCards.discover(game);
         assertAll(
-                () -> assertEquals(3, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(8, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(3, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(8, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -138,12 +138,12 @@ class SlaversCardsTest {
         slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
         slaversCards.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(2, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(8, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(8, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -152,12 +152,12 @@ class SlaversCardsTest {
         slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
         slaversCards.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(4, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -166,12 +166,12 @@ class SlaversCardsTest {
         slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
         slaversCards.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(2, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(8, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(2, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(8, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 
@@ -180,12 +180,12 @@ class SlaversCardsTest {
         slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
         slaversCards.discover(game);
         assertAll(
-                () -> assertEquals(6, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getPlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getPlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
+                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
+                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 

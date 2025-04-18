@@ -68,22 +68,22 @@ class CombatZoneCardTest {
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
         Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
         Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
+        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
         Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
         Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin3, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
         Cabin cabin4 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin4, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
         Cabin cabin5 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin5, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
         Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getPlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cabin6, true);
+        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
         //inizzializzazione equipaggio sulla nave (player 1 ha più equipaggio)
         centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
@@ -201,23 +201,23 @@ class CombatZoneCardTest {
 
             @Override
             public void discover(Game game) {
-                if (game.getPlayers().size() == 1) {
+                if (game.getActivePlayers().size() == 1) {
                     return;
                 }
-                if (getGameLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
-                    Player p = crewCriterion(game.getPlayers());
+                if (getLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
+                    Player p = crewCriterion(game.getActivePlayers());
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getPlayers());
+                    p = enginePowerCriterion(game.getActivePlayers());
                     revokeCrew(p);
-                    p = firepowerCriterion(game.getPlayers());
+                    p = firepowerCriterion(game.getActivePlayers());
                     fireShots(p);
                 }
                 else { // Volo di livello II
-                    Player p = firepowerCriterion(game.getPlayers());
+                    Player p = firepowerCriterion(game.getActivePlayers());
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getPlayers());
+                    p = enginePowerCriterion(game.getActivePlayers());
                     revokeGoods(p);
-                    p = crewCriterion(game.getPlayers());
+                    p = crewCriterion(game.getActivePlayers());
                     fireShots(p);
                 }
             }
@@ -225,38 +225,38 @@ class CombatZoneCardTest {
 
         //inizzializzazione cannoni (player 1 ha più cannoni)
         for(int i = 2; i < 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         for(int i = 1; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         //inizzializzazione motori (player 0 ha più motori)
         for(int i = 2; i < 5; i++){
             if(i != 3){
-                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+                game.getActivePlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
         for(int i = 1; i < 6; i++){
             if(i != 3){
-                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+                game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
-        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent();
-        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
+        Component component1 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent();
+        Component component2 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
         combatZoneCardTestOverride.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
-                () -> assertEquals(2, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
+                () -> assertEquals(2, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
 
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent()),
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
 
-                () -> assertEquals(0, game.getPlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(2, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(2, game.getActivePlayers().get(1).getRevokedResources().size())
         );
 
     }
@@ -341,23 +341,23 @@ class CombatZoneCardTest {
 
             @Override
             public void discover(Game game) {
-                if (game.getPlayers().size() == 1) {
+                if (game.getActivePlayers().size() == 1) {
                     return;
                 }
-                if (getGameLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
-                    Player p = crewCriterion(game.getPlayers());
+                if (getLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
+                    Player p = crewCriterion(game.getActivePlayers());
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getPlayers());
+                    p = enginePowerCriterion(game.getActivePlayers());
                     revokeCrew(p);
-                    p = firepowerCriterion(game.getPlayers());
+                    p = firepowerCriterion(game.getActivePlayers());
                     fireShots(p);
                 }
                 else { // Volo di livello II
-                    Player p = firepowerCriterion(game.getPlayers());
+                    Player p = firepowerCriterion(game.getActivePlayers());
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getPlayers());
+                    p = enginePowerCriterion(game.getActivePlayers());
                     revokeGoods(p);
-                    p = crewCriterion(game.getPlayers());
+                    p = crewCriterion(game.getActivePlayers());
                     fireShots(p);
                 }
             }
@@ -365,54 +365,54 @@ class CombatZoneCardTest {
 
         //inizzializzazione cannoni (player 1 ha più cannoni)
         for(int i = 2; i < 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
+            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         for(int i = 1; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
         //inizzializzazione motori (player 0 ha più motori)
         for(int i = 2; i < 5; i++){
             if(i != 3){
-                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+                game.getActivePlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
         for(int i = 1; i < 6; i++){
             if(i != 3){
-                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
+                game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
             }
         }
 
         CargoHold cargoHold;
         for(int i = 2; i < 5; i++){
             cargoHold = new CargoHold("iconCargoHold", connectors, "Special", 3);
-            game.getPlayers().get(1).getSpaceship().getTiles()[1][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), cargoHold, true);
+            game.getActivePlayers().get(1).getSpaceship().getTiles()[1][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cargoHold, true);
             for(int j = 0; j < 3; j++){
                 cargoHold.addGood(new Good(GoodType.RED));
             }
         }
 
-        Component component1 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
-        Component component2 = game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
-        Component component3 = game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
-        Component component4 = game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent();
+        Component component1 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
+        Component component2 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
+        Component component3 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
+        Component component4 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent();
         combatZoneCard.discover(game);
         assertAll(
-                () -> assertEquals(0, game.getPlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getPlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getPlayers().getFirst().getRevokedResources().size()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
+                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
+                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
 
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component1)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[1][2].getComponent()),
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component2)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component3)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
-                () -> assertTrue(game.getPlayers().getFirst().getDiscardPile().contains(component4)),
-                () -> assertNull(game.getPlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component1)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][2].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component2)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component3)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
+                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component4)),
+                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent()),
 
-                () -> assertEquals(0, game.getPlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getPlayers().get(1).getPosition()),
-                () -> assertEquals(3, game.getPlayers().get(1).getRevokedResources().size())
+                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
+                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
+                () -> assertEquals(3, game.getActivePlayers().get(1).getRevokedResources().size())
         );
     }
 

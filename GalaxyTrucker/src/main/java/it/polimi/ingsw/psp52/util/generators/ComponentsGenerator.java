@@ -1314,11 +1314,11 @@ public final class ComponentsGenerator {
 
     }
 
-    public static List<Component> generateComponents() {
+    public synchronized static List<Component> generateComponents() {
         return components.stream().map(Component::copy).toList();
     }
 
-    public static Component getCentralCabin(PlayerColor playerColor) {
+    public synchronized static Component getCentralCabin(PlayerColor playerColor) {
         return centralCabins.get(playerColor).copy();
     }
 }

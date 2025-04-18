@@ -9,10 +9,14 @@ import it.polimi.ingsw.psp52.model.components.Component;
 public class StardustCard extends Card {
     public StardustCard(String icon, GameLevel level) {
         super("Stardust", icon, level);
+
+        this.setCardActionBaseName("card/stardust/");
     }
 
     private StardustCard(StardustCard card) {
         super(card);
+
+        this.setCardActionBaseName("card/stardust/");
     }
 
     @Override
@@ -22,19 +26,9 @@ public class StardustCard extends Card {
 
     @Override
     public void discover(Game game) {
-        for (int i = game.getPlayers().size() - 1; i >= 0; i--) {
-            Player p = game.getPlayers().get(i);
-            int flightDays = 0;
-            for (Tile[] tileRow : p.getSpaceship().getTiles()) {
-                for (Tile tile : tileRow) {
-                    Component component = tile.getComponent();
-                    if (component != null) {
-                        flightDays += component.getConnectors().values().stream()
-                                .filter((c) -> c != null && c.isExposed())
-                                .toList().size();
-                    }
-                }
-            }
+        for (int i = game.getActivePlayers().size() - 1; i >= 0; i--) {
+            Player p = game.getActivePlayers().get(i);
+            int flightDays = p.getController().countExposedConnectors();
             game.changePosition(p, -flightDays);
         }
     }

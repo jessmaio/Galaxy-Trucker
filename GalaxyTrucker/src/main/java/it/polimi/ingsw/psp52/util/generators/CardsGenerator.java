@@ -405,7 +405,7 @@ public final class CardsGenerator {
 
     }
 
-    public static List<Card> generateCards(GameLevel level) {
+    public synchronized static List<Card> generateCards(GameLevel level) {
         // TODO: return first flight cards if requested level 1? Yes?
         List<Card> cards = new ArrayList<>();
         if (level == GameLevel.ONE) {

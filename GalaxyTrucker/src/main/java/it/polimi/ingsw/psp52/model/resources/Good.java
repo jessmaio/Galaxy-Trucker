@@ -1,6 +1,8 @@
 package it.polimi.ingsw.psp52.model.resources;
 
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.components.CargoHold;
+import it.polimi.ingsw.psp52.model.components.Component;
 
 import java.util.List;
 import java.util.Comparator;
@@ -16,6 +18,18 @@ public class Good extends Resource {
     private Good(Good other) {
         super(other.getType(), other.getIcon());
         this.goodType = other.goodType;
+    }
+
+    public GoodType getGoodType() {
+        return goodType;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(super.equals(obj) && obj instanceof Good g)) {
+            return false;
+        }
+        return g.getGoodType() == goodType;
     }
 
     @Override
@@ -38,7 +52,7 @@ public class Good extends Resource {
         // il metodo public boolean addGrantedResource(Resource resource);
         // per il numero di volte indicato da quantity
         for (int i = 0; i < quantity; i++) {
-            if (!player.addGrantedResource(this)) {
+            if (!player.addGrantedResource(this.copy())) {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
                 break; // Se il metodo fallisce, interrompo il ciclo.
             }
@@ -75,8 +89,26 @@ public class Good extends Resource {
         }
     }
 
-    public GoodType getGoodType() {
-        return goodType;
+    @Override
+    public boolean store(Component component, int slot) {
+        try {
+            CargoHold cargoHold = (CargoHold) component;
+            return cargoHold.addGood(this, slot);
+        }
+        catch (ClassCastException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public Good take(Component component, int slot) {
+        try {
+            CargoHold cargoHold = (CargoHold) component;
+            return cargoHold.removeGood(slot);
+        }
+        catch (ClassCastException e) {
+            return null;
+        }
     }
 }
 

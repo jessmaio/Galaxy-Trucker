@@ -7,7 +7,7 @@ public final class SpaceshipsGenerator {
 
     }
 
-    public static Spaceship generateSpaceship(GameLevel level, Player player) {
+    public synchronized static Spaceship generateSpaceship(GameLevel level, Player player) {
         Spaceship spaceship;
         Tile[][] tiles;
         switch (level) {
