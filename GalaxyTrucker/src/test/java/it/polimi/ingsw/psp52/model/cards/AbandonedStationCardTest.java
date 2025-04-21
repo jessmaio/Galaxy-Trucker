@@ -179,6 +179,21 @@ class AbandonedStationCardTest {
         );
     }
 
+    @Test
+    void testCopy() {
+        List<Good> goods = List.of(new Good(GoodType.BLUE), new Good(GoodType.GREEN));
+        AbandonedStationCard original = new AbandonedStationCard("station.png", GameLevel.TWO, 4, 2, goods);
+        AbandonedStationCard copy = (AbandonedStationCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+        assertEquals(original.getCrewRequired(), copy.getCrewRequired());
+        assertEquals(original.getGoods(), copy.getGoods());
+    }
+
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
         for (int i = 0; i < tiles.length; i++) {

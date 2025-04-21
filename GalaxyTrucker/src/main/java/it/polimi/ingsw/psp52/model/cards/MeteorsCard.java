@@ -28,7 +28,7 @@ public class MeteorsCard extends Card {
         return new MeteorsCard(this);
     }
 
-    private List<IncomingFire> getMeteors() {
+    public List<IncomingFire> getMeteors() {
         return meteors;
     }
 

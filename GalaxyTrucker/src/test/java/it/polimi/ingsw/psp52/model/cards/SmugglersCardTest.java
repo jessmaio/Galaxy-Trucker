@@ -224,4 +224,29 @@ class SmugglersCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void testCopy() {
+        List<Good> originalGoods = new ArrayList<>();
+        originalGoods.add(new Good(GoodType.RED));
+        originalGoods.add(new Good(GoodType.BLUE));
+
+        SmugglersCard original = new SmugglersCard("iconSmugglers", GameLevel.FIRST_FLIGHT, 2, 5, 3, originalGoods);
+        SmugglersCard copy = (SmugglersCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+        assertEquals(original.getRequiredFirepower(), copy.getRequiredFirepower());
+        assertEquals(original.getGoodsLost(), copy.getGoodsLost());
+        assertEquals(original.getGoods().size(), copy.getGoods().size());
+
+        for (int i = 0; i < originalGoods.size(); i++) {
+            assertNotSame(original.getGoods().get(i), copy.getGoods().get(i));
+            assertEquals(original.getGoods().get(i).getGoodType(), copy.getGoods().get(i).getGoodType());
+        }
+    }
+
 }

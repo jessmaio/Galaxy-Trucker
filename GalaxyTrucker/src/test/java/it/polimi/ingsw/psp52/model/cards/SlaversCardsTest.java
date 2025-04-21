@@ -203,4 +203,20 @@ class SlaversCardsTest {
         }
         return tiles;
     }
+
+    @Test
+    void testCopy() {
+        SlaversCards original = new SlaversCards("iconSlaver", GameLevel.FIRST_FLIGHT, 2, 5, 10, 3);
+        SlaversCards copy = (SlaversCards) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+        assertEquals(original.getRequiredFirepower(), copy.getRequiredFirepower());
+        assertEquals(original.getCredits(), copy.getCredits());
+        assertEquals(original.getCrewLost(), copy.getCrewLost());
+    }
+
 }

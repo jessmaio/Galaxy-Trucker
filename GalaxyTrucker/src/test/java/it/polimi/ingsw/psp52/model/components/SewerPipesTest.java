@@ -30,4 +30,29 @@ class SewerPipesTest {
 
         assertFalse(visitor.visit(pipes));
     }
+
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        SewerPipes original = new SewerPipes("SP", connectors);
+        SewerPipes copy = (SewerPipes) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getOrientation(), copy.getOrientation());
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+    }
+
 }

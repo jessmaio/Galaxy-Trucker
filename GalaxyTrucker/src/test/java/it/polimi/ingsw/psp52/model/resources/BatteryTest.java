@@ -80,4 +80,14 @@ class BatteryTest {
         //System.out.println("Batterie after: " + batteries.count(player));
         assertEquals(3, player.getRevokedResources().size(), "Buffer revokedResources after");
     }
+
+    @Test
+    void copy() {
+        Battery copy = batteries.copy();
+
+        assertNotSame(batteries, copy);
+        assertEquals(batteries.getType(), copy.getType());
+        assertEquals(batteries.getIcon(), copy.getIcon());
+    }
+
 }

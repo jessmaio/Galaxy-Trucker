@@ -52,4 +52,22 @@ class UserTest {
         }
         return new String(hexChars, StandardCharsets.UTF_8);
     }
+
+
+    @Test
+    void testGetId() {
+        assertEquals(0L, user.getId());
+    }
+
+    @Test
+    void testGetNickname() {
+        assertEquals("TestUser", user.getNickname());
+    }
+
+    @Test
+    void testSetNickname() {
+        user.setNickname("NewNick");
+        assertEquals("NewNick", user.getNickname());
+    }
+
 }

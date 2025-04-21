@@ -20,6 +20,11 @@ class ComponentTest {
             super(name, "T", connectors);
         }
 
+        public TestableComponent(Component other) {
+            super(other); // <--- AGGIUNGI QUESTO
+        }
+
+
         @Override
         public Component copy() {
             return new TestableComponent(getName(), getConnectors());
@@ -324,6 +329,22 @@ class ComponentTest {
     void testIsConnectedTo_Null() {
         assertFalse(component.isConnectedTo(null));
     }
+
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> incompleteConnectors = new EnumMap<>(Direction.class);
+        incompleteConnectors.put(Direction.UP, new Connector(ConnectorType.SINGLE));
+        incompleteConnectors.put(Direction.RIGHT, null); // forza ramo else
+
+        Component partial = new TestableComponent("Partial", incompleteConnectors);
+        Component copied = new TestableComponent(partial); // ora funziona
+
+        // Verifica
+        assertEquals(ConnectorType.NONE, copied.getConnectors().get(Direction.RIGHT).getType());
+        assertEquals(ConnectorType.SINGLE, copied.getConnectors().get(Direction.UP).getType());
+    }
+
+
 
 
 }

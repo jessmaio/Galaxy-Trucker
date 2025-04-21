@@ -107,4 +107,39 @@ class ShieldTest {
         }
         return tiles;
     }
+
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        Set<Direction> shielded = new HashSet<>();
+        shielded.add(Direction.UP);
+        shielded.add(Direction.RIGHT);
+
+        Shield original = new Shield("SH", connectors, shielded, 1);
+        original.rotate(Direction.LEFT);
+
+        Shield copy = (Shield) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getRequiredCharge(), copy.getRequiredCharge());
+        assertEquals(original.getOrientation(), copy.getOrientation());
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+
+        assertEquals(original.getShieldedDirections(), copy.getShieldedDirections());
+    }
+
+
 }

@@ -17,9 +17,16 @@ public class IncomingFire {
         this.direction = direction;
     }
 
-    public IncomingFire copy() {
+    /* public IncomingFire copy() {
         return new IncomingFire(this.incomingFireType, this.direction);
+    }*/ // modifica sotto
+
+    public IncomingFire copy() {
+        IncomingFire copy = new IncomingFire(this.incomingFireType, this.direction);
+        copy.setFile(this.file); //serve per copiare anche il campo file
+        return copy;
     }
+
 
     public IncomingFireType getIncomingFireType() {
         return incomingFireType;
