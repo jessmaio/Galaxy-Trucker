@@ -48,4 +48,29 @@ class LifeSupportSystemTest {
         assertFalse(visitor.visit(lifeSupport));
     }
 
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        LifeSupportSystem original = new LifeSupportSystem("LSS", connectors, CrewType.PURPLE_ALIEN);
+        LifeSupportSystem copy = (LifeSupportSystem) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getAlienType(), copy.getAlienType());
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+    }
+
+
 }

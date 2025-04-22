@@ -149,4 +149,15 @@ class OpenSpaceCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void copy() {
+        OpenSpaceCard copy = (OpenSpaceCard) openSpaceCard.copy();
+
+        assertNotSame(openSpaceCard, copy);
+        assertEquals(openSpaceCard.getName(), copy.getName());
+        assertEquals(openSpaceCard.getIcon(), copy.getIcon());
+        assertEquals(openSpaceCard.getGameLevel(), copy.getGameLevel());
+    }
+
 }

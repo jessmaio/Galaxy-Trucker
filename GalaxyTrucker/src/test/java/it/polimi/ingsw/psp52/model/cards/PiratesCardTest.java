@@ -245,4 +245,35 @@ class PiratesCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void copy() {
+        List<IncomingFire> originalFire = new ArrayList<>();
+        originalFire.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP));
+        originalFire.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT));
+
+        PiratesCard original = new PiratesCard("PiratesIcon", GameLevel.FIRST_FLIGHT, 3, 5, 10, originalFire);
+        PiratesCard copy = (PiratesCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+        assertEquals(original.getRequiredFirepower(), copy.getRequiredFirepower());
+        assertEquals(original.getCredits(), copy.getCredits());
+        assertEquals(original.getIncomingFire().size(), copy.getIncomingFire().size());
+
+        for (int i = 0; i < original.getIncomingFire().size(); i++) {
+            IncomingFire originalShot = original.getIncomingFire().get(i);
+            IncomingFire copiedShot = copy.getIncomingFire().get(i);
+
+            assertNotSame(originalShot, copiedShot);
+            assertEquals(originalShot.getClass(), copiedShot.getClass());
+            assertEquals(originalShot.getDirection(), copiedShot.getDirection());
+        }
+    }
+
+
+
 }

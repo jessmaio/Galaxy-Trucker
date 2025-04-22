@@ -114,4 +114,16 @@ class StardustCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void testCopy() {
+        StardustCard original = new StardustCard("stardustIcon", GameLevel.FIRST_FLIGHT);
+        StardustCard copy = (StardustCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+    }
+
 }

@@ -180,4 +180,16 @@ class EpidemicCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void copy() {
+        Card copy = epidemicCard.copy();
+
+        assertNotSame(epidemicCard, copy);
+        assertEquals(epidemicCard.getName(), copy.getName());
+        assertEquals(epidemicCard.getIcon(), copy.getIcon());
+        assertEquals(epidemicCard.getGameLevel(), copy.getGameLevel());
+    }
+
+
 }

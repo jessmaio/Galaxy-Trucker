@@ -164,6 +164,20 @@ class AbandonedShipCardTest {
         );
     }
 
+    @Test
+    void testCopy() {
+        AbandonedShipCard original = new AbandonedShipCard("icon.png", GameLevel.ONE, 3, 150, 2); //TODO: rivedere i dati passati perche passati senza logica
+        AbandonedShipCard copy = (AbandonedShipCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+        assertEquals(original.getCredits(), copy.getCredits());
+        assertEquals(original.getCrewLost(), copy.getCrewLost());
+    }
+
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
         for (int i = 0; i < tiles.length; i++) {

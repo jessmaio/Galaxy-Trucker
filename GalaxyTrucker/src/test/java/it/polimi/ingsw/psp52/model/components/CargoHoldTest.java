@@ -97,4 +97,39 @@ class CargoHoldTest {
 
         assertFalse(visitor.visit(ch));
     }
+
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        CargoHold original = new CargoHold("H", connectors, "Special", 3);
+        original.addGood(new Good(GoodType.RED)); // valido per Special
+
+        CargoHold copy = (CargoHold) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getMaxCapacity(), copy.getMaxCapacity());
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+
+
+        assertEquals(original.canStore(GoodType.RED), copy.canStore(GoodType.RED));
+
+        //verifica la presenza delle direzioni
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+        //Per ogni direzione, controlla che il tipo di connettore sia lo stesso.
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+
+
+        assertTrue(copy.getGoods().isEmpty());
+    }
+
 }

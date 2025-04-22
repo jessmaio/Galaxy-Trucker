@@ -512,4 +512,66 @@ class PlanetsCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void copy() {
+        List<Good> goods = new ArrayList<>();
+        goods.add(new Good(GoodType.RED));
+        goods.add(new Good(GoodType.BLUE));
+
+        Planet original = new Planet("planetIcon", goods);
+        original.setId(42);
+        original.setOccupied(true);
+
+        Planet copy = original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(-1, copy.getId()); // perché il costruttore copia forza id = -1
+        assertFalse(copy.isOccupied());
+        assertEquals(original.getGoods().size(), copy.getGoods().size());
+        for (int i = 0; i < goods.size(); i++) {
+            assertNotSame(original.getGoods().get(i), copy.getGoods().get(i));
+            assertEquals(original.getGoods().get(i).getGoodType(), copy.getGoods().get(i).getGoodType());
+        }
+    }
+
+
+
+    @Test
+    void copyTest() {
+        List<Planet> originalPlanets = new ArrayList<>();
+        List<Good> goods = new ArrayList<>();
+        goods.add(new Good(GoodType.RED));
+        goods.add(new Good(GoodType.BLUE));
+        Planet planet = new Planet("planetIcon", goods);
+        originalPlanets.add(planet);
+
+        PlanetsCard original = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 2, originalPlanets);
+        PlanetsCard copy = (PlanetsCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getFlightDays(), copy.getFlightDays());
+
+        List<Planet> copyPlanets = copy.getPlanets();
+        assertEquals(originalPlanets.size(), copyPlanets.size());
+
+        for (int i = 0; i < originalPlanets.size(); i++) {
+            Planet originalPlanet = originalPlanets.get(i);
+            Planet copiedPlanet = copyPlanets.get(i);
+
+            assertNotSame(originalPlanet, copiedPlanet);
+            assertEquals(originalPlanet.getIcon(), copiedPlanet.getIcon());
+            assertEquals(originalPlanet.getGoods().size(), copiedPlanet.getGoods().size());
+            for (int j = 0; j < originalPlanet.getGoods().size(); j++) {
+                assertEquals(originalPlanet.getGoods().get(j).getGoodType(),
+                        copiedPlanet.getGoods().get(j).getGoodType());
+                assertNotSame(originalPlanet.getGoods().get(j), copiedPlanet.getGoods().get(j));
+            }
+        }
+    }
+
 }

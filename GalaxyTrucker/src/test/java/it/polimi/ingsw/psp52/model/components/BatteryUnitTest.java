@@ -80,4 +80,33 @@ class BatteryUnitTest {
 
         assertFalse(visitor.visit(batteryUnit));
     }
+
+    @Test
+    void testCopy() {
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        BatteryUnit original = new BatteryUnit("B", connectors, 3);
+        original.addBattery(new Battery());
+
+        BatteryUnit copy = (BatteryUnit) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getMaxCapacity(), copy.getMaxCapacity());
+        assertEquals(0, copy.getBatteries().size());
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+    }
+
+
+
 }

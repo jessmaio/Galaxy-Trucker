@@ -57,4 +57,36 @@ class BoardTest {
                 () -> assertEquals("", board.getIcon())
         );
     }
+
+    @Test
+    void testCopy() {
+        Board copiedBoard = board.copy();
+
+        assertNotSame(board, copiedBoard);
+        assertArrayEquals(board.getStartPositions(), copiedBoard.getStartPositions());
+        assertArrayEquals(board.getFinishOrderReward(), copiedBoard.getFinishOrderReward());
+        assertEquals(board.getBestShipAwardPoints(), copiedBoard.getBestShipAwardPoints());
+        assertEquals(board.getGoodsValueMultiplier(), copiedBoard.getGoodsValueMultiplier());
+        assertEquals(board.getLostComponentPenalty(), copiedBoard.getLostComponentPenalty());
+        assertEquals(board.getIcon(), copiedBoard.getIcon());
+
+        for (int i = 0; i < board.getPath().length; i++) {
+            BoardPosition original = board.getPath()[i];
+            BoardPosition copy = copiedBoard.getPath()[i];
+            assertNotSame(original, copy);
+            assertEquals(original.getLeft(), copy.getLeft());
+            assertEquals(original.getRight(), copy.getRight());
+            assertEquals(original.getRotation(), copy.getRotation());
+        }
+
+        for (int i = 0; i < board.getHourglassSlots().length; i++) {
+            BoardPosition original = board.getHourglassSlots()[i];
+            BoardPosition copy = copiedBoard.getHourglassSlots()[i];
+            assertNotSame(original, copy);
+            assertEquals(original.getLeft(), copy.getLeft());
+            assertEquals(original.getRight(), copy.getRight());
+            assertEquals(original.getRotation(), copy.getRotation());
+        }
+    }
+
 }

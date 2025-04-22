@@ -238,4 +238,115 @@ class MeteorsCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void copy() {
+        List<IncomingFire> originalMeteors = new ArrayList<>();
+        IncomingFire meteor1 = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
+        meteor1.setFile(3);
+        IncomingFire meteor2 = new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT);
+        meteor2.setFile(1);
+        originalMeteors.add(meteor1);
+        originalMeteors.add(meteor2);
+
+        MeteorsCard original = new MeteorsCard("meteorsIcon", GameLevel.FIRST_FLIGHT, originalMeteors);
+        MeteorsCard copy = (MeteorsCard) original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGameLevel(), copy.getGameLevel());
+
+        List<IncomingFire> copiedMeteors = copy.getMeteors();
+        assertEquals(originalMeteors.size(), copiedMeteors.size());
+
+        for (int i = 0; i < originalMeteors.size(); i++) {
+            IncomingFire originalFire = originalMeteors.get(i);
+            IncomingFire copiedFire = copiedMeteors.get(i);
+
+            assertNotSame(originalFire, copiedFire);
+            assertEquals(originalFire.getIncomingFireType(), copiedFire.getIncomingFireType());
+            assertEquals(originalFire.getDirection(), copiedFire.getDirection());
+            assertEquals(originalFire.getFile(), copiedFire.getFile());
+        }
+    }
+
+
+
+
+
+
+
+
+
+    @Test
+    void testDiscover(){
+
+        //occhio
+        class SafeDicePlayerController extends PlayerController {
+            private final Random rand = new Random();
+
+            public SafeDicePlayerController(Player player) {
+                super(player);
+            }
+
+            @Override
+            public int throwDice() {
+                return 3;
+            }
+
+        }
+        //occhio
+
+        // 1. Creo spaceship vuota 5x7
+        Tile[][] tiles = new Tile[5][7];
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 7; j++) {
+                tiles[i][j] = new BuildingTile(i, j);
+            }
+        }
+        Spaceship spaceship = new Spaceship(5, 7, tiles, "icon");
+
+        // 2. Aggiungo componenti (tutte cabine)
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction d : Direction.values()) {
+            connectors.put(d, new Connector(ConnectorType.UNIVERSAL));
+        }
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 7; j++) {
+                Cabin cabin = new Cabin("cabinIcon", connectors, "Normal", 2);
+                spaceship.getTiles()[i][j].addComponent(spaceship.getTiles(), cabin, true);
+            }
+        }
+
+        // 3. Creo player e game
+        Player player = new Player(new User(0, "testUser", "psw"), PlayerColor.RED);
+        player.bindController(new SafeDicePlayerController(player));
+        player.setSpaceship(spaceship);
+        player.setPosition(5);
+
+        List<Player> players = List.of(player);
+        BoardPosition[] path = new BoardPosition[18];
+        for (int i = 0; i < 18; i++) path[i] = new BoardPosition(i, 0, 0);
+        Board board = new Board(path, new int[]{5}, new BoardPosition[0], new int[]{4}, 2, 1, -1, "boardIcon");
+        board.getPath()[5].setOccupied(true);
+
+        Game game = new Game(GameLevel.TWO, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+
+        List<IncomingFire> meteors = new ArrayList<>();
+        IncomingFireType type =  IncomingFireType.METEOR_BIG;
+        IncomingFire meteor = new IncomingFire(type, Direction.LEFT);
+        meteors.add(meteor);
+        IncomingFireType type1 =  IncomingFireType.METEOR_BIG;
+        IncomingFire meteor1 = new IncomingFire(type1, Direction.RIGHT);
+        meteors.add(meteor1);
+        MeteorsCard card = new MeteorsCard("icon", GameLevel.TWO, meteors);
+        card.discover(game);
+
+        long destroyed = player.getDiscardPile().size();
+        assertTrue(destroyed > 0 );
+    }
+
+
+
 }

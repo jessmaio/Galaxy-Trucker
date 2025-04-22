@@ -74,4 +74,16 @@ class CrewTest {
         members.revoke(player, 2);
         assertEquals(2,player.getRevokedResources().size(), "Crew members revoked correctly");
     }
+
+    @Test
+    void copy() {
+        Crew copy = members.copy();
+
+        assertNotSame(members, copy);
+        assertEquals(members.getType(), copy.getType());
+        assertEquals(members.getIcon(), copy.getIcon());
+        assertEquals(members.getCrewType(), copy.getCrewType());
+        assertEquals(members.getHousingSpace(), copy.getHousingSpace());
+    }
+
 }

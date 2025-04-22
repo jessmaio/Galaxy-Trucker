@@ -160,4 +160,46 @@ class CannonTest {
         }
         return tiles;
     }
+
+
+    @Test
+    void testCopy() {
+        // Setup connettori
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.SINGLE));
+        }
+
+        // Setup firepower
+        EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
+        firepower.put(Direction.UP, 1.5f);
+        firepower.put(Direction.RIGHT, 2.0f);
+
+        Cannon original = new Cannon("C", connectors, firepower, 0); // always active
+        original.rotate(Direction.UP); // orienta in UP
+
+        Cannon copy = (Cannon) original.copy();
+        copy.rotate(Direction.UP); // anche la copia deve avere stessa direzione
+
+        Player dummyPlayer = new Player(null, null);
+        dummyPlayer.bindController(new PlayerController(dummyPlayer)); // safe default
+
+        // Verifiche
+        assertNotSame(original, copy);
+        assertEquals(original.getName(), copy.getName());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getRequiredCharge(), copy.getRequiredCharge());
+        assertEquals(original.getFirepower(dummyPlayer), copy.getFirepower(dummyPlayer));
+
+        // Connettori
+        assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
+        for (Direction dir : Direction.values()) {
+            assertEquals(
+                    original.getConnectors().get(dir).getType(),
+                    copy.getConnectors().get(dir).getType()
+            );
+        }
+    }
+
+
 }

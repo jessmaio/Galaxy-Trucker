@@ -86,4 +86,16 @@ class GoodTest {
 
         assertEquals(3, player.getRevokedResources().size(), "goods revoked");
     }
+
+    @Test
+    void copy() {
+        Good original = new Good(GoodType.YELLOW);
+        Good copy = original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(original.getType(), copy.getType());
+        assertEquals(original.getIcon(), copy.getIcon());
+        assertEquals(original.getGoodType(), copy.getGoodType());
+    }
+
 }
