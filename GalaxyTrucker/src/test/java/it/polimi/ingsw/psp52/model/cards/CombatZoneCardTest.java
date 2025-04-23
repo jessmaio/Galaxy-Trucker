@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
+import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
@@ -7,12 +8,10 @@ import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
-import it.polimi.ingsw.psp52.model.cards.IncomingFire;
-import it.polimi.ingsw.psp52.model.cards.IncomingFireType;
 import it.polimi.ingsw.psp52.model.Direction;
 
 
-
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,37 +26,35 @@ class CombatZoneCardTest {
     CombatZoneCard combatZoneCard;
     List<IncomingFire> incomingFire1 = new ArrayList<>();
     List<IncomingFire> incomingFire2 = new ArrayList<>();
-    EnumMap<Direction, Float> firepower;
+    float firepower;
     EnumMap<Direction, Connector> connectors;
 
     @BeforeEach
     void setUp() {
-        //creazione board
-        BoardPosition[] path = new BoardPosition[18];
-        for (int i = 0; i < 18; i++) {
-            path[i] = new BoardPosition(i, 1, 0);
-        }
-        int[] startPositions = {6, 4, 3, 2};
-        int[] finishOrderReward = {4, 3, 2, 1};
-
-        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
-
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
+            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
+            players.get(i).getUser().setVirtualView(new VirtualView());
+            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
             players.get(i).bindController(new PlayerController(players.get(i)));
             Tile[][] tiles = createSpaceshipTiles();
             players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        game.getPlayers().addAll(players);
+        GameController gameController = new GameController(game);
+        game.bindController(gameController);
+
+        game.startBuilding();
+        game.startAdventure();
 
         //set delle caselle occupate
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(startPositions[i]);
-            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
+            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
         }
 
         //creazioni connettori per components
@@ -66,11 +63,7 @@ class CombatZoneCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        firepower = new EnumMap<>(Direction.class);
-        firepower.put(Direction.UP, 1.0f);
-        firepower.put(Direction.DOWN, 0.5f);
-        firepower.put(Direction.LEFT, 0.5f);
-        firepower.put(Direction.RIGHT, 0.5f);
+        firepower = 1f;
 
         //inizzializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
@@ -92,23 +85,23 @@ class CombatZoneCardTest {
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
         //inizzializzazione equipaggio sulla nave (player 1 ha più equipaggio)
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin1.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin1.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin2.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin2.addCrew(new Crew(CrewType.HUMAN, 1));
+        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
+        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin2.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin2.addCrew(new Crew(CrewType.HUMAN), 1);
 
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN, 1));
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin3.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin3.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin4.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin4.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin5.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin5.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin6.addCrew(new Crew(CrewType.HUMAN, 1));
-        cabin6.addCrew(new Crew(CrewType.HUMAN, 1));
+        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 0);
+        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin3.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin3.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin4.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin4.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin5.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin5.addCrew(new Crew(CrewType.HUMAN), 1);
+        cabin6.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin6.addCrew(new Crew(CrewType.HUMAN), 1);
 
         incomingFire1.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.DOWN));
         incomingFire1.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN));
@@ -123,7 +116,6 @@ class CombatZoneCardTest {
         incomingFire2.get(1).setFile(2);
         incomingFire2.get(2).setFile(3);
         incomingFire2.get(3).setFile(3);
-
     }
 
 
@@ -134,11 +126,11 @@ class CombatZoneCardTest {
         List<IncomingFire> incomingFire = incomingFire1;
         CombatZoneCard combatZoneCardTestOverride = new CombatZoneCard("CombatZone1Icon", GameLevel.FIRST_FLIGHT, flightDays, resourceLoss, incomingFire){
 
-            private Player crewCriterion(List<Player> players) {
-                Crew crew = new Crew(CrewType.ANY, 0);
+            private Player crewCriterion() {
+                Crew crew = new Crew(CrewType.ANY);
                 Player target = null;
                 int min = Integer.MAX_VALUE;
-                for (Player p : players) {
+                for (Player p : getGame().getActivePlayers()) {
                     int amount = crew.count(p);
                     if (amount < min) {
                         target = p;
@@ -148,13 +140,13 @@ class CombatZoneCardTest {
                 return target;
             }
 
-            private Player enginePowerCriterion(List<Player> players) {
+            private Player enginePowerCriterion() {
                 int min = Integer.MAX_VALUE;
                 Player target = null;
-                for (Player p : players) {
-                    int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+                for (Player p : getGame().getActivePlayers()) {
+                    int enginePower = p.getController().getEngines().stream().peek((e) -> e.setActive(true)).mapToInt(Engine::getEnginePower).sum();
                     if (enginePower > 0) {
-                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
+                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
                         enginePower += brownAlien.count(p);
                     }
                     if (enginePower < min) {
@@ -165,13 +157,13 @@ class CombatZoneCardTest {
                 return target;
             }
 
-            private Player firepowerCriterion(List<Player> players) {
-                float min = Float.MAX_VALUE;
+            private Player firepowerCriterion() {
+                double min = Float.MAX_VALUE;
                 Player target = null;
-                for (Player p : players) {
-                    float firepower = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+                for (Player p : getGame().getActivePlayers()) {
+                    double firepower = p.getController().getCannons().stream().peek((c) -> c.setActive(true)).mapToDouble(Cannon::getFirepower).sum();
                     if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
+                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
                         firepower += purpleAlien.count(p);
                     }
                     if (firepower < min) {
@@ -187,7 +179,7 @@ class CombatZoneCardTest {
             }
 
             private void revokeCrew(Player p) {
-                Crew c = new Crew(CrewType.ANY, 1);
+                Crew c = new Crew(CrewType.ANY);
                 c.revoke(p, resourceLoss);
             }
 
@@ -200,30 +192,31 @@ class CombatZoneCardTest {
                 for (IncomingFire shot : incomingFire) {
                     //int fireLine = p.getController().throwDice();
                     //shot.setFile(fireLine);
-                    shot.fire(p);
+                    shot.fire(p, game.getLevel());
                 }
             }
 
 
             @Override
             public void discover(Game game) {
+                super.discover(game);
                 if (game.getActivePlayers().size() == 1) {
                     return;
                 }
                 if (getLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
-                    Player p = crewCriterion(game.getActivePlayers());
+                    Player p = crewCriterion();
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getActivePlayers());
+                    p = enginePowerCriterion();
                     revokeCrew(p);
-                    p = firepowerCriterion(game.getActivePlayers());
+                    p = firepowerCriterion();
                     fireShots(p);
                 }
                 else { // Volo di livello II
-                    Player p = firepowerCriterion(game.getActivePlayers());
+                    Player p = firepowerCriterion();
                     giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getActivePlayers());
+                    p = enginePowerCriterion();
                     revokeGoods(p);
-                    p = crewCriterion(game.getActivePlayers());
+                    p = crewCriterion();
                     fireShots(p);
                 }
             }
@@ -275,7 +268,7 @@ class CombatZoneCardTest {
         combatZoneCard = new CombatZoneCard("CombatZone2Icon", GameLevel.TWO, flightDays, resourceLoss, incomingFire){
 
             private Player crewCriterion(List<Player> players) {
-                Crew crew = new Crew(CrewType.ANY, 0);
+                Crew crew = new Crew(CrewType.ANY);
                 Player target = null;
                 int min = Integer.MAX_VALUE;
                 for (Player p : players) {
@@ -292,9 +285,9 @@ class CombatZoneCardTest {
                 int min = Integer.MAX_VALUE;
                 Player target = null;
                 for (Player p : players) {
-                    int enginePower = p.getController().getEngines().stream().mapToInt(e -> e.getEnginePower(p)).sum();
+                    int enginePower = p.getController().getEngines().stream().peek((e) -> e.setActive(true)).mapToInt(Engine::getEnginePower).sum();
                     if (enginePower > 0) {
-                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN, 2);
+                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
                         enginePower += brownAlien.count(p);
                     }
                     if (enginePower < min) {
@@ -306,12 +299,12 @@ class CombatZoneCardTest {
             }
 
             private Player firepowerCriterion(List<Player> players) {
-                float min = Float.MAX_VALUE;
+                double min = Float.MAX_VALUE;
                 Player target = null;
                 for (Player p : players) {
-                    float firepower = (float) p.getController().getCannons().stream().mapToDouble(c -> c.getFirepower(p)).sum();
+                    double firepower = p.getController().getCannons().stream().peek((c) -> c.setActive(true)).mapToDouble(Cannon::getFirepower).sum();
                     if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN, 2);
+                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
                         firepower += purpleAlien.count(p);
                     }
                     if (firepower < min) {
@@ -327,7 +320,7 @@ class CombatZoneCardTest {
             }
 
             private void revokeCrew(Player p) {
-                Crew c = new Crew(CrewType.ANY, 1);
+                Crew c = new Crew(CrewType.ANY);
                 c.revoke(p, resourceLoss);
             }
 
@@ -340,7 +333,7 @@ class CombatZoneCardTest {
                 for (IncomingFire shot : incomingFire) {
                     //int fireLine = p.getController().throwDice();
                     //shot.setFile(fireLine);
-                    shot.fire(p);
+                    shot.fire(p, game.getLevel());
                 }
             }
 
@@ -393,7 +386,7 @@ class CombatZoneCardTest {
             cargoHold = new CargoHold("iconCargoHold", connectors, "Special", 3);
             game.getActivePlayers().get(1).getSpaceship().getTiles()[1][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cargoHold, true);
             for(int j = 0; j < 3; j++){
-                cargoHold.addGood(new Good(GoodType.RED));
+                cargoHold.addGood(new Good(GoodType.RED), j);
             }
         }
 
@@ -431,7 +424,7 @@ class CombatZoneCardTest {
         assertNotSame(original, copy);
         assertEquals(original.getName(), copy.getName());
         assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getLevel(), copy.getLevel());
         assertEquals(original.getFlightDays(), copy.getFlightDays());
         assertEquals(original.getResourceLost(), copy.getResourceLost());
 
@@ -457,11 +450,11 @@ class CombatZoneCardTest {
         CombatZoneCard card = new CombatZoneCard("testIcon", GameLevel.FIRST_FLIGHT, 3, 2, incomingFire1);
 
         // Ottieni il metodo privato crewCriterion(List<Player>)
-        var method = CombatZoneCard.class.getDeclaredMethod("crewCriterion", List.class);
+        var method = CombatZoneCard.class.getDeclaredMethod("crewCriterion");
         method.setAccessible(true); // Rendi accessibile il metodo privato
 
         // con invoke richiama il metodo crewCriterion
-        Player selected = (Player) method.invoke(card, game.getPlayers());
+        Player selected = (Player) method.invoke(card);
 
         // Player 0 ha meno crew nel setup quindi deve essere quello selezionato
         assertEquals(game.getPlayers().getFirst(), selected);
@@ -483,10 +476,10 @@ class CombatZoneCardTest {
             }
         }
 
-        var method = CombatZoneCard.class.getDeclaredMethod("enginePowerCriterion", List.class);
+        var method = CombatZoneCard.class.getDeclaredMethod("enginePowerCriterion");
         method.setAccessible(true);
 
-        Player selected = (Player) method.invoke(card, game.getPlayers());
+        Player selected = (Player) method.invoke(card);
 
         assertEquals(game.getPlayers().get(1), selected);
     }
@@ -503,12 +496,12 @@ class CombatZoneCardTest {
             game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
         }
 
-        var method = CombatZoneCard.class.getDeclaredMethod("firepowerCriterion", List.class);
+        var method = CombatZoneCard.class.getDeclaredMethod("firepowerCriterion");
         method.setAccessible(true);
 
-        Player selected = (Player) method.invoke(card, game.getPlayers());
+        Player selected = (Player) method.invoke(card);
 
-        assertEquals(game.getPlayers().get(0), selected);
+        assertEquals(game.getPlayers().getFirst(), selected);
 
     }
 
@@ -525,7 +518,7 @@ class CombatZoneCardTest {
         player.setPosition(10);
 
         // Chiama metodo privato
-        var method = CombatZoneCard.class.getDeclaredMethod("giveFlightDays", Game.class, Player.class);
+        var method = CombatZoneCard.class.getDeclaredMethod("removeFlightDays", Game.class, Player.class);
         method.setAccessible(true);
         method.invoke(card, game, player);
 
@@ -540,7 +533,7 @@ class CombatZoneCardTest {
         Player player = game.getPlayers().getFirst();
 
         // Chiama metodo privato
-        var method = CombatZoneCard.class.getDeclaredMethod("revokeCrew", Player.class);
+        var method = CombatZoneCard.class.getDeclaredMethod("removeResource", Player.class);
         method.setAccessible(true);
         method.invoke(card, player);
 

@@ -1,11 +1,8 @@
 package it.polimi.ingsw.psp52.model.resources;
 
-import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
-import it.polimi.ingsw.psp52.model.Spaceship;
-import it.polimi.ingsw.psp52.model.BuildingTile;
 
-import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.BatteryUnit;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,18 +14,17 @@ class BatteryTest {
 
     private Battery batteries;
     private Player player;
-    private PlayerController controller;
     private BatteryUnit batteryUnit1;
     private BatteryUnit batteryUnit2;
-    private Spaceship spaceship;
 
     @BeforeEach
     void setUp() {
         batteries = new Battery();
 
         // Initialize the player and controller
-        player = new Player(null, null);
-        controller = new PlayerController(player);
+        player = new Player(new User(new UserCredentials("TestUser", "TestPassword")));
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
 
         // Initialize the spaceship and its tiles
         Tile[][] tiles = new Tile[2][2];
@@ -37,7 +33,7 @@ class BatteryTest {
                 tiles[i][j] = new BuildingTile(i, j);
             }
         }
-        spaceship = new Spaceship(0, 0, tiles, "icon");
+        Spaceship spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
         batteryUnit1 = new BatteryUnit("", null, 3);
@@ -49,11 +45,11 @@ class BatteryTest {
 
     @Test
     void count() {
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit2.addBattery(new Battery());
-        batteryUnit2.addBattery(new Battery());
+        batteryUnit1.addBattery(new Battery(), 0);
+        batteryUnit1.addBattery(new Battery(), 1);
+        batteryUnit1.addBattery(new Battery(), 2);
+        batteryUnit2.addBattery(new Battery(), 0);
+        batteryUnit2.addBattery(new Battery(), 1);
 
         assertEquals(5, batteries.count(player), "batteries counted correctly");
     }
@@ -68,11 +64,11 @@ class BatteryTest {
 
     @Test
     void revoke() {
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit1.addBattery(new Battery());
-        batteryUnit2.addBattery(new Battery());
-        batteryUnit2.addBattery(new Battery());
+        batteryUnit1.addBattery(new Battery(), 0);
+        batteryUnit1.addBattery(new Battery(), 1);
+        batteryUnit1.addBattery(new Battery(), 2);
+        batteryUnit2.addBattery(new Battery(), 0);
+        batteryUnit2.addBattery(new Battery(), 1);
 
         //System.out.println("Batteries before: " + batteries.count(player));
         assertEquals(0, player.getRevokedResources().size(), "Buffer revokedResources before");

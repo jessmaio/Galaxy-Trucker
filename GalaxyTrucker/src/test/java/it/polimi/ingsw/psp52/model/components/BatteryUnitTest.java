@@ -24,30 +24,30 @@ class BatteryUnitTest {
         BatteryUnit batteryUnit = new BatteryUnit("B", new EnumMap<>(Direction.class), 2);
         Battery battery = new Battery();
 
-        assertTrue(batteryUnit.addBattery(battery));
+        assertTrue(batteryUnit.addBattery(battery, 0));
         List<Battery> stored = batteryUnit.getBatteries();
         assertEquals(1, stored.size());
         assertEquals(battery, stored.getFirst());
     }
 
     @Test
-    void testAddBattery_FullCapacity() {
-        BatteryUnit batteryUnit = new BatteryUnit("B", new EnumMap<>(Direction.class), 1);
-        batteryUnit.addBattery(new Battery());
-
-        assertFalse(batteryUnit.addBattery(new Battery())); // dovrebbe fallire
-        assertEquals(1, batteryUnit.getBatteries().size());
-    }
-
-    @Test
     void testRemoveBattery_ValidIndex() {
         BatteryUnit batteryUnit = new BatteryUnit("B", new EnumMap<>(Direction.class), 2);
         Battery battery = new Battery();
-        batteryUnit.addBattery(battery);
+        batteryUnit.addBattery(battery, 0);
 
         Battery removed = batteryUnit.removeBattery(0);
         assertEquals(battery, removed);
         assertEquals(0, batteryUnit.getBatteries().size());
+    }
+
+    @Test
+    void testAddBattery_OccupiedIndex() {
+        BatteryUnit batteryUnit = new BatteryUnit("B", new EnumMap<>(Direction.class), 1);
+        batteryUnit.addBattery(new Battery(), 0);
+
+        assertFalse(batteryUnit.addBattery(new Battery(), 0)); // dovrebbe fallire
+        assertEquals(1, batteryUnit.getBatteries().size());
     }
 
     @Test
@@ -89,13 +89,12 @@ class BatteryUnitTest {
         }
 
         BatteryUnit original = new BatteryUnit("B", connectors, 3);
-        original.addBattery(new Battery());
+        original.addBattery(new Battery(), 0);
 
         BatteryUnit copy = (BatteryUnit) original.copy();
 
         assertNotSame(original, copy);
         assertEquals(original.getMaxCapacity(), copy.getMaxCapacity());
-        assertEquals(0, copy.getBatteries().size());
         assertEquals(original.getName(), copy.getName());
         assertEquals(original.getConnectors().keySet(), copy.getConnectors().keySet());
 
@@ -105,8 +104,9 @@ class BatteryUnitTest {
                     copy.getConnectors().get(dir).getType()
             );
         }
+
+        for (int i = 0; i < original.getBatteries().size(); i++) {
+            assertNotSame(original.getBatteries().get(i), copy.getBatteries().get(i));
+        }
     }
-
-
-
 }

@@ -35,53 +35,53 @@ class CabinTest {
     @Test
     void testCanHouse_Human() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
-        assertTrue(cabin.canHouse(CrewType.HUMAN));
+        assertTrue(cabin.canHouse().contains(CrewType.HUMAN));
     }
 
     @Test
     void testAddCanHouse_SuccessNotCentral() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
         assertTrue(cabin.addCanHouse(CrewType.PURPLE_ALIEN));
-        assertTrue(cabin.canHouse(CrewType.PURPLE_ALIEN));
+        assertTrue(cabin.canHouse().contains(CrewType.PURPLE_ALIEN));
     }
 
     @Test
     void testAddCanHouse_FailsCentralCabin() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Central", 2);
         assertFalse(cabin.addCanHouse(CrewType.BROWN_ALIEN));
-        assertFalse(cabin.canHouse(CrewType.BROWN_ALIEN));
+        assertFalse(cabin.canHouse().contains(CrewType.BROWN_ALIEN));
     }
 
     @Test
     void testAddCrew_Success() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
-        Crew crew = new Crew(CrewType.HUMAN, 1);
-        assertTrue(cabin.addCrew(crew));
+        Crew crew = new Crew(CrewType.HUMAN);
+        assertTrue(cabin.addCrew(crew, 0));
         List<Crew> crewList = cabin.getCrew();
         assertEquals(1, crewList.size());
         assertEquals(crew, crewList.getFirst());
     }
 
     @Test
-    void testAddCrew_OverCapacity() {
+    void testAddCrew_OccupiedIndex() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 1);
-        cabin.addCrew(new Crew(CrewType.HUMAN, 1));
-        assertFalse(cabin.addCrew(new Crew(CrewType.HUMAN, 1)));
+        cabin.addCrew(new Crew(CrewType.HUMAN), 0);
+        assertFalse(cabin.addCrew(new Crew(CrewType.HUMAN), 0));
     }
 
 
     @Test
     void testAddCrew_NotAllowedType() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
-        Crew crew = new Crew(CrewType.PURPLE_ALIEN, 1);
-        assertFalse(cabin.addCrew(crew));
+        Crew crew = new Crew(CrewType.PURPLE_ALIEN);
+        assertFalse(cabin.addCrew(crew, 0));
     }
 
     @Test
     void testRemoveCrew_ValidIndex() {
         Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
-        Crew crew = new Crew(CrewType.HUMAN, 1);
-        cabin.addCrew(crew);
+        Crew crew = new Crew(CrewType.HUMAN);
+        cabin.addCrew(crew, 0);
 
         Crew removed = cabin.removeCrew(0);
         assertEquals(crew, removed);
@@ -124,7 +124,7 @@ class CabinTest {
 
         Cabin original = new Cabin("C", connectors, "Standard", 2);
         original.addCanHouse(CrewType.BROWN_ALIEN); // aggiungiamo un tipo extra
-        original.addCrew(new Crew(CrewType.HUMAN, 1));
+        original.addCrew(new Crew(CrewType.HUMAN), 0);
 
         Cabin copy = (Cabin) original.copy();
 
@@ -144,12 +144,14 @@ class CabinTest {
         }
 
         // Verifica che canHouse sia copiato correttamente
-        for (CrewType type : CrewType.values()) {
-            assertEquals(original.canHouse(type), copy.canHouse(type));
-        }
+        assertTrue(original.canHouse().containsAll(copy.canHouse()));
 
-        // La crew NON deve essere copiata (array vuoto)
-        assertTrue(copy.getCrew().isEmpty());
+        // Verifica che crew sia copiata
+        assertEquals(original.getCrew().size(), copy.getCrew().size());
+        for (int i = 0; i < original.getCrew().size(); i++) {
+            assertNotSame(original.getCrew().get(i), copy.getCrew().get(i));
+            assertEquals(original.getCrew().get(i).getCrewType(), copy.getCrew().get(i).getCrewType());
+        }
     }
 
 }

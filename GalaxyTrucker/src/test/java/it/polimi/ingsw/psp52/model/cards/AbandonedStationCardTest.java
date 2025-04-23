@@ -1,5 +1,7 @@
 package it.polimi.ingsw.psp52.model.cards;
 
+import it.polimi.ingsw.psp52.controller.server.GameController;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,32 +23,30 @@ class AbandonedStationCardTest {
 
     @BeforeEach
     void setUp() {
-        //creazione board
-        BoardPosition[] path = new BoardPosition[18];
-        for (int i = 0; i < 18; i++) {
-            path[i] = new BoardPosition(i, 1, 0);
-        }
-        int[] startPositions = {6, 4, 3, 2};
-        int[] finishOrderReward = {4, 3, 2, 1};
-
-        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
-
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
+            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
+            players.get(i).getUser().setVirtualView(new VirtualView());
+            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
             players.get(i).bindController(new PlayerController(players.get(i)));
             Tile[][] tiles = createSpaceshipTiles();
             players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        game.getPlayers().addAll(players);
+        GameController gameController = new GameController(game);
+        game.bindController(gameController);
+
+        game.startBuilding();
+        game.startAdventure();
 
         //set delle caselle occupate
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(startPositions[i]);
-            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
+            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
         }
 
         //creazioni connettori per components
@@ -79,38 +79,38 @@ class AbandonedStationCardTest {
 
 
         //creazione equipaggio
-        Crew crew1 = new Crew(CrewType.HUMAN, 1);
-        Crew crew2 = new Crew(CrewType.HUMAN, 1);
-        Crew crew3 = new Crew(CrewType.HUMAN, 1);
-        Crew crew4 = new Crew(CrewType.HUMAN, 1);
-        Crew crew5 = new Crew(CrewType.HUMAN, 1);
-        Crew crew6 = new Crew(CrewType.HUMAN, 1);
+        Crew crew1 = new Crew(CrewType.HUMAN);
+        Crew crew2 = new Crew(CrewType.HUMAN);
+        Crew crew3 = new Crew(CrewType.HUMAN);
+        Crew crew4 = new Crew(CrewType.HUMAN);
+        Crew crew5 = new Crew(CrewType.HUMAN);
+        Crew crew6 = new Crew(CrewType.HUMAN);
 
-        Crew crew7 = new Crew(CrewType.HUMAN, 1);
-        Crew crew8 = new Crew(CrewType.HUMAN, 1);
-        Crew crew9 = new Crew(CrewType.HUMAN, 1);
-        Crew crew10 = new Crew(CrewType.HUMAN, 1);
-        Crew crew11 = new Crew(CrewType.HUMAN, 1);
-        Crew crew12 = new Crew(CrewType.HUMAN, 1);
-        Crew crew13 = new Crew(CrewType.HUMAN, 1);
-        Crew crew14 = new Crew(CrewType.HUMAN, 1);
+        Crew crew7 = new Crew(CrewType.HUMAN);
+        Crew crew8 = new Crew(CrewType.HUMAN);
+        Crew crew9 = new Crew(CrewType.HUMAN);
+        Crew crew10 = new Crew(CrewType.HUMAN);
+        Crew crew11 = new Crew(CrewType.HUMAN);
+        Crew crew12 = new Crew(CrewType.HUMAN);
+        Crew crew13 = new Crew(CrewType.HUMAN);
+        Crew crew14 = new Crew(CrewType.HUMAN);
 
         //inizzializzazione equipaggio sulla nave
-        centralCabin1.addCrew(crew1);
-        centralCabin1.addCrew(crew2);
-        cabin1.addCrew(crew3);
-        cabin1.addCrew(crew4);
-        cabin2.addCrew(crew5);
-        cabin2.addCrew(crew6);
+        centralCabin1.addCrew(crew1, 0);
+        centralCabin1.addCrew(crew2, 1);
+        cabin1.addCrew(crew3, 0);
+        cabin1.addCrew(crew4, 1);
+        cabin2.addCrew(crew5, 0);
+        cabin2.addCrew(crew6, 1);
 
-        centralCabin2.addCrew(crew7);
-        centralCabin2.addCrew(crew8);
-        cabin3.addCrew(crew9);
-        cabin3.addCrew(crew10);
-        cabin4.addCrew(crew11);
-        cabin4.addCrew(crew12);
-        cabin5.addCrew(crew13);
-        cabin5.addCrew(crew14);
+        centralCabin2.addCrew(crew7, 0);
+        centralCabin2.addCrew(crew8, 1);
+        cabin3.addCrew(crew9, 0);
+        cabin3.addCrew(crew10, 1);
+        cabin4.addCrew(crew11, 0);
+        cabin4.addCrew(crew12, 1);
+        cabin5.addCrew(crew13, 0);
+        cabin5.addCrew(crew14, 1);
 
         //creazione goods
         Good good1 = new Good(GoodType.YELLOW);
@@ -188,7 +188,7 @@ class AbandonedStationCardTest {
         assertNotSame(original, copy);
         assertEquals(original.getName(), copy.getName());
         assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getLevel(), copy.getLevel());
         assertEquals(original.getFlightDays(), copy.getFlightDays());
         assertEquals(original.getCrewRequired(), copy.getCrewRequired());
         assertEquals(original.getGoods(), copy.getGoods());

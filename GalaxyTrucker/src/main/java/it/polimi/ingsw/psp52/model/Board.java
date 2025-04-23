@@ -19,16 +19,10 @@ public class Board {
                  int goodsValueMultiplier,
                  int lostComponentPenalty,
                  String icon) {
-        this.path = new BoardPosition[path.length];
-        for (int i = 0; i < path.length; i++) {
-            this.path[i] = new BoardPosition(path[i].getLeft(), path[i].getRight(), path[i].getRotation());
-        }
+        this.path = path;
         this.startPositions = startPositions;
         this.finishOrderReward = finishOrderReward;
-        this.hourglassSlots = new BoardPosition[hourglassSlots.length];
-        for (int i = 0; i < hourglassSlots.length; i++) {
-            this.hourglassSlots[i] = new BoardPosition(hourglassSlots[i].getLeft(), hourglassSlots[i].getRight(), hourglassSlots[i].getRotation());
-        }
+        this.hourglassSlots = hourglassSlots;
         this.bestShipAwardPoints = bestShipAwardPoints;
         this.goodsValueMultiplier = goodsValueMultiplier;
         this.lostComponentPenalty = lostComponentPenalty;

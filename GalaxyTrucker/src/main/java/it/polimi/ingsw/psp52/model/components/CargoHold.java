@@ -36,7 +36,9 @@ public class CargoHold extends Component {
     public Component copy() {
         CargoHold copy = new CargoHold(this);
         for (int i = 0; i < maxCapacity; i++) {
-            copy.goods[i] = goods[i].copy();
+            if (goods[i] != null) {
+                copy.goods[i] = goods[i].copy();
+            }
         }
         return copy;
     }

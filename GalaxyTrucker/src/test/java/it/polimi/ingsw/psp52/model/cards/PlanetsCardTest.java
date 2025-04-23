@@ -1,10 +1,9 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.controller.server.GameController;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.*;
@@ -12,38 +11,38 @@ import it.polimi.ingsw.psp52.model.resources.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 class PlanetsCardTest {
     Game game;
     List<Planet> planets;
 
     @BeforeEach
     void setUp() {
-        //creazione board
-        BoardPosition[] path = new BoardPosition[18];
-        for (int i = 0; i < 18; i++) {
-            path[i] = new BoardPosition(i, 1, 0);
-        }
-        int[] startPositions = {6, 4, 3, 2};
-        int[] finishOrderReward = {4, 3, 2, 1};
-
-        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
-
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
+            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
+            players.get(i).getUser().setVirtualView(new VirtualView());
+            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
             players.get(i).bindController(new PlayerController(players.get(i)));
             Tile[][] tiles = createSpaceshipTiles();
             players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        game.getPlayers().addAll(players);
+        GameController gameController = new GameController(game);
+        game.bindController(gameController);
+
+        game.startBuilding();
+        game.startAdventure();
 
         //set delle caselle occupate
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(startPositions[i]);
-            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
+            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
         }
 
         //creazione carta pianeti
@@ -73,7 +72,6 @@ class PlanetsCardTest {
         planets.add(planet3);
 
         //this.planetsCardTest = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 2, planets);
-
     }
 
     @Test
@@ -553,7 +551,7 @@ class PlanetsCardTest {
         assertNotSame(original, copy);
         assertEquals(original.getName(), copy.getName());
         assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getLevel(), copy.getLevel());
         assertEquals(original.getFlightDays(), copy.getFlightDays());
 
         List<Planet> copyPlanets = copy.getPlanets();

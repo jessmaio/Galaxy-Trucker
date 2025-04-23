@@ -44,10 +44,6 @@ public class Shield extends Component {
         return shieldedDirections.contains(direction) && (isAlwaysActive() || active);
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     public void setActive(boolean active) {
         this.active = active;
     }

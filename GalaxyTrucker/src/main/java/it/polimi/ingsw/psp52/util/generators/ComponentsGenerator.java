@@ -848,18 +848,8 @@ public final class ComponentsGenerator {
         ));
 
         // Cannons
-        EnumMap<Direction, Float> oneCannonFirepower = new EnumMap<>(Direction.class) {{
-            put(Direction.UP, 1.0f);
-            put(Direction.DOWN, 0.5f);
-            put(Direction.LEFT, 0.5f);
-            put(Direction.RIGHT, 0.5f);
-        }};
-        EnumMap<Direction, Float> twoCannonFirepower = new EnumMap<>(Direction.class) {{
-            put(Direction.UP, 2.0f);
-            put(Direction.DOWN, 1.0f);
-            put(Direction.LEFT, 1.0f);
-            put(Direction.RIGHT, 1.0f);
-        }};
+        float oneCannonFirepower = 1f;
+        float twoCannonFirepower = 2f;
         components.add(new Cannon("tiles/GT-new_tiles_16_for web101.jpg",
                 new EnumMap<>(Direction.class) {{
                     put(Direction.DOWN, singleConnector);

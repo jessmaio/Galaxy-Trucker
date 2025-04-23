@@ -42,9 +42,7 @@ public class User {
     }
 
     public void setVirtualView(VirtualView virtualView) {
-        if (this.virtualView != null) {
-            this.virtualView = virtualView;
-        }
+        this.virtualView = virtualView;
     }
 
     public String toCSV() {

@@ -1,11 +1,8 @@
 package it.polimi.ingsw.psp52.model.resources;
 
-import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
-import it.polimi.ingsw.psp52.model.Spaceship;
-import it.polimi.ingsw.psp52.model.BuildingTile;
 
-import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.Cabin;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,18 +14,17 @@ class CrewTest {
 
     private Crew members;
     private Player player;
-    private PlayerController controller;
     private Cabin cabin1;
     private Cabin cabin2;
-    private Spaceship spaceship;
 
     @BeforeEach
     void setUp() {
-        members = new Crew(CrewType.HUMAN, 1);
+        members = new Crew(CrewType.HUMAN);
 
         // Initialize the player and controller
-        player = new Player(null, null);
-        controller = new PlayerController(player);
+        player = new Player(new User(new UserCredentials("TestUser", "TestPassword")));
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
 
         // Initialize the spaceship and its tiles
         Tile[][] tiles = new Tile[2][2];
@@ -37,7 +33,7 @@ class CrewTest {
                 tiles[i][j] = new BuildingTile(i, j);
             }
         }
-        spaceship = new Spaceship(0, 0, tiles, "icon");
+        Spaceship spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
         cabin1 = new Cabin("", null, "", 2);
@@ -49,10 +45,10 @@ class CrewTest {
 
     @Test
     void count() {
-        cabin1.addCrew(members);
-        cabin1.addCrew(members);
-        cabin2.addCrew(members);
-        cabin2.addCrew(members);
+        cabin1.addCrew(members, 0);
+        cabin1.addCrew(members, 1);
+        cabin2.addCrew(members, 0);
+        cabin2.addCrew(members, 1);
 
         assertEquals(4, members.count(player), "Crew members counted correctly");
     }
@@ -65,10 +61,10 @@ class CrewTest {
 
     @Test
     void revoke() {
-        cabin1.addCrew(members);
-        cabin1.addCrew(members);
-        cabin2.addCrew(members);
-        cabin2.addCrew(members);
+        cabin1.addCrew(members, 0);
+        cabin1.addCrew(members, 1);
+        cabin2.addCrew(members, 0);
+        cabin2.addCrew(members, 1);
         assertEquals(4, members.count(player), "Crew members revoked correctly");
 
         members.revoke(player, 2);

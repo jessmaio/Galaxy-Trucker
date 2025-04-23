@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.resources.GoodType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
@@ -13,89 +14,100 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CargoHoldTest {
+    CargoHold standard2;
+    CargoHold standard3;
+    CargoHold special1;
+    CargoHold special2;
+
+    @BeforeEach
+    void setUp() {
+        standard2 = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
+        standard3 = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 3);
+        special1 = new CargoHold("H", new EnumMap<>(Direction.class), "Special", 1);
+        special2 = new CargoHold("H", new EnumMap<>(Direction.class), "Special", 2);
+    }
 
     @Test
     void testGetMaxCapacity() {
-        CargoHold hold = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 3);
-        assertEquals(3, hold.getMaxCapacity());
+        assertEquals(2, standard2.getMaxCapacity());
+        assertEquals(3, standard3.getMaxCapacity());
+        assertEquals(1, special1.getMaxCapacity());
+        assertEquals(2, special2.getMaxCapacity());
     }
 
     @Test
     void testCanStore_RejectsRed() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
-        assertFalse(ch.canStore(GoodType.RED));
+        assertFalse(standard2.canStore(GoodType.RED));
+        assertFalse(standard3.canStore(GoodType.RED));
     }
 
     @Test
     void testCanStore_AcceptsRed() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Special", 2);
-        assertTrue(ch.canStore(GoodType.RED));
+        assertTrue(special1.canStore(GoodType.RED));
+        assertTrue(special2.canStore(GoodType.RED));
     }
 
     @Test
     void testAddGood_Success() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
         Good good = new Good(GoodType.BLUE);
 
-        assertTrue(ch.addGood(good));
-        List<Good> stored = ch.getGoods();
+        assertTrue(standard2.addGood(good, 0));
+        List<Good> stored = standard2.getGoods();
         assertEquals(1, stored.size());
         assertEquals(good, stored.getFirst());
     }
 
     @Test
-    void testAddGood_Full() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 1);
-        ch.addGood(new Good(GoodType.GREEN));
+    void testAddGood_OccupiedIndex() {
+        special1.addGood(new Good(GoodType.GREEN), 0);
 
-        assertFalse(ch.addGood(new Good(GoodType.GREEN)));
-        assertEquals(1, ch.getGoods().size());
+        assertFalse(special1.addGood(new Good(GoodType.GREEN), 0));
+        assertEquals(1, special1.getGoods().size());
     }
 
     @Test
     void testAddGood_InvalidType() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
-        assertFalse(ch.addGood(new Good(GoodType.RED)));
+        assertFalse(standard2.addGood(new Good(GoodType.RED), 0));
     }
 
     @Test
     void testRemoveGood_ValidIndex() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Special", 2);
         Good good = new Good(GoodType.RED);
-        ch.addGood(good);
+        special2.addGood(good, 0);
 
-        Good removed = ch.removeGood(0);
+        Good removed = special2.removeGood(0);
         assertEquals(good, removed);
-        assertEquals(0, ch.getGoods().size());
+        assertEquals(0, special2.getGoods().size());
     }
 
     @Test
     void testRemoveGood_InvalidIndex() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
-        assertNull(ch.removeGood(-1));
-        assertNull(ch.removeGood(5));
+        assertNull(standard2.removeGood(-1));
+        assertNull(standard2.removeGood(5));
     }
 
     @Test
     void testRemoveGood_EmptySlot() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
-        assertNull(ch.removeGood(0));
+        assertNull(standard2.removeGood(0));
     }
 
     @Test
     void testTestTypeWithCorrectVisitor() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
         CargoHoldVisitor visitor = new CargoHoldVisitor();
-
-        assertTrue(ch.testType(visitor));
+        assertTrue(standard2.testType(visitor));
+        assertTrue(standard3.testType(visitor));
+        assertTrue(special1.testType(visitor));
+        assertTrue(special2.testType(visitor));
     }
 
     @Test
     void testTestTypeWithWrongVisitor() {
-        CargoHold ch = new CargoHold("H", new EnumMap<>(Direction.class), "Standard", 2);
         CannonVisitor visitor = new CannonVisitor();
 
-        assertFalse(visitor.visit(ch));
+        assertFalse(visitor.visit(standard2));
+        assertFalse(visitor.visit(standard3));
+        assertFalse(visitor.visit(special1));
+        assertFalse(visitor.visit(special2));
     }
 
     @Test
@@ -105,8 +117,8 @@ class CargoHoldTest {
             connectors.put(dir, new Connector(ConnectorType.SINGLE));
         }
 
-        CargoHold original = new CargoHold("H", connectors, "Special", 3);
-        original.addGood(new Good(GoodType.RED)); // valido per Special
+        CargoHold original = new CargoHold("H", connectors, "Special", 2);
+        original.addGood(new Good(GoodType.RED), 0); // valido per Special
 
         CargoHold copy = (CargoHold) original.copy();
 
@@ -128,8 +140,10 @@ class CargoHoldTest {
             );
         }
 
-
-        assertTrue(copy.getGoods().isEmpty());
+        assertEquals(original.getGoods().size(), copy.getGoods().size());
+        for (int i = 0; i < original.getGoods().size(); i++) {
+            assertNotSame(original.getGoods().get(i), copy.getGoods().get(i));
+            assertEquals(original.getGoods().get(i).getGoodType(), copy.getGoods().get(i).getGoodType());
+        }
     }
-
 }

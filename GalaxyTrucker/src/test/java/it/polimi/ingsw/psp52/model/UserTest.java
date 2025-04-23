@@ -14,13 +14,13 @@ class UserTest {
 
     @BeforeEach
     void setUp() {
-        user = new User(0, "TestUser", "TestPassword");
+        user = new User(new UserCredentials("TestUser", "TestPassword"));
     }
 
     @Test
     void testPasswordHash() throws NoSuchAlgorithmException {
         String password = "TestPassword";
-        assertEquals(generateHash(password), user.getPassword());
+        assertEquals(generateHash(password), user.getCredentials().getPassword());
     }
 
     @Test
@@ -29,14 +29,14 @@ class UserTest {
         String newPassword = "NewPassword";
 
         // Test for correct change
-        boolean result = user.changePassword(oldPassword, newPassword);
+        boolean result = user.getCredentials().changePassword(oldPassword, newPassword);
         assertTrue(result, "Password has changed");
-        assertEquals(generateHash(newPassword), user.getPassword(), "New password is correct");
+        assertEquals(generateHash(newPassword), user.getCredentials().getPassword(), "New password is correct");
 
         // Test for wrong change
-        result = user.changePassword(oldPassword, newPassword);
+        result = user.getCredentials().changePassword(oldPassword, newPassword);
         assertFalse(result, "Password hasn't changed");
-        assertEquals(generateHash(newPassword), user.getPassword(), "Still old password");
+        assertEquals(generateHash(newPassword), user.getCredentials().getPassword(), "Still old password");
     }
 
     // Different method should give the same hash
@@ -53,21 +53,15 @@ class UserTest {
         return new String(hexChars, StandardCharsets.UTF_8);
     }
 
-
-    @Test
-    void testGetId() {
-        assertEquals(0L, user.getId());
-    }
-
     @Test
     void testGetNickname() {
-        assertEquals("TestUser", user.getNickname());
+        assertEquals("TestUser", user.getCredentials().getNickname());
     }
 
     @Test
     void testSetNickname() {
-        user.setNickname("NewNick");
-        assertEquals("NewNick", user.getNickname());
+        user.getCredentials().setNickname("NewNick");
+        assertEquals("NewNick", user.getCredentials().getNickname());
     }
 
 }

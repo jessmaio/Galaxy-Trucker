@@ -15,8 +15,8 @@ class PlayerTest {
 
     @BeforeEach
     void setUp() {
-        user = new User(0, "TestUser", "TestPassword");
-        player = new Player(user, PlayerColor.RED);
+        user = new User(new UserCredentials("TestUser", "TestPassword"));
+        player = new Player(user);
 
 
     }
@@ -55,7 +55,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cannon("", connectors, 1f, 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
@@ -82,13 +82,13 @@ class PlayerTest {
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[2][4].addComponent(spaceship.getTiles(), new Cannon("", connectors, 1f, 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[2][5].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 0), true);
+        spaceship.getTiles()[2][5].addComponent(spaceship.getTiles(), new Cannon("", connectors, 1f, 0), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, doubleConnector);
         connectors.put(Direction.DOWN, doubleConnector);
@@ -118,7 +118,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, noneConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[4][1].addComponent(spaceship.getTiles(), new Cannon("", connectors, new EnumMap<>(Direction.class), 1), true);
+        spaceship.getTiles()[4][1].addComponent(spaceship.getTiles(), new Cannon("", connectors, 2f, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, noneConnector);
@@ -133,10 +133,10 @@ class PlayerTest {
     void testCorrectInit() {
         assertAll(
                 () -> assertSame(user, player.getUser()),
-                () -> assertEquals(PlayerColor.RED, player.getColor()),
+                () -> assertNull(player.getColor()),
                 () -> assertFalse(player.hasAbandoned()),
                 () -> assertEquals(0, player.getLap()),
-                () -> assertEquals(0, player.getPosition()),
+                () -> assertEquals(-1, player.getPosition()),
                 () -> assertEquals(0, player.getCredits()),
                 () -> assertFalse(player.isLanded()),
                 () -> assertNull(player.getSpaceship()),
@@ -170,6 +170,7 @@ class PlayerTest {
     @Test
     void testUpdatePosition() {
         player.setLap(player.getLap() + 1);
+        player.setPosition(0);
         player.setPosition(player.getPosition() + 1);
         assertEquals(1, player.getLap());
         assertEquals(1, player.getPosition());
@@ -442,7 +443,7 @@ class PlayerTest {
                 () -> assertSame(battery, player.getGrantedResources().getFirst())
         );
 
-        Resource crew = new Crew(CrewType.HUMAN, 1);
+        Resource crew = new Crew(CrewType.HUMAN);
         assertTrue(player.addGrantedResource(crew));
         assertAll(
                 () -> assertEquals(2, player.getGrantedResources().size()),
@@ -477,7 +478,7 @@ class PlayerTest {
                 () -> assertSame(battery, player.getRevokedResources().getFirst())
         );
 
-        Resource crew = new Crew(CrewType.ANY, 1);
+        Resource crew = new Crew(CrewType.ANY);
         assertTrue(player.addRevokedResource(crew));
         assertAll(
                 () -> assertEquals(2, player.getRevokedResources().size()),

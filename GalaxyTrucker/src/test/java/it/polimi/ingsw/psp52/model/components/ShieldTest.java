@@ -4,6 +4,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
@@ -13,99 +14,54 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShieldTest {
+    Shield noChargeShield;
+    Shield shield;
 
-    @Test
-    void testActivate_AlwaysActive() {
-        Player player = new Player(null, null);
-        PlayerController controller = new PlayerController(player);
-        player.bindController(controller);
-
+    @BeforeEach
+    void setUp() {
         EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
         Set<Direction> directions = new HashSet<>();
         directions.add(Direction.UP);
+        directions.add(Direction.RIGHT);
 
-        Shield shield = new Shield("S", connectors, directions, 0); // requiredCharge = 0
-
-        assertTrue(shield.activate(player, Direction.UP));
+        noChargeShield = new Shield("S", connectors, directions, 0);
+        shield = new Shield("S", connectors, directions, 1); // requiredCharge = 0
     }
 
     @Test
-    void testActivate_Accepted() {
-        Player player = new Player(null, null);
-        PlayerController controller = new PlayerController(player);
-        player.bindController(controller);
-        Tile[][] tiles = createSpaceshipTiles();
-        player.setSpaceship(new Spaceship(0, 0, tiles, "icon"));
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        Set<Direction> directions = new HashSet<>();
-        directions.add(Direction.UP);
-
-        Shield shield = new Shield("S", connectors, directions, 1);
-        player.getSpaceship().getTiles()[1][1].addComponent(player.getSpaceship().getTiles(), shield, true);
-
-        assertTrue(shield.activate(player, Direction.UP));
+    void testShielded_AlwaysActive() {
+        assertTrue(noChargeShield.isShielded(Direction.UP));
     }
 
     @Test
-    void testActivate_Refused() {
-        Player player = new Player(null, null);
-        PlayerController controller = new PlayerController(player) {
-            @Override
-            public boolean askActivationCost(Component component, Resource resource, int quantity) {
-                return false;
-            }
-        };
-        player.bindController(controller);
+    void testShielded_Accepted() {
+        shield.setActive(true);
+        assertTrue(shield.isShielded(Direction.UP));
+    }
 
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        Set<Direction> directions = new HashSet<>();
-        directions.add(Direction.UP);
-
-        Shield shield = new Shield("S", connectors, directions, 1);
-
-        assertFalse(shield.activate(player, Direction.UP));
+    @Test
+    void testShielded_Refused() {
+        assertFalse(shield.isShielded(Direction.UP));
     }
 
     @Test
     void testActivate_DirectionNotShielded() {
-        Player player = new Player(null, null);
-        PlayerController controller = new PlayerController(player);
-        player.bindController(controller);
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        Set<Direction> directions = new HashSet<>();
-        directions.add(Direction.LEFT); // UP non è presente
-
-        Shield shield = new Shield("S", connectors, directions, 1);
-
-        assertFalse(shield.activate(player, Direction.UP));
+        assertFalse(noChargeShield.isShielded(Direction.DOWN));
     }
 
     @Test
     void testTestTypeWithShieldVisitor() {
-        Shield shield = new Shield("S", new EnumMap<>(Direction.class), new HashSet<>(), 1);
         ShieldVisitor visitor = new ShieldVisitor();
-
+        assertTrue(noChargeShield.testType(visitor));
         assertTrue(shield.testType(visitor));
     }
 
     @Test
     void testTestTypeWithWrongVisitor() {
-        Shield shield = new Shield("S", new EnumMap<>(Direction.class), new HashSet<>(), 1);
         CannonVisitor visitor = new CannonVisitor();
 
+        assertFalse(visitor.visit(noChargeShield));
         assertFalse(visitor.visit(shield));
-    }
-
-    private Tile[][] createSpaceshipTiles() {
-        Tile[][] tiles = new Tile[3][3];
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                tiles[i][j] = new BuildingTile(i, j);
-            }
-        }
-        return tiles;
     }
 
     @Test
@@ -140,6 +96,4 @@ class ShieldTest {
 
         assertEquals(original.getShieldedDirections(), copy.getShieldedDirections());
     }
-
-
 }

@@ -31,7 +31,9 @@ public class BatteryUnit extends Component {
     public Component copy() {
         BatteryUnit copy = new BatteryUnit(this);
         for (int i = 0; i < maxCapacity; i++) {
-            copy.batteries[i] = batteries[i].copy();
+            if (batteries[i] != null) {
+                copy.batteries[i] = batteries[i].copy();
+            }
         }
         return copy;
     }

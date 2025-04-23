@@ -39,7 +39,9 @@ public class Cabin extends Component {
     public Component copy() {
         Cabin copy = new Cabin(this);
         for (int i = 0; i < 2; i++) {
-            copy.crew[i] = copy.crew[i].copy();
+            if (crew[i] != null) {
+                copy.crew[i] = crew[i].copy();
+            }
         }
         copy.canHouse().addAll(canHouse);
         return copy;
@@ -78,7 +80,7 @@ public class Cabin extends Component {
             }
         }
         for (int i = 0; i < crew.length; i++) {
-            if (!canHouse.contains(crew[i].getCrewType())) {
+            if (!(crew[i] == null || canHouse.contains(crew[i].getCrewType()))) {
                 crew[i] = null;
             }
         }

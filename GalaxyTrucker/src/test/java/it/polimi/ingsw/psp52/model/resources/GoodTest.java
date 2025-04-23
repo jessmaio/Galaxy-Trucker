@@ -1,11 +1,8 @@
 package it.polimi.ingsw.psp52.model.resources;
 
-import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
-import it.polimi.ingsw.psp52.model.Spaceship;
-import it.polimi.ingsw.psp52.model.BuildingTile;
 
-import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.CargoHold;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,10 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class GoodTest {
     private Good[] goods;
     private Player player;
-    private PlayerController controller;
     private CargoHold cargoHold1;
     private CargoHold cargoHold2;
-    private Spaceship spaceship;
 
     @BeforeEach
     void setUp() {
@@ -31,8 +26,9 @@ class GoodTest {
                 new Good(GoodType.BLUE),
         };
 
-        player = new Player(null, null);
-        controller = new PlayerController(player);
+        player = new Player(new User(new UserCredentials("TestUser", "TestPassword")));
+        PlayerController controller = new PlayerController(player);
+        player.bindController(controller);
 
         // Initialize the spaceship and its tiles
         Tile[][] tiles = new Tile[2][2];
@@ -41,7 +37,7 @@ class GoodTest {
                 tiles[i][j] = new BuildingTile(i, j);
             }
         }
-        spaceship = new Spaceship(0, 0, tiles, "icon");
+        Spaceship spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
         cargoHold1 = new CargoHold("", null, "Special",3);
@@ -55,11 +51,11 @@ class GoodTest {
     void count() {
         Good good = new Good(GoodType.BLUE);
 
-        cargoHold1.addGood(goods[3]);
-        cargoHold1.addGood(goods[1]);
-        cargoHold1.addGood(goods[2]);
-        cargoHold2.addGood(goods[0]);
-        cargoHold2.addGood(goods[4]);
+        cargoHold1.addGood(goods[3], 0);
+        cargoHold1.addGood(goods[1], 1);
+        cargoHold1.addGood(goods[2], 2);
+        cargoHold2.addGood(goods[0], 0);
+        cargoHold2.addGood(goods[4], 1);
 
         assertEquals(4, good.count(player), "goods counted correctly");
 
@@ -75,11 +71,11 @@ class GoodTest {
 
     @Test
     void revoke() {
-        cargoHold1.addGood(goods[0]);
-        cargoHold1.addGood(goods[1]);
-        cargoHold1.addGood(goods[2]);
-        cargoHold2.addGood(goods[3]);
-        cargoHold2.addGood(goods[4]);
+        cargoHold1.addGood(goods[0], 0);
+        cargoHold1.addGood(goods[1], 1);
+        cargoHold1.addGood(goods[2], 2);
+        cargoHold2.addGood(goods[3], 0);
+        cargoHold2.addGood(goods[4], 1);
 
         Good good = new Good(null);
         good.revoke(player, 3);

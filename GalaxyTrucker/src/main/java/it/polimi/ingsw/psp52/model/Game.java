@@ -31,6 +31,7 @@ public class Game {
         this.phase = GamePhase.BEFORE_START;
         this.level = level;
         this.players = new ArrayList<>();
+        this.activePlayers = new ArrayList<>();
     }
 
     public long getGameId() {
@@ -120,8 +121,14 @@ public class Game {
     }
 
     public void startBuilding() {
+        phase = GamePhase.SHIP_BUILD;
+
         activePlayers = new ArrayList<>();
         activePlayers.addAll(players);
+
+        for (int i = 0; i < players.size(); i++) {
+            players.get(i).setColor(PlayerColor.values()[i]);
+        }
 
         Random random = new Random();
 
@@ -129,7 +136,7 @@ public class Game {
             player.setSpaceship(SpaceshipsGenerator.generateSpaceship(level, player));
         }
 
-        List<Component> components = ComponentsGenerator.generateComponents();
+        List<Component> components = new ArrayList<>(ComponentsGenerator.generateComponents());
         Collections.shuffle(components);
         // Randomly rotates components
         for (Component component : components) {

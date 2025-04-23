@@ -7,31 +7,29 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import java.util.EnumMap;
 
 public class Cannon extends Component {
-    private final EnumMap<Direction, Float> firepower = new EnumMap<>(Direction.class);
+    private final float baseFirepower;
     private final int requiredCharge;
     private boolean active;
 
     public Cannon(String icon,
                   EnumMap<Direction, Connector> connectors,
-                  EnumMap<Direction, Float> firepower,
+                  float baseFirepower,
                   int requiredCharge) {
         super("Cannon", icon, connectors);
-        this.firepower.putAll(firepower);
+        this.baseFirepower = baseFirepower;
         this.requiredCharge = requiredCharge;
         this.active = false;
     }
 
     private Cannon(Cannon cannon) {
         super(cannon);
-        for (Direction direction : Direction.values()) {
-            firepower.put(direction, cannon.firepower.get(direction));
-        }
+        this.baseFirepower = cannon.baseFirepower;
         this.requiredCharge = cannon.requiredCharge;
         this.active = cannon.active;
     }
 
     public float getFirepower() {
-        return isAlwaysActive() || active ? firepower.get(getOrientation()) : 0;
+        return isAlwaysActive() || active ? (getOrientation() == Direction.UP ? baseFirepower : baseFirepower / 2) : 0;
     }
 
     public int getRequiredCharge() {

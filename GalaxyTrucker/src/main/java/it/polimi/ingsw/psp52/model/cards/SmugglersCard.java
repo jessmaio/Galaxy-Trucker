@@ -134,11 +134,16 @@ public class SmugglersCard extends Card {
             return false;
         }
         List<ResourceTransaction> resourceTransaction;
-        try {
-            resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-        }
-        catch (ClassCastException e) {
+        if (body == null) {
             resourceTransaction = new ArrayList<>();
+        }
+        else {
+            try {
+                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
+            }
+            catch (ClassCastException e) {
+                resourceTransaction = new ArrayList<>();
+            }
         }
         if (!p.getController().storeResources(resourceTransaction)) {
             return false;

@@ -9,7 +9,6 @@ import it.polimi.ingsw.psp52.model.resources.GoodType;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Objects;
 
 public final class CardsGenerator {
     private static final EnumMap<GameLevel, List<Card>> cardsByLevel = new EnumMap<>(GameLevel.class);

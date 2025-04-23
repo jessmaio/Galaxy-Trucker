@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.model.components;
 
-import static org.junit.jupiter.api.Assertions.*;
 import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 import org.junit.jupiter.api.Test;
@@ -8,7 +7,7 @@ import java.util.EnumMap;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.LifeSupportSystemVisitor;
 
-
+import static org.junit.jupiter.api.Assertions.*;
 
 class LifeSupportSystemTest {
     // Test the constructor

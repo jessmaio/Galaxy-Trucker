@@ -36,7 +36,7 @@ public class GameController {
         return game;
     }
 
-    public synchronized Game startGame(VirtualView virtualView, Object body) {
+    private synchronized Game startGame(VirtualView virtualView, Object body) {
         if (game.getPhase() == GamePhase.BEFORE_START &&
                 game.getPlayers().size() > 1 &&
                 game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
@@ -46,7 +46,7 @@ public class GameController {
         return null;
     }
 
-    public synchronized Object exitGame(VirtualView virtualView, Object body) {
+    private synchronized Object exitGame(VirtualView virtualView, Object body) {
         if (game.getPhase() == GamePhase.BEFORE_START && game.getActivePlayers().stream()
                 .anyMatch(p -> p.getUser().equals(virtualView.getUser()))) {
             Player player = game.getActivePlayers().stream().filter((p) -> p.getUser().equals(virtualView.getUser())).findFirst().orElse(null);
@@ -67,7 +67,7 @@ public class GameController {
         return null;
     }
 
-    public boolean placeRocket(VirtualView virtualView, Object body) {
+    private boolean placeRocket(VirtualView virtualView, Object body) {
         Integer position;
         try {
             position = (Integer) body;
@@ -87,7 +87,7 @@ public class GameController {
         return false;
     }
 
-    public boolean discoverCard(VirtualView virtualView, Object body) {
+    private boolean discoverCard(VirtualView virtualView, Object body) {
         if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
                 virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
             Card card = game.getPiles().getFirst().draw();

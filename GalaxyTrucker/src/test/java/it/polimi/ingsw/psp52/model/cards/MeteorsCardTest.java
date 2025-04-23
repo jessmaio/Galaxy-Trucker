@@ -1,8 +1,10 @@
 package it.polimi.ingsw.psp52.model.cards;
 
+import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,32 +18,30 @@ class MeteorsCardTest {
 
     @BeforeEach
     void setUp() {
-        //creazione board
-        BoardPosition[] path = new BoardPosition[18];
-        for (int i = 0; i < 18; i++) {
-            path[i] = new BoardPosition(i, 1, 0);
-        }
-        int[] startPositions = {6, 4, 3, 2};
-        int[] finishOrderReward = {4, 3, 2, 1};
-
-        Board board = new Board(path, startPositions, new BoardPosition[0], finishOrderReward, 2, 1, -1, "boardIcon");
-
         //creazione players
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(i, "user", "pswUser"), PlayerColor.RED));
+            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
+            players.get(i).getUser().setVirtualView(new VirtualView());
+            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
             players.get(i).bindController(new PlayerController(players.get(i)));
             Tile[][] tiles = createSpaceshipTiles();
             players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        game.getPlayers().addAll(players);
+        GameController gameController = new GameController(game);
+        game.bindController(gameController);
+
+        game.startBuilding();
+        game.startAdventure();
 
         //set delle caselle occupate
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(startPositions[i]);
-            game.getBoard().getPath()[startPositions[i]].setOccupied(true);
+            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
+            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
         }
     }
 
@@ -57,7 +57,7 @@ class MeteorsCardTest {
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
                     for (Player p : game.getActivePlayers()){
-                        meteor.fire(p);
+                        meteor.fire(p, game.getLevel());
                     }
                 }
             }
@@ -93,7 +93,7 @@ class MeteorsCardTest {
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
                     for (Player p : game.getActivePlayers()){
-                        meteor.fire(p);
+                        meteor.fire(p, game.getLevel());
                     }
                 }
             }
@@ -130,7 +130,7 @@ class MeteorsCardTest {
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
                     for (Player p : game.getActivePlayers()){
-                        meteor.fire(p);
+                        meteor.fire(p, game.getLevel());
                     }
                 }
             }
@@ -169,7 +169,7 @@ class MeteorsCardTest {
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
                     for (Player p : game.getActivePlayers()){
-                        meteor.fire(p);
+                        meteor.fire(p, game.getLevel());
                     }
                 }
             }
@@ -202,7 +202,7 @@ class MeteorsCardTest {
             public void discover(Game game){
                 for (IncomingFire meteor : meteors) {
                     for (Player p : game.getActivePlayers()){
-                        meteor.fire(p);
+                        meteor.fire(p, game.getLevel());
                     }
                 }
             }
@@ -255,7 +255,7 @@ class MeteorsCardTest {
         assertNotSame(original, copy);
         assertEquals(original.getName(), copy.getName());
         assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getGameLevel(), copy.getGameLevel());
+        assertEquals(original.getLevel(), copy.getLevel());
 
         List<IncomingFire> copiedMeteors = copy.getMeteors();
         assertEquals(originalMeteors.size(), copiedMeteors.size());
@@ -270,14 +270,6 @@ class MeteorsCardTest {
             assertEquals(originalFire.getFile(), copiedFire.getFile());
         }
     }
-
-
-
-
-
-
-
-
 
     @Test
     void testDiscover(){
@@ -320,7 +312,9 @@ class MeteorsCardTest {
         }
 
         // 3. Creo player e game
-        Player player = new Player(new User(0, "testUser", "psw"), PlayerColor.RED);
+        Player player = new Player(new User(new UserCredentials("testUser", "psw")));
+        player.getUser().setVirtualView(new VirtualView());
+        player.getUser().getVirtualView().setUser(player.getUser());
         player.bindController(new SafeDicePlayerController(player));
         player.setSpaceship(spaceship);
         player.setPosition(5);
@@ -331,7 +325,12 @@ class MeteorsCardTest {
         Board board = new Board(path, new int[]{5}, new BoardPosition[0], new int[]{4}, 2, 1, -1, "boardIcon");
         board.getPath()[5].setOccupied(true);
 
-        Game game = new Game(GameLevel.TWO, players, new Component[0], new ArrayList<>(), new ArrayList<>(), board);
+        Game game = new Game(GameLevel.FIRST_FLIGHT);
+        game.getPlayers().addAll(players);
+        GameController gameController = new GameController(game);
+        game.bindController(gameController);
+        game.startBuilding();
+        game.startAdventure();
 
         List<IncomingFire> meteors = new ArrayList<>();
         IncomingFireType type =  IncomingFireType.METEOR_BIG;
@@ -346,7 +345,4 @@ class MeteorsCardTest {
         long destroyed = player.getDiscardPile().size();
         assertTrue(destroyed > 0 );
     }
-
-
-
 }
