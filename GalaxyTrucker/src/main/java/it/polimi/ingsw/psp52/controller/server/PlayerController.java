@@ -2,10 +2,12 @@ package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.*;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.Spaceship;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.model.resources.transactions.*;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,17 +30,6 @@ public class PlayerController {
 
     public int throwDice() {
         return rand.nextInt(6) + 1;
-    }
-
-    public int chooseOne(String[] options) {
-        // TODO: implement view request
-        if(options.length > 0) {
-            int viewResponse = 0;
-            if (viewResponse >= 0 && viewResponse < options.length) {
-                return viewResponse;
-            }
-        }
-        return -1;
     }
 
     public boolean storeResources(List<ResourceTransaction> resourceTransaction) {

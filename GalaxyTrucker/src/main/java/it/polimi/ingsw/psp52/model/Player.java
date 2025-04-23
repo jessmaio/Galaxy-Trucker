@@ -6,7 +6,6 @@ import it.polimi.ingsw.psp52.model.resources.Resource;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
 
 public class Player {
     private final User user;
@@ -185,19 +184,6 @@ public class Player {
         if (this.controller == null) {
             this.controller = controller;
         }
-    }
-
-    public void selectSpaceshipPiece(boolean needsCrew) {
-        List<Spaceship> spaceshipPieces = spaceship.getSpaceshipPieces(this, needsCrew);
-        if (spaceshipPieces.size() == 1) {
-            setSpaceship(spaceshipPieces.getFirst());
-            return;
-        }
-        // TODO: implement player's choice
-        int index = controller.chooseOne(IntStream.range(0, spaceshipPieces.size())
-                .mapToObj(i -> String.format("Spaceship-%d", i))
-                .toList().toArray(String[]::new));
-        setSpaceship(spaceshipPieces.get(index));
     }
 
     public boolean isBusy() {

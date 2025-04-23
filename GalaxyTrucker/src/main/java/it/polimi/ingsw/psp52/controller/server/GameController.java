@@ -5,6 +5,9 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
+import java.util.Collections;
+import java.util.List;
+
 public class GameController {
     // General handlers valid for all players
     private final MessageDispatcher beforeStartDispatcher = new MessageDispatcher();
@@ -68,23 +71,36 @@ public class GameController {
     }
 
     private boolean placeRocket(VirtualView virtualView, Object body) {
-        Integer position;
+        for (int i = 0; i < game.getBoard().getStartPositions().length; i++) {
+            if (game.placeRocket(virtualView.getUser().getPlayer(), game.getBoard().getStartPositions()[i])) {
+                virtualView.getUser().getPlayer().setFinishedBuilding(true);
+                if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                    nextGamePhase();
+                }
+                virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
+                virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean chooseSpaceship(VirtualView virtualView, Object body) {
+        Integer index;
         try {
-            position = (Integer) body;
+            index = (Integer) body;
         }
         catch (ClassCastException e) {
             return false;
         }
-        if (game.placeRocket(virtualView.getUser().getPlayer(), position)) {
-            virtualView.getUser().getPlayer().setFinishedBuilding(true);
-            if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
-                nextGamePhase();
-            }
-            virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
-            virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
-            return true;
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceship().getSpaceshipPieces(player, game.getPhase() != GamePhase.SHIP_FIX);
+        if (index < 0 || index >= spaceshipPieces.size()) {
+            return false;
         }
-        return false;
+        player.setSpaceship(spaceshipPieces.get(index));
+        player.getSpaceship().checkIntegrity();
+        return true;
     }
 
     private boolean discoverCard(VirtualView virtualView, Object body) {
@@ -126,6 +142,7 @@ public class GameController {
                         player.setPosition(-1);
                         player.setFinishedBuilding(false);
                     }
+                    // TODO: push players that don't have to fix the ship forward
                 }
             }
             case SHIP_FIX -> {
@@ -142,6 +159,15 @@ public class GameController {
             }
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
+                game.getPlayers().sort((player1, player2) -> {
+                    int compareResult = Integer.compare(player2.getLap(), player1.getLap());
+                    if (compareResult == 0) {
+                        compareResult = Integer.compare(player2.getPosition(), player1.getPosition());
+                    }
+                    return compareResult;
+                });
+                game.getActivePlayers().clear();
+                game.getActivePlayers().addAll(game.getPlayers());
                 if (game.getPiles().getFirst().getCards().isEmpty()) {
                     game.setPhase(GamePhase.END_OF_GAME);
                     game.endOfGame();

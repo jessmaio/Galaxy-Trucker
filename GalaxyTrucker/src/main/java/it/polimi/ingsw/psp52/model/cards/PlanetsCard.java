@@ -54,8 +54,15 @@ public class PlanetsCard extends Card {
     @Override
     public void discover(Game game) {
         super.discover(game);
-        if (!getGame().getTurn().isEmpty()) {
-            registerAction(game.getTurn().getFirst(), "land", this::choosePlanet);
+        newTurnStart();
+    }
+
+    private void newTurnStart() {
+        if (getGame().getTurn().isEmpty() || getPlanets().stream().allMatch(Planet::isOccupied)) {
+            getGame().getController().nextGamePhase();
+        }
+        else {
+            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet);
         }
     }
 
@@ -79,21 +86,13 @@ public class PlanetsCard extends Card {
         }
         else {
             getGame().nextTurn();
-            if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet);
-            }
-            else {
-                getGame().getController().nextGamePhase();
-            }
+            newTurnStart();
             return false;
         }
     }
 
     private boolean resourcesTransaction(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
-        }
         List<ResourceTransaction> resourceTransaction;
         try {
             resourceTransaction = Arrays.stream(((ResourceTransaction[]) body)).toList();
@@ -106,9 +105,7 @@ public class PlanetsCard extends Card {
         }
         getGame().changePosition(p, -flightDays);
         getGame().nextTurn();
-        if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet);
-        }
+        newTurnStart();
         return true;
     }
 }

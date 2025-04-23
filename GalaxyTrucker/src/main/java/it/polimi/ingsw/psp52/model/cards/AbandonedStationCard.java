@@ -89,9 +89,6 @@ public class AbandonedStationCard extends Card {
 
     private boolean resourcesTransaction(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
-        }
         List<ResourceTransaction> resourceTransaction;
         try {
             resourceTransaction = Arrays.stream(((ResourceTransaction[]) body)).toList();
