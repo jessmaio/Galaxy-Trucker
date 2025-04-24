@@ -7,8 +7,10 @@ import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.model.resources.transactions.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.bodies.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,68 +52,58 @@ public class OpenSpaceCard extends Card {
             resourcesTransaction(p.getUser().getVirtualView(), null);
         }
         else {
-            registerAction(p, "activate-engines", this::activateEngines);
+            registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, Boolean.class);
         }
     }
 
-    private boolean activateEngines(VirtualView virtualView, Object body) {
+    private Message<Boolean> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (enginesChosen == null) {
+            enginesChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransaction(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : enginesChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>("ack", false);
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>("ack", false);
             }
             ComponentVisitor cv = new EngineVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>("ack", false);
             }
             Engine engine = (Engine) component;
             enginesToActivate.add(engine);
-            Battery battery = new Battery();
-            battery.revoke(p, engine.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransaction);
+            totalCharge += engine.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>("ack", false);
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransaction(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransaction,
+                ResourceTransaction[].class,
+                Boolean.class);
+        return new Message<>("ack", true);
     }
 
-    private boolean resourcesTransaction(VirtualView virtualView, Object body) {
+    private Message<Boolean> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>("ack", false);
         }
         int totalEnginePower = p.getController().getEngines().stream().mapToInt(e -> {
             if (e.isAlwaysActive() ||
@@ -139,6 +131,6 @@ public class OpenSpaceCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().nextTurn();
         newTurnStart();
-        return true;
+        return new Message<>("ack", true);
     }
 }

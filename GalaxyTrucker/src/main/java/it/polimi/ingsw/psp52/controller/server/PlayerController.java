@@ -2,12 +2,11 @@ package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.*;
 import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.Spaceship;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.model.resources.transactions.*;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.bodies.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
 
 import java.util.ArrayList;
 import java.util.List;

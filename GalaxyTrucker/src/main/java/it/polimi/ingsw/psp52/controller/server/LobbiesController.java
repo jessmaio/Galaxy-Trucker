@@ -2,7 +2,9 @@ package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.view.messages.bodies.GameInfo;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -16,9 +18,9 @@ public class LobbiesController {
     private final MessageDispatcher lobbiesDispatcher = new MessageDispatcher();
 
     private LobbiesController() {
-        lobbiesDispatcher.registerHandler("games/list", this::getGames);
-        lobbiesDispatcher.registerHandler("games/new", this::newGame);
-        lobbiesDispatcher.registerHandler("games/join", this::joinGame);
+        lobbiesDispatcher.registerHandler("games/list", this::getGames, GameLevel.class, GameInfo[].class);
+        lobbiesDispatcher.registerHandler("games/new", this::newGame, GameInfo.class, Game.class);
+        lobbiesDispatcher.registerHandler("games/join", this::joinGame, Integer.class, Game.class);
 
         // Thread to remove empty games
         new Thread(this::removeEmptyGames).start();
@@ -32,16 +34,7 @@ public class LobbiesController {
         return lobbiesDispatcher;
     }
 
-    public List<Game> getGames(VirtualView virtualView, Object body) {
-        GameLevel level;
-        try {
-            level = (GameLevel) body;
-        }
-        catch (ClassCastException e) {
-            // TODO: error handling
-            return null;
-        }
-
+    public Message<GameInfo[]> getGames(VirtualView virtualView, GameLevel level) {
         // Filtering for level
         List<Game> availableGames = new ArrayList<>();
         synchronized (games) {
@@ -52,22 +45,16 @@ public class LobbiesController {
                 availableGames.addAll(games.stream().filter(g -> g.getLevel() == level).toList());
             }
         }
-        return availableGames.stream()
+        GameInfo[] gamesInfo = availableGames.stream()
                 .filter(g -> g.getPhase() == GamePhase.BEFORE_START &&
                         !g.getActivePlayers().isEmpty() && g.getActivePlayers().size() < 4)
-                .toList();
+                .map((g) -> new GameInfo(g.getGameId(), g.getGameName(), g.getLevel(), g.getPlayers().size()))
+                .toArray(GameInfo[]::new);
+        // TODO: server message types
+        return new Message<>("games-info", gamesInfo);
     }
 
-    public Game newGame(VirtualView virtualView, Object body) {
-        GameLevel level;
-        try {
-            level = (GameLevel) body;
-        }
-        catch (ClassCastException e) {
-            // TODO: error handling
-            return null;
-        }
-
+    public Message<Game> newGame(VirtualView virtualView, GameInfo gameInfo) {
         // User not in other games
         synchronized (games) {
             if (games.stream()
@@ -80,7 +67,7 @@ public class LobbiesController {
             }
         }
 
-        Game newGame = new Game(level);
+        Game newGame = new Game(gameInfo.getGameName(), gameInfo.getLevel());
         newGame.bindController(new GameController(newGame));
         Player p = new Player(virtualView.getUser());
         p.bindController(new PlayerController(p));
@@ -91,25 +78,18 @@ public class LobbiesController {
             games.add(newGame);
         }
 
-        return newGame;
+        // TODO: server message types
+        return new Message<>("game", newGame);
     }
 
     /**
      * Adds user to the specified game
      * @param virtualView virtual view of the user to be added
-     * @param body request body: the object will be cast into an {@link Integer}
+     * @param gameId the id of the game to join
      * @return the current game status
      */
-    public Game joinGame(VirtualView virtualView, Object body) {
+    public Message<Game> joinGame(VirtualView virtualView, Integer gameId) {
         if (virtualView.getUser() == null) {
-            return null;
-        }
-        Integer gameId;
-        try {
-            gameId = (Integer) body;
-        }
-        catch (ClassCastException e) {
-            // TODO: error handling
             return null;
         }
         if (gameId == null) {
@@ -135,7 +115,7 @@ public class LobbiesController {
                     game.addPlayer(p);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(game.getController().getDispatcher());
-                    return game;
+                    return new Message<>("game", game);
                 }
                 else {
                     // TODO: error handling

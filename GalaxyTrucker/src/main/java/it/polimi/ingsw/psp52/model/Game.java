@@ -12,6 +12,7 @@ public class Game {
     private static long gamesCreated = 0;
 
     private final long gameId;
+    private final String gameName;
     private GamePhase phase;
     private final GameLevel level;
     private final List<Player> players;
@@ -26,8 +27,9 @@ public class Game {
 
     private GameController controller;
 
-    public Game(GameLevel level) {
+    public Game(String gameName, GameLevel level) {
         this.gameId = gamesCreated++;
+        this.gameName = gameName;
         this.phase = GamePhase.BEFORE_START;
         this.level = level;
         this.players = new ArrayList<>();
@@ -36,6 +38,10 @@ public class Game {
 
     public long getGameId() {
         return gameId;
+    }
+
+    public String getGameName() {
+        return gameName;
     }
 
     public GamePhase getPhase() {

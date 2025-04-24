@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.model.resources.transactions;
+package it.polimi.ingsw.psp52.view.messages.bodies;
 
 public enum ResourcePlacement {
     GRANTED_BUFFER,

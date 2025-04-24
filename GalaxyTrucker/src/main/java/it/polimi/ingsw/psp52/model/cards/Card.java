@@ -4,6 +4,7 @@ import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.function.BiFunction;
 
@@ -65,8 +66,12 @@ public abstract class Card {
         this.game = game;
     }
 
-    protected void registerAction(Player player, String name, BiFunction<VirtualView, Object, Object> handler) {
+    protected <Req, Res> void registerAction(Player player,
+                                             String name,
+                                             BiFunction<VirtualView, Req, Message<Res>> handler,
+                                             Class<Req> requestType,
+                                             Class<Res> responseType) {
         player.getUser().getVirtualView()
-                .getDispatcher().registerHandler(cardActionBaseName + name, handler);
+                .getDispatcher().registerHandler(cardActionBaseName + name, handler, requestType, responseType);
     }
 }

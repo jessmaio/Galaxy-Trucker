@@ -13,7 +13,9 @@ import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
-import it.polimi.ingsw.psp52.model.resources.transactions.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.bodies.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.ArrayList;
@@ -97,67 +99,57 @@ public class PiratesCard extends Card {
             resourcesTransactionCannons(p.getUser().getVirtualView(), null);
         }
         else {
-            registerAction(p, "activate-cannons", this::activateCannons);
+            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Boolean.class);
         }
     }
 
-    private boolean activateCannons(VirtualView virtualView, Object body) {
+    private Message<Boolean> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (cannonsChosen == null) {
+            cannonsChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransactionCannons(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : cannonsChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>("ack", false);
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>("ack", false);
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>("ack", false);
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
-            Battery battery = new Battery();
-            battery.revoke(p, cannon.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionCannons);
+            totalCharge += cannon.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>("ack", false);
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransactionCannons(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransactionCannons,
+                ResourceTransaction[].class,
+                Boolean.class);
+        return new Message<>("ack", true);
     }
 
-    private boolean resourcesTransactionCannons(VirtualView virtualView, Object body) {
+    private Message<Boolean> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>("ack", false);
         }
         double totalFirepower = p.getController().getCannons().stream().mapToDouble(c -> {
             if (c.isAlwaysActive() ||
@@ -179,23 +171,23 @@ public class PiratesCard extends Card {
             getGame().changePosition(p, -flightDays);
             p.creditsTransaction(credits);
             getGame().getController().nextGamePhase();
-            return true;
+            return new Message<>("ack", true);
         }
         else {
             if (totalFirepower < requiredFirepower) {
                 shotsFired = 0;
                 if (!getGame().getTurn().isEmpty()) {
-                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice);
+                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
                 }
-                return false;
+                return new Message<>("ack", true);
             }
             getGame().nextTurn();
             newTurnStart();
-            return false;
+            return new Message<>("ack", true);
         }
     }
 
-    private Integer[] throwDice(VirtualView virtualView, Object body) {
+    private Message<Integer[]> throwDice(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Integer[] diceValues = new Integer[2];
@@ -204,71 +196,66 @@ public class PiratesCard extends Card {
         }
         incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "activate-shields", this::activateShields);
+            registerAction(getGame().getTurn().getFirst(),
+                    "activate-shields",
+                    this::activateShields,
+                    ComponentChoice[].class,
+                    Boolean.class);
         }
-        return diceValues;
+        return new Message<>("dice", diceValues);
     }
 
-    private boolean activateShields(VirtualView virtualView, Object body) {
+    private Message<Boolean> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
+        shieldsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (shieldsChosen == null) {
+            shieldsChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransactionShields(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : shieldsChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>("ack", false);
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>("ack", false);
             }
             ComponentVisitor cv = new EngineVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>("ack", false);
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
-            Battery battery = new Battery();
-            battery.revoke(p, shield.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionShields);
+            totalCharge += shield.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>("ack", false);
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransactionShields(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransactionShields,
+                ResourceTransaction[].class,
+                Boolean.class);
+        return new Message<>("ack", true);
     }
 
-    private boolean resourcesTransactionShields(VirtualView virtualView, Object body) {
+    private Message<Boolean> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>("ack", false);
         }
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
-            return false;
+            return new Message<>("ack", false);
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -294,13 +281,13 @@ public class PiratesCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice);
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
             }
         }
         else {
             getGame().nextTurn();
             newTurnStart();
         }
-        return true;
+        return new Message<>("ack", true);
     }
 }

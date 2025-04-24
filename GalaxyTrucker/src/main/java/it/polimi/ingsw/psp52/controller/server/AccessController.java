@@ -4,6 +4,7 @@ import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.HashUtil;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.io.*;
 import java.time.Duration;
@@ -19,8 +20,8 @@ public class AccessController {
     private final MessageDispatcher accessDispatcher = new MessageDispatcher();
 
     private AccessController() {
-        accessDispatcher.registerHandler("users/login", this::login);
-        accessDispatcher.registerHandler("users/signup", this::signup);
+        accessDispatcher.registerHandler("users/login", this::login, UserCredentials.class, User.class);
+        accessDispatcher.registerHandler("users/signup", this::signup, UserCredentials.class, User.class);
 
         try {
             readUsersFromFile();
@@ -41,61 +42,51 @@ public class AccessController {
         return accessDispatcher;
     }
 
-    public User login(VirtualView virtualView, Object body) {
+    public Message<User> login(VirtualView virtualView, UserCredentials credentials) {
         if (virtualView.getUser() == null) {
-            try {
-                UserCredentials credentials = (UserCredentials) body;
-                synchronized (users) {
-                    User user = users.stream()
-                            .filter((u) -> u.getCredentials().getNickname().equals(credentials.getNickname()) &&
-                                    u.getCredentials().getPassword().equals(HashUtil.getHash(credentials.getPassword()))).findFirst().orElse(null);
-                    if (user != null) {
-                        virtualView.setUser(user);
-                        virtualView.getDispatcher().clearAll();
-                        virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
-                        return user;
-                    }
-                    else {
-                        // TODO: user with these credentials doesn't exist
-                        return null;
-                    }
+            synchronized (users) {
+                User user = users.stream()
+                        .filter((u) -> u.getCredentials().getNickname().equals(credentials.getNickname()) &&
+                                u.getCredentials().getPassword().equals(HashUtil.getHash(credentials.getPassword()))).findFirst().orElse(null);
+                if (user != null) {
+                    virtualView.setUser(user);
+                    virtualView.getDispatcher().clearAll();
+                    virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
+                    // TODO: add server type
+                    return new Message<>("user", user);
                 }
-            }
-            catch (ClassCastException e) {
-                return null;
+                else {
+                    // TODO: user with these credentials doesn't exist
+                    return null;
+                }
             }
         }
         else {
-            return virtualView.getUser();
+            return new Message<>("user", virtualView.getUser());
         }
     }
 
-    public User signup(VirtualView virtualView, Object body) {
+    public Message<User> signup(VirtualView virtualView, UserCredentials credentials) {
         if (virtualView.getUser() == null) {
-            try {
-                UserCredentials credentials = (UserCredentials) body;
-                synchronized (users) {
-                    if (users.stream().noneMatch(u -> u.getCredentials().getNickname().equals(credentials.getNickname()))) {
-                        User user = new User(credentials);
-                        users.add(user);
-                        appendUserToFile(user);
-                        virtualView.setUser(user);
-                        virtualView.getDispatcher().clearAll();
-                        virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
-                        return user;
-                    }
-                    else {
-                        // TODO: user with these credentials doesn't exist
-                        return null;
-                    }
+            synchronized (users) {
+                if (users.stream().noneMatch(u -> u.getCredentials().getNickname().equals(credentials.getNickname()))) {
+                    User user = new User(credentials);
+                    users.add(user);
+                    appendUserToFile(user);
+                    virtualView.setUser(user);
+                    virtualView.getDispatcher().clearAll();
+                    virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
+                    // TODO: add server type
+                    return new Message<>("user", user);
                 }
-            }
-            catch (ClassCastException e) {
-                return null;
+                else {
+                    // TODO: user with these credentials doesn't exist
+                    return null;
+                }
             }
         }
         else {
-            return virtualView.getUser();
+            return new Message<>("user", virtualView.getUser());
         }
     }
 

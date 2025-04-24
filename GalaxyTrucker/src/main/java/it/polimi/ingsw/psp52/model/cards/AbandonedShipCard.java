@@ -2,11 +2,11 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.model.resources.transactions.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.Arrays;
-import java.util.List;
 
 public class AbandonedShipCard extends Card {
     private final int flightDays;
@@ -52,16 +52,12 @@ public class AbandonedShipCard extends Card {
     public void discover(Game game) {
         super.discover(game);
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake);
+            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Boolean.class);
         }
     }
 
-    private boolean chooseToTake(VirtualView virtualView, Object body) {
-        Boolean response;
-        try {
-            response = (Boolean) body;
-        }
-        catch (ClassCastException e) {
+    private Message<Boolean> chooseToTake(VirtualView virtualView, Boolean response) {
+        if (response == null) {
             response = false;
         }
         Crew crew = new Crew(CrewType.ANY);
@@ -69,38 +65,39 @@ public class AbandonedShipCard extends Card {
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         if (response && crew.count(p) > crewLost) {
             crew.revoke(p, crewLost);
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransaction);
-            return true;
+            registerAction(getGame().getTurn().getFirst(),
+                    "resources-transaction",
+                    this::resourcesTransaction,
+                    ResourceTransaction[].class,
+                    Boolean.class
+            );
+            return new Message<>("ack", true);
         }
         else {
             virtualView.getDispatcher().clear(getCardActionBaseName());
             getGame().nextTurn();
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake);
+                registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Boolean.class);
             }
             else {
                 getGame().getController().nextGamePhase();
             }
-            return false;
+            return new Message<>("ack", false);
         }
     }
 
-    private boolean resourcesTransaction(VirtualView virtualView, Object body) {
+    private Message<Boolean> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        List<ResourceTransaction> resourceTransaction;
-        try {
-            resourceTransaction = Arrays.stream(((ResourceTransaction[]) body)).toList();
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        catch (ClassCastException e) {
-            return false;
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>("ack", true);
         }
         virtualView.getDispatcher().clear(getCardActionBaseName());
         p.creditsTransaction(credits);
         getGame().changePosition(p, -flightDays);
         getGame().getController().nextGamePhase();
-        return true;
+        return new Message<>("ack", false);
     }
 }
