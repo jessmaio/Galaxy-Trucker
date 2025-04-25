@@ -2,9 +2,11 @@ package it.polimi.ingsw.psp52.model;
 
 import it.polimi.ingsw.psp52.util.HashUtil;
 
-public class UserCredentials {
+import java.io.Serializable;
+
+public class UserCredentials implements Serializable {
     private String nickname;
-    private String password;
+    private transient String password;
 
     public UserCredentials(String nickname, String password) {
         this.nickname = nickname;

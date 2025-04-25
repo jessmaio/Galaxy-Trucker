@@ -4,12 +4,13 @@ import it.polimi.ingsw.psp52.model.components.Cabin;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public class Spaceship {
+public class Spaceship implements Serializable {
     private final int startingRow;
     private final int startingCol;
     private final Tile[][] tiles;

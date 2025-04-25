@@ -1,6 +1,8 @@
 package it.polimi.ingsw.psp52.model;
 
-public class BoardPosition {
+import java.io.Serializable;
+
+public class BoardPosition implements Serializable {
     private final int left;
     private final int right;
     private final int rotation;

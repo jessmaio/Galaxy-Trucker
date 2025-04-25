@@ -3,8 +3,15 @@ module it.polimi.ingsw.psp52 {
     requires javafx.fxml;
     requires jdk.jdi;
     requires java.desktop;
+    requires java.rmi;
 
 
     opens it.polimi.ingsw.psp52 to javafx.fxml;
     exports it.polimi.ingsw.psp52;
+
+    exports it.polimi.ingsw.psp52.model to java.rmi;
+    exports it.polimi.ingsw.psp52.controller to java.rmi;
+    exports it.polimi.ingsw.psp52.view.server to java.rmi;
+    exports it.polimi.ingsw.psp52.view.client.network to java.rmi;
+    exports it.polimi.ingsw.psp52.view.messages to java.rmi;
 }

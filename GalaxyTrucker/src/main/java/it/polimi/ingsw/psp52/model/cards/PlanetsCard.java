@@ -4,7 +4,9 @@ import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.resources.transactions.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.ArrayList;
@@ -12,7 +14,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public class PlanetsCard extends Card {
-
     private final int flightDays;
     private final List<Planet> planets;
 
@@ -62,16 +63,12 @@ public class PlanetsCard extends Card {
             getGame().getController().nextGamePhase();
         }
         else {
-            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet);
+            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, String.class);
         }
     }
 
-    private boolean choosePlanet(VirtualView virtualView, Object body) {
-        Integer choice;
-        try {
-            choice = (Integer) body;
-        }
-        catch (ClassCastException e) {
+    private Message<String> choosePlanet(VirtualView virtualView, Integer choice) {
+        if (choice == null) {
             choice = -1;
         }
         Player p = virtualView.getUser().getPlayer();
@@ -81,31 +78,31 @@ public class PlanetsCard extends Card {
             for (Good goods : planets.get(choice).getGoods()){
                 goods.grant(p,1);
             }
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransaction);
-            return true;
+            registerAction(getGame().getTurn().getFirst(),
+                    "resources-transaction",
+                    this::resourcesTransaction,
+                    ResourceTransaction[].class,
+                    String.class);
+            return new Message<>(ServerMessageType.ACK, "");
         }
         else {
             getGame().nextTurn();
             newTurnStart();
-            return false;
+            return new Message<>(ServerMessageType.ACK, "");
         }
     }
 
-    private boolean resourcesTransaction(VirtualView virtualView, Object body) {
+    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        List<ResourceTransaction> resourceTransaction;
-        try {
-            resourceTransaction = Arrays.stream(((ResourceTransaction[]) body)).toList();
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        catch (ClassCastException e) {
-            return false;
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         getGame().changePosition(p, -flightDays);
         getGame().nextTurn();
         newTurnStart();
-        return true;
+        return new Message<>(ServerMessageType.ACK, "");
     }
 }

@@ -4,18 +4,20 @@ import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
+import java.io.Serializable;
 import java.util.function.BiFunction;
 
-public abstract class Card {
-    private String cardActionBaseName;
+public abstract class Card implements Serializable {
+    private transient String cardActionBaseName;
 
     private final String name;
     private final String icon;
     private final GameLevel level;
 
     // Only set when card is being used
-    private Game game;
+    private transient Game game;
 
     public Card(String name, String icon, GameLevel level) {
         this.cardActionBaseName = "card/";
@@ -65,8 +67,12 @@ public abstract class Card {
         this.game = game;
     }
 
-    protected void registerAction(Player player, String name, BiFunction<VirtualView, Object, Object> handler) {
+    protected <Req, Res> void registerAction(Player player,
+                                             String name,
+                                             BiFunction<VirtualView, Req, Message<Res>> handler,
+                                             Class<Req> requestType,
+                                             Class<Res> responseType) {
         player.getUser().getVirtualView()
-                .getDispatcher().registerHandler(cardActionBaseName + name, handler);
+                .getDispatcher().registerHandler(cardActionBaseName + name, handler, requestType, responseType);
     }
 }

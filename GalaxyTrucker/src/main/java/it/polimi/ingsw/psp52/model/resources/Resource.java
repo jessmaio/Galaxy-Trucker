@@ -3,7 +3,9 @@ package it.polimi.ingsw.psp52.model.resources;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.components.Component;
 
-public abstract class Resource {
+import java.io.Serializable;
+
+public abstract class Resource implements Serializable {
     private final String type;
     private final String icon;
 

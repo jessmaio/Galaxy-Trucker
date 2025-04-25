@@ -2,10 +2,11 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.resources.Good;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Planet {
+public class Planet implements Serializable {
     private int id;
     private final String icon;
     private final List<Good> goods;

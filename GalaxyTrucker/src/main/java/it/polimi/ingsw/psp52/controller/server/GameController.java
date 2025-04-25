@@ -3,9 +3,11 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
-import java.util.Collections;
 import java.util.List;
 
 public class GameController {
@@ -14,20 +16,23 @@ public class GameController {
 
     private final Game game;
 
-    public GameController(GameLevel level) {
-        this(new Game(level));
+    public GameController(String gameName, GameLevel level) {
+        this(new Game(gameName, level));
     }
 
     public GameController(Game game) {
         this.game = game;
         game.bindController(this);
 
-        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame);
+        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame, Void.class, Void.class);
 
         if (!this.game.getActivePlayers().isEmpty()) {
             this.game.getActivePlayers().getFirst()
                     .getUser().getVirtualView()
-                    .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame);
+                    .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start",
+                            this::startGame,
+                            Void.class,
+                            Game.class);
         }
     }
 
@@ -39,17 +44,17 @@ public class GameController {
         return game;
     }
 
-    private synchronized Game startGame(VirtualView virtualView, Object body) {
+    private synchronized Message<Game> startGame(VirtualView virtualView, Object body) {
         if (game.getPhase() == GamePhase.BEFORE_START &&
                 game.getPlayers().size() > 1 &&
                 game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
             nextGamePhase();
-            return game;
+            return new Message<>("game", game);
         }
         return null;
     }
 
-    private synchronized Object exitGame(VirtualView virtualView, Object body) {
+    private synchronized Message<Void> exitGame(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.BEFORE_START && game.getActivePlayers().stream()
                 .anyMatch(p -> p.getUser().equals(virtualView.getUser()))) {
             Player player = game.getActivePlayers().stream().filter((p) -> p.getUser().equals(virtualView.getUser())).findFirst().orElse(null);
@@ -63,14 +68,14 @@ public class GameController {
                 if (!game.getActivePlayers().isEmpty()) {
                     game.getActivePlayers().getFirst()
                             .getUser().getVirtualView()
-                            .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame);
+                            .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
                 }
             }
         }
-        return null;
+        return new Message<>("exit", null);
     }
 
-    private boolean placeRocket(VirtualView virtualView, Object body) {
+    private Message<String> placeRocket(VirtualView virtualView, Void body) {
         for (int i = 0; i < game.getBoard().getStartPositions().length; i++) {
             if (game.placeRocket(virtualView.getUser().getPlayer(), game.getBoard().getStartPositions()[i])) {
                 virtualView.getUser().getPlayer().setFinishedBuilding(true);
@@ -79,10 +84,10 @@ public class GameController {
                 }
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
-                return true;
+                return new Message<>(ServerMessageType.ACK, "");
             }
         }
-        return false;
+        return new Message<>(ServerMessageType.ACK, "false");
     }
 
     public boolean chooseSpaceship(VirtualView virtualView, Object body) {
@@ -103,7 +108,7 @@ public class GameController {
         return true;
     }
 
-    private boolean discoverCard(VirtualView virtualView, Object body) {
+    private Message<Boolean> discoverCard(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
                 virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
             Card card = game.getPiles().getFirst().draw();
@@ -111,9 +116,9 @@ public class GameController {
                 game.setDiscoveredCard(card);
             }
             nextGamePhase();
-            return card != null;
+            return new Message<>(ServerMessageType.ACK, card != null);
         }
-        return false;
+        return new Message<>(ServerMessageType.ACK, false);
     }
 
     public void nextGamePhase() {
@@ -123,8 +128,8 @@ public class GameController {
                 game.startBuilding();
             }
             case SHIP_BUILD -> {
-                game.setPhase(GamePhase.SHIP_FIX);
-                for (Player player : game.getActivePlayers()) {
+                boolean allPlayersOk = true;
+                for (Player player : game.getPlayers()) {
                     player.setFinishedBuilding(true);
                     player.getDiscardPile().add(player.getHand());
                     player.setHand(null);
@@ -134,15 +139,27 @@ public class GameController {
                             player.getReservedComponents()[i] = null;
                         }
                     }
-                    // Remove rocket from board if player placed it
+
                     if (player.getPosition() != -1 &&
                             (player.getSpaceship().getSpaceshipPieces(player, false).size() > 1 ||
                             !player.getSpaceship().checkIntegrity())) {
-                        game.getBoard().getPath()[player.getPosition()].setOccupied(false);
-                        player.setPosition(-1);
                         player.setFinishedBuilding(false);
+                        player.setPosition(-1);
+                        allPlayersOk = false;
                     }
-                    // TODO: push players that don't have to fix the ship forward
+
+                    // Remove rockets from board. If player has finished building it will be repositioned
+                    game.getBoard().getPath()[player.getPosition()].setOccupied(false);
+                }
+                sortPlayersByPosition();
+                for (Player player : game.getPlayers().stream().filter((p) -> p.getPosition() != -1).toList()) {
+                    placeRocket(player.getUser().getVirtualView(), null);
+                }
+                if (allPlayersOk) {
+                    game.setPhase(GamePhase.ADVENTURE_IDLE);
+                }
+                else {
+                    game.setPhase(GamePhase.SHIP_FIX);
                 }
             }
             case SHIP_FIX -> {
@@ -159,15 +176,7 @@ public class GameController {
             }
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
-                game.getPlayers().sort((player1, player2) -> {
-                    int compareResult = Integer.compare(player2.getLap(), player1.getLap());
-                    if (compareResult == 0) {
-                        compareResult = Integer.compare(player2.getPosition(), player1.getPosition());
-                    }
-                    return compareResult;
-                });
-                game.getActivePlayers().clear();
-                game.getActivePlayers().addAll(game.getPlayers());
+                sortPlayersByPosition();
                 if (game.getPiles().getFirst().getCards().isEmpty()) {
                     game.setPhase(GamePhase.END_OF_GAME);
                     game.endOfGame();
@@ -177,9 +186,12 @@ public class GameController {
                 }
             }
         }
+        game.getActivePlayers().clear();
+        game.getActivePlayers().addAll(game.getPlayers());
         setPhaseHandlers();
     }
 
+    // TODO: server message types
     private void setPhaseHandlers() {
         for (Player player : game.getPlayers()) {
             VirtualView view = player.getUser().getVirtualView();
@@ -191,80 +203,64 @@ public class GameController {
                 for (Player player : game.getPlayers()) {
                     VirtualView view = player.getUser().getVirtualView();
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/piles/look",
-                            (virtualView, body) -> {
-                                Integer index;
-                                try {
-                                    index = (Integer) body;
-                                }
-                                catch (ClassCastException e) {
-                                    return null;
-                                }
+                            (virtualView, index) -> {
                                 if (index > 0 && index < game.getPiles().size()) {
-                                    return game.getPiles().get(index).getCards();
+                                    return new Message<>(ServerMessageType.PILE, game.getPiles().get(index).getCards().toArray(Card[]::new));
                                 }
                                 return null;
-                            });
+                            }, Integer.class, Card[].class);
 
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",
-                            (virtualView, body) -> {
-                                Integer index;
-                                try {
-                                    index = (Integer) body;
+                            (virtualView, index) -> {
+                                if (game.takeComponent(virtualView.getUser().getPlayer(), index)) {
+                                    return new Message<>(ServerMessageType.ACK, "");
                                 }
-                                catch (ClassCastException e) {
-                                    return false;
-                                }
-                                return game.takeComponent(virtualView.getUser().getPlayer(), index);
-                            });
+                                return new Message<>(ServerMessageType.ERROR, "Cannot take component");
+                            }, Integer.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/return",
-                            (virtualView, body) -> game.returnComponent(virtualView.getUser().getPlayer()));
+                            (virtualView, body) -> {
+                                if (game.returnComponent(virtualView.getUser().getPlayer())) {
+                                    return new Message<>(ServerMessageType.ACK, "");
+                                }
+                                return new Message<>(ServerMessageType.ERROR, "Cannot return component");
+                            }, Void.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/reserve",
-                            (virtualView, body) -> virtualView.getUser().getPlayer().reserveComponent());
+                            (virtualView, body) -> {
+                                if (virtualView.getUser().getPlayer().reserveComponent()) {
+                                    return new Message<>(ServerMessageType.ACK, "");
+                                }
+                                return new Message<>(ServerMessageType.ERROR, "Cannot reserve component");
+                            }, Void.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/de-reserve",
-                            (virtualView, body) -> {
-                                Integer index;
-                                try {
-                                    index = (Integer) body;
+                            (virtualView, index) -> {
+                                if (virtualView.getUser().getPlayer().takeReservedComponent(index)) {
+                                    return new Message<>(ServerMessageType.ACK, "");
                                 }
-                                catch (ClassCastException e) {
-                                    return false;
-                                }
-                                return virtualView.getUser().getPlayer().takeReservedComponent(index);
-                            });
+                                return new Message<>(ServerMessageType.ERROR, "Cannot take reserved component");
+                            }, Integer.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/rotate",
-                            (virtualView, body) -> {
-                                Direction direction;
-                                try {
-                                    direction = (Direction) body;
-                                }
-                                catch (ClassCastException e) {
-                                    return null;
-                                }
+                            (virtualView, direction) -> {
                                 if (virtualView.getUser().getPlayer().getHand() != null) {
                                     virtualView.getUser().getPlayer().getHand().rotate(direction);
-                                    return true;
+                                    return new Message<>(ServerMessageType.ACK, "");
                                 }
-                                return false;
-                            });
+                                return new Message<>(ServerMessageType.ERROR, "Cannot rotate component");
+                            }, Direction.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/place",
-                            (virtualView, body) -> {
-                                Integer[] position;
-                                try {
-                                    position = (Integer[]) body;
+                            (virtualView, position) -> {
+                                if (position == null || !virtualView.getUser().getPlayer().addComponent(position.row(), position.col())) {
+                                    return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position");
                                 }
-                                catch (ClassCastException e) {
-                                    return false;
-                                }
-                                if (position != null && position.length == 2) {
-                                    return virtualView.getUser().getPlayer().addComponent(position[0], position[1]);
-                                }
-                                return false;
-                            });
+                                return new Message<>(ServerMessageType.ACK, "");
+                            }, ComponentChoice.class, String.class);
 
-                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket", this::placeRocket);
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
+                            this::placeRocket,
+                            Void.class,
+                            String.class);
                     if (game.getBoard().getHourglassSlots() != null && game.getBoard().getHourglassSlots().length > 0) {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/hourglass/rotate",
-                                (virtualView, body) -> null); // TODO: implement the hourglass
+                                (virtualView, body) -> null, Void.class, Void.class); // TODO: implement the hourglass
                     }
                 }
             }
@@ -272,25 +268,21 @@ public class GameController {
                 for (Player player : game.getPlayers()) {
                     VirtualView view = player.getUser().getVirtualView();
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
-                            (virtualView, body) -> {
-                                Integer[] position;
-                                try {
-                                    position = (Integer[]) body;
-                                }
-                                catch (ClassCastException e) {
-                                    return false;
-                                }
+                            (virtualView, position) -> {
                                 if (position != null && position.length == 2) {
                                     if (virtualView.getUser().getPlayer().discardComponent(position[0], position[1])) {
                                         virtualView.getUser().getPlayer().getSpaceship().checkIntegrity();
-                                        return true;
+                                        return new Message<>(ServerMessageType.ACK, "true");
                                     }
                                 }
-                                return false;
-                            });
+                                return new Message<>(ServerMessageType.ERROR, "Error while discarding component");
+                            }, Integer[].class, String.class);
 
                     // Move to checkIntegrity
-                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket", this::placeRocket);
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
+                            this::placeRocket,
+                            Void.class,
+                            String.class);
                 }
             }
             case ADVENTURE_IDLE -> {
@@ -305,22 +297,37 @@ public class GameController {
                                     if (!game.getActivePlayers().isEmpty()) {
                                         game.getActivePlayers().getFirst()
                                                 .getUser().getVirtualView()
-                                                .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card", this::discoverCard);
+                                                .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card",
+                                                        this::discoverCard,
+                                                        Void.class, Boolean.class);
                                     }
-                                    return true;
+                                    return new Message<>(ServerMessageType.ACK, true);
                                 }
-                                return false;
-                            });
+                                return new Message<>(ServerMessageType.ACK, false);
+                            }, Void.class, Boolean.class);
                 }
                 if (!game.getActivePlayers().isEmpty()) {
                     game.getActivePlayers().getFirst()
                             .getUser().getVirtualView()
-                            .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card", this::discoverCard);
+                            .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card",
+                                    this::discoverCard,
+                                    Void.class,
+                                    Boolean.class);
                 }
             }
             default -> {
 
             }
         }
+    }
+
+    private void sortPlayersByPosition() {
+        game.getPlayers().sort((player1, player2) -> {
+            int compareResult = Integer.compare(player2.getLap(), player1.getLap());
+            if (compareResult == 0) {
+                compareResult = Integer.compare(player2.getPosition(), player1.getPosition());
+            }
+            return compareResult;
+        });
     }
 }

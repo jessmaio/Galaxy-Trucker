@@ -2,9 +2,9 @@ package it.polimi.ingsw.psp52.view.server;
 
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.User;
-import it.polimi.ingsw.psp52.view.server.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
-public class VirtualView {
+public abstract class VirtualView {
     private User user;
 
     private final MessageDispatcher dispatcher = new MessageDispatcher();
@@ -28,11 +28,9 @@ public class VirtualView {
         return dispatcher;
     }
 
-    public void receiveMessage(Message message) {
-        dispatcher.handle(this, message);
+    public Message<?> handleMessage(Message<?> message) {
+        return dispatcher.handleIncoming(this, message);
     }
 
-    public void sendMessage(Message message) {
-        // TODO: send message
-    }
+    public abstract boolean sendMessage(Message<?> message);
 }

@@ -6,7 +6,9 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.ConnectorType;
 
-public class IncomingFire {
+import java.io.Serializable;
+
+public class IncomingFire implements Serializable {
     private final IncomingFireType incomingFireType;
     private final Direction direction;
     private Integer file;

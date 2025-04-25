@@ -3,10 +3,14 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.model.resources.transactions.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.ArrayList;
@@ -18,12 +22,12 @@ public class CombatZoneCard extends Card {
     private final int resourceLost;
     private final List<IncomingFire> incomingFire;
 
-    private final List<Cannon> cannonsToActivate = new ArrayList<>();
-    private final List<Engine> enginesToActivate = new ArrayList<>();
-    private final List<Shield> shieldsToActivate = new ArrayList<>();
+    private transient final List<Cannon> cannonsToActivate = new ArrayList<>();
+    private transient final List<Engine> enginesToActivate = new ArrayList<>();
+    private transient final List<Shield> shieldsToActivate = new ArrayList<>();
 
     private int cardLine;
-    private int shotsFired;
+    private transient int shotsFired;
 
     public CombatZoneCard(String icon, GameLevel level, int flightDays, int resourceLost, List<IncomingFire> incomingFires) {
         super("Combat Zone", icon, level);
@@ -105,7 +109,7 @@ public class CombatZoneCard extends Card {
                             resourcesTransactionCannons(p.getUser().getVirtualView(), null);
                         }
                         else {
-                            registerAction(p, "activate-cannons", this::activateCannons);
+                            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
                         }
                     }
                 }
@@ -118,7 +122,7 @@ public class CombatZoneCard extends Card {
                     resourcesTransactionEngines(p.getUser().getVirtualView(), null);
                 }
                 else {
-                    registerAction(p, "activate-engines", this::activateEngines);
+                    registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
                 }
             }
             case 3 -> {
@@ -131,7 +135,7 @@ public class CombatZoneCard extends Card {
                             resourcesTransactionCannons(p.getUser().getVirtualView(), null);
                         }
                         else {
-                            registerAction(p, "activate-cannons", this::activateCannons);
+                            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
                         }
                     }
                     case TWO -> crewCriterion();
@@ -225,24 +229,21 @@ public class CombatZoneCard extends Card {
         }
         if (removedResource != null) {
             removedResource.revoke(p, resourceLost);
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionRevoked);
+            registerAction(getGame().getTurn().getFirst(),
+                    "resources-transaction",
+                    this::resourcesTransactionRevoked,
+                    ResourceTransaction[].class,
+                    String.class);
         }
     }
 
-    private boolean resourcesTransactionRevoked(VirtualView virtualView, Object body) {
+    private Message<String> resourcesTransactionRevoked(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        try {
-            resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-        }
-        catch (ClassCastException e) {
-            return false;
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         if (new Crew(CrewType.HUMAN).count(p) == 0) {
             p.abandonTrip();
@@ -250,66 +251,56 @@ public class CombatZoneCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().nextTurn();
         newTurnStart();
-        return true;
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private boolean activateCannons(VirtualView virtualView, Object body) {
+    private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (cannonsChosen == null) {
+            cannonsChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransactionCannons(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : cannonsChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component is not a cannon");
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
-            Battery battery = new Battery();
-            battery.revoke(p, cannon.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionCannons);
+            totalCharge += cannon.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransactionCannons(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransactionCannons,
+                ResourceTransaction[].class,
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private boolean resourcesTransactionCannons(VirtualView virtualView, Object body) {
+    private Message<String> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         p.getController().getCannons().forEach(c -> {
             if (c.isAlwaysActive() ||
@@ -323,67 +314,57 @@ public class CombatZoneCard extends Card {
         if (getGame().getTurn().isEmpty()) {
             firepowerCriterion();
         }
-        return true;
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private boolean activateEngines(VirtualView virtualView, Object body) {
+    private Message<String> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (enginesChosen == null) {
+            enginesChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransactionEngines(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : enginesChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
             ComponentVisitor cv = new EngineVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component is not an engine");
             }
             Engine engine = (Engine) component;
             enginesToActivate.add(engine);
-            Battery battery = new Battery();
-            battery.revoke(p, engine.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionEngines);
+            totalCharge += engine.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransactionEngines(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransactionEngines,
+                ResourceTransaction[].class,
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private boolean resourcesTransactionEngines(VirtualView virtualView, Object body) {
+    private Message<String> resourcesTransactionEngines(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -397,15 +378,15 @@ public class CombatZoneCard extends Card {
         if (getGame().getTurn().isEmpty()) {
             enginePowerCriterion();
         }
-        return true;
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
     private void fireShots(Player p) {
         shotsFired = 0;
-        registerAction(p, "throw-dice", this::throwDice);
+        registerAction(p, "throw-dice", this::throwDice, Void.class, Integer[].class);
     }
 
-    private Integer[] throwDice(VirtualView virtualView, Object body) {
+    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Integer[] diceValues = new Integer[2];
@@ -414,71 +395,66 @@ public class CombatZoneCard extends Card {
         }
         incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "activate-shields", this::activateShields);
+            registerAction(getGame().getTurn().getFirst(),
+                    "activate-shields",
+                    this::activateShields,
+                    ComponentChoice[].class,
+                    String.class);
         }
-        return diceValues;
+        return new Message<>("dice", diceValues);
     }
 
-    private boolean activateShields(VirtualView virtualView, Object body) {
+    private Message<String> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
+        shieldsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
-        Integer[][] response;
-        try {
-            response = (Integer[][]) body;
+        if (shieldsChosen == null) {
+            shieldsChosen = new ComponentChoice[0];
         }
-        catch (ClassCastException e) {
-            response = new Integer[0][2];
-        }
-        if (response.length == 0) {
-            // Player chose to activate nothing, don't ask for resources
-            return resourcesTransactionShields(virtualView, null);
-        }
-        for (Integer[] componentCoords : response) {
-            if (componentCoords.length != 2) {
-                return false;
+        int totalCharge = 0;
+        for (ComponentChoice choice : shieldsChosen) {
+            if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
+                    || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
-            if (componentCoords[0] < 0 || componentCoords[0] >= p.getSpaceship().getTiles().length
-                    || componentCoords[1] < 0 || componentCoords[1] >= p.getSpaceship().getTiles()[componentCoords[0]].length) {
-                return false;
-            }
-            Component component = p.getSpaceship().getTiles()[componentCoords[0]][componentCoords[1]].getComponent();
+            Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
-            ComponentVisitor cv = new EngineVisitor();
+            ComponentVisitor cv = new ShieldVisitor();
             if (!cv.visit(component)) {
-                return false;
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield");
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
-            Battery battery = new Battery();
-            battery.revoke(p, shield.getRequiredCharge());
-            registerAction(getGame().getTurn().getFirst(), "resources-transaction", this::resourcesTransactionShields);
+            totalCharge += shield.getRequiredCharge();
         }
-        return true;
+        Battery battery = new Battery();
+        if (totalCharge > battery.count(p)) {
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
+        }
+        battery.revoke(p, totalCharge);
+        if (p.getRevokedResources().isEmpty()) {
+            // Nothing to activate, proceed directly to next function
+            return resourcesTransactionEngines(virtualView, null);
+        }
+        registerAction(getGame().getTurn().getFirst(),
+                "resources-transaction",
+                this::resourcesTransactionShields,
+                ResourceTransaction[].class,
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private boolean resourcesTransactionShields(VirtualView virtualView, Object body) {
+    private Message<String> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
-        if (p == null) {
-            return false;
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
         }
-        List<ResourceTransaction> resourceTransaction;
-        if (body == null) {
-            resourceTransaction = new ArrayList<>();
-        }
-        else {
-            try {
-                resourceTransaction = Arrays.stream((ResourceTransaction[]) body).toList();
-            }
-            catch (ClassCastException e) {
-                return false;
-            }
-        }
-        if (!p.getController().storeResources(resourceTransaction)) {
-            return false;
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
-            return false;
+            return new Message<>(ServerMessageType.ERROR, "Can't perform this operation");
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -504,14 +480,14 @@ public class CombatZoneCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice);
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
             }
         }
         else {
             getGame().nextTurn();
             newTurnStart();
         }
-        return true;
+        return new Message<>(ServerMessageType.ACK, "");
     }
 }
 
