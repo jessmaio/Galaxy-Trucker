@@ -14,7 +14,6 @@ public class SocketView extends VirtualView {
     private final Object outputLock = new Object();
 
     public SocketView(Socket socket) {
-        super();
         try {
             this.socket = socket;
             this.inputStream = new ObjectInputStream(this.socket.getInputStream());
@@ -26,11 +25,11 @@ public class SocketView extends VirtualView {
         }
     }
 
-    private Message receiveMessage() {
+    private Message<?> receiveMessage() {
         synchronized (inputLock) {
             try {
                 Object read = inputStream.readObject();
-                return (Message) read;
+                return (Message<?>) read;
             } catch (IOException | ClassNotFoundException | ClassCastException ignored) {
                 return null;
             }
@@ -39,9 +38,9 @@ public class SocketView extends VirtualView {
 
     private void listenLoop() {
         while (true) {
-            Message message = receiveMessage();
+            Message<?> message = receiveMessage();
             if (message != null) {
-                Message response = handleMessage(message);
+                Message<?> response = handleMessage(message);
                 if (response != null) {
                     sendMessage(response);
                 }
@@ -50,7 +49,7 @@ public class SocketView extends VirtualView {
     }
 
     @Override
-    public boolean sendMessage(Message message) {
+    public boolean sendMessage(Message<?> message) {
         synchronized (outputLock) {
             try {
                 outputStream.writeObject(message);

@@ -1,4 +1,6 @@
-package it.polimi.ingsw.psp52.view.messages.bodies;
+package it.polimi.ingsw.psp52.view.messages.dto;
+
+import java.io.Serializable;
 
 public record ResourceTransaction(
         ResourcePlacement from,
@@ -7,7 +9,7 @@ public record ResourceTransaction(
         int row,
         int col,
         int slot
-)
+) implements Serializable
 {
 
 }

@@ -2,7 +2,8 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
@@ -10,7 +11,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public class AbandonedStationCard extends Card {
-
     private final int flightDays;
     private final List<Good> goods;
     private final int crewRequired;
@@ -54,11 +54,11 @@ public class AbandonedStationCard extends Card {
     public void discover(Game game) {
         super.discover(game);
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Boolean.class);
+            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, String.class);
         }
     }
 
-    private Message<Boolean> chooseToTake(VirtualView virtualView, Object body) {
+    private Message<String> chooseToTake(VirtualView virtualView, Object body) {
         Boolean response;
         try {
             response = (Boolean) body;
@@ -77,33 +77,33 @@ public class AbandonedStationCard extends Card {
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
-                    Boolean.class
+                    String.class
             );
-            return new Message<>("ack", true);
+            return new Message<>(ServerMessageType.ACK, "");
         }
         else {
             getGame().nextTurn();
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Boolean.class);
+                registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, String.class);
             }
             else {
                 getGame().getController().nextGamePhase();
             }
-            return new Message<>("ack", true);
+            return new Message<>(ServerMessageType.ACK, "");
         }
     }
 
-    private Message<Boolean> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().changePosition(p, -flightDays);
         getGame().getController().nextGamePhase();
-        return new Message<>("ack", true);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 }

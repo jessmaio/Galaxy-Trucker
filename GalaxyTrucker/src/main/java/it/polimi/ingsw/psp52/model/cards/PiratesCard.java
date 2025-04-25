@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
-import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
@@ -14,8 +14,9 @@ import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.view.messages.Message;
-import it.polimi.ingsw.psp52.view.messages.bodies.ComponentChoice;
-import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.ArrayList;
@@ -29,8 +30,8 @@ public class PiratesCard extends Card {
     private final List<IncomingFire> incomingFire;
     private int shotsFired;
 
-    private final List<Cannon> cannonsToActivate = new ArrayList<>();
-    private final List<Shield> shieldsToActivate = new ArrayList<>();
+    private transient final List<Cannon> cannonsToActivate = new ArrayList<>();
+    private transient final List<Shield> shieldsToActivate = new ArrayList<>();
 
     public PiratesCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, List<IncomingFire> incomingFire) {
         super("Pirates", icon, level);
@@ -99,11 +100,11 @@ public class PiratesCard extends Card {
             resourcesTransactionCannons(p.getUser().getVirtualView(), null);
         }
         else {
-            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Boolean.class);
+            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
         }
     }
 
-    private Message<Boolean> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
+    private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
             cannonsChosen = new ComponentChoice[0];
@@ -112,15 +113,15 @@ public class PiratesCard extends Card {
         for (ComponentChoice choice : cannonsChosen) {
             if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
                     || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
             Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield");
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
@@ -128,7 +129,7 @@ public class PiratesCard extends Card {
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
         }
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
@@ -139,17 +140,17 @@ public class PiratesCard extends Card {
                 "resources-transaction",
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
-                Boolean.class);
-        return new Message<>("ack", true);
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private Message<Boolean> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<String> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         double totalFirepower = p.getController().getCannons().stream().mapToDouble(c -> {
             if (c.isAlwaysActive() ||
@@ -171,7 +172,7 @@ public class PiratesCard extends Card {
             getGame().changePosition(p, -flightDays);
             p.creditsTransaction(credits);
             getGame().getController().nextGamePhase();
-            return new Message<>("ack", true);
+            return new Message<>(ServerMessageType.ACK, "");
         }
         else {
             if (totalFirepower < requiredFirepower) {
@@ -179,11 +180,11 @@ public class PiratesCard extends Card {
                 if (!getGame().getTurn().isEmpty()) {
                     registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
                 }
-                return new Message<>("ack", true);
+                return new Message<>(ServerMessageType.ACK, "");
             }
             getGame().nextTurn();
             newTurnStart();
-            return new Message<>("ack", true);
+            return new Message<>(ServerMessageType.ACK, "");
         }
     }
 
@@ -200,12 +201,12 @@ public class PiratesCard extends Card {
                     "activate-shields",
                     this::activateShields,
                     ComponentChoice[].class,
-                    Boolean.class);
+                    String.class);
         }
         return new Message<>("dice", diceValues);
     }
 
-    private Message<Boolean> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
+    private Message<String> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
         shieldsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (shieldsChosen == null) {
@@ -215,15 +216,15 @@ public class PiratesCard extends Card {
         for (ComponentChoice choice : shieldsChosen) {
             if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
                     || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
             Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
-            ComponentVisitor cv = new EngineVisitor();
+            ComponentVisitor cv = new ShieldVisitor();
             if (!cv.visit(component)) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not an engine");
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
@@ -231,7 +232,7 @@ public class PiratesCard extends Card {
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
         }
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
@@ -242,20 +243,20 @@ public class PiratesCard extends Card {
                 "resources-transaction",
                 this::resourcesTransactionShields,
                 ResourceTransaction[].class,
-                Boolean.class);
-        return new Message<>("ack", true);
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private Message<Boolean> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<String> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Can't perform this operation");
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -288,6 +289,6 @@ public class PiratesCard extends Card {
             getGame().nextTurn();
             newTurnStart();
         }
-        return new Message<>("ack", true);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 }

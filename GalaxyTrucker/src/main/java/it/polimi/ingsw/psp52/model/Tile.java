@@ -2,7 +2,9 @@ package it.polimi.ingsw.psp52.model;
 
 import it.polimi.ingsw.psp52.model.components.Component;
 
-public abstract class Tile {
+import java.io.Serializable;
+
+public abstract class Tile implements Serializable {
     private final int row;
     private final int column;
     private boolean placeable;

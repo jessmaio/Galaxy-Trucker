@@ -4,10 +4,11 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Player {
+public class Player implements Serializable {
     private final User user;
     private PlayerColor color;
     private boolean finishedBuilding = false;
@@ -22,9 +23,8 @@ public class Player {
     private final List<Component> discardPile = new ArrayList<>();
     private final List<Resource> grantedResources = new ArrayList<>();
     private final List<Resource> revokedResources = new ArrayList<>();
-    private boolean isBusy = false;
 
-    private PlayerController controller;
+    private transient PlayerController controller;
 
     public Player(User user) {
         this.user = user;
@@ -160,7 +160,6 @@ public class Player {
         if (resource == null) {
             return false;
         }
-        setBusy(true);
         return grantedResources.add(resource);
     }
 
@@ -172,7 +171,6 @@ public class Player {
         if (resource == null) {
             return false;
         }
-        setBusy(true);
         return revokedResources.add(resource);
     }
 
@@ -184,14 +182,6 @@ public class Player {
         if (this.controller == null) {
             this.controller = controller;
         }
-    }
-
-    public boolean isBusy() {
-        return isBusy;
-    }
-
-    public void setBusy(boolean busy) {
-        isBusy = busy;
     }
 
     public boolean addComponent(int row, int column) {

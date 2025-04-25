@@ -5,8 +5,8 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-import it.polimi.ingsw.psp52.view.messages.bodies.ResourcePlacement;
-import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 
 import java.util.ArrayList;
 import java.util.List;

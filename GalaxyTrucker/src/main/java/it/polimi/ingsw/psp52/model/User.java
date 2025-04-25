@@ -2,7 +2,9 @@ package it.polimi.ingsw.psp52.model;
 
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
-public class User {
+import java.io.Serializable;
+
+public class User implements Serializable {
     private static long usersCreated = 0;
     private final long id;
     private final UserCredentials credentials;

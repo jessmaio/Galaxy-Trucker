@@ -1,8 +1,10 @@
-package it.polimi.ingsw.psp52.view.messages.bodies;
+package it.polimi.ingsw.psp52.view.messages.dto;
 
 import it.polimi.ingsw.psp52.model.GameLevel;
 
-public class GameInfo {
+import java.io.Serializable;
+
+public class GameInfo implements Serializable {
     private final long gameId;
     private final String gameName;
     private final GameLevel gameLevel;

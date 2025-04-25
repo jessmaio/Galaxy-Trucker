@@ -1,4 +1,24 @@
 package it.polimi.ingsw.psp52.view.server;
 
-public class RmiView {
+import it.polimi.ingsw.psp52.view.client.network.ClientRemoteView;
+import it.polimi.ingsw.psp52.view.messages.Message;
+
+import java.rmi.RemoteException;
+
+public class RmiView extends VirtualView {
+    private final ClientRemoteView client;
+
+    public RmiView(ClientRemoteView client) {
+        this.client = client;
+    }
+
+    @Override
+    public boolean sendMessage(Message<?> message) {
+        try {
+            client.pullMessage(message);
+            return true;
+        } catch (RemoteException e) {
+            return false;
+        }
+    }
 }

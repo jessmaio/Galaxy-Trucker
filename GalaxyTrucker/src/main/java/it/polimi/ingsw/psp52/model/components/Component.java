@@ -4,10 +4,11 @@ import it.polimi.ingsw.psp52.model.Direction;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
+import java.io.Serializable;
 import java.util.EnumMap;
 import java.util.Objects;
 
-public abstract class Component {
+public abstract class Component implements Serializable {
     private final String name;
     private final String icon;
     private boolean discovered;

@@ -1,7 +1,9 @@
 package it.polimi.ingsw.psp52.model;
 
 
-public class Board {
+import java.io.Serializable;
+
+public class Board implements Serializable {
     private final BoardPosition[] path;
     private final int[] startPositions;
     private final BoardPosition[] hourglassSlots;

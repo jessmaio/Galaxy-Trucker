@@ -6,9 +6,10 @@ import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.util.generators.*;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class Game {
+public class Game implements Serializable {
     private static long gamesCreated = 0;
 
     private final long gameId;
@@ -25,7 +26,7 @@ public class Game {
     private List<Player> turn;
     private Card discoveredCard;
 
-    private GameController controller;
+    private transient GameController controller;
 
     public Game(String gameName, GameLevel level) {
         this.gameId = gamesCreated++;
@@ -286,7 +287,10 @@ public class Game {
                     for (CrewType crewType : cabin.canHouse()) {
                         Crew crew = new Crew(crewType);
                         for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
-                            crewToPlace.compute(crewType, (ct, quantity) -> ct == CrewType.HUMAN ? quantity + 2 : 1);
+                            crewToPlace.compute(
+                                    crewType,
+                                    (ct, quantity) -> ct == CrewType.HUMAN && quantity != null ? quantity + 2 : 1
+                            );
                         }
                     }
                 }

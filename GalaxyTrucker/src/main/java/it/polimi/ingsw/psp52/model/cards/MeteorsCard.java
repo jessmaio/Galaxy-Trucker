@@ -8,8 +8,9 @@ import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Battery;
-import it.polimi.ingsw.psp52.view.messages.bodies.ComponentChoice;
-import it.polimi.ingsw.psp52.view.messages.bodies.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
@@ -20,7 +21,7 @@ import java.util.List;
 public class MeteorsCard extends Card {
     private final List<IncomingFire> meteors;
     private int meteorsThrown;
-    private final List<Component> componentsToActivate = new ArrayList<>();
+    private transient final List<Component> componentsToActivate = new ArrayList<>();
 
     public MeteorsCard(String icon, GameLevel level, List<IncomingFire> meteors) {
         super("Meteors", icon, level);
@@ -86,12 +87,12 @@ public class MeteorsCard extends Card {
                     "activate-components",
                     this::activateComponents,
                     ComponentChoice[].class,
-                    Boolean.class);
+                    String.class);
         }
         return new Message<>("dice", diceValues);
     }
 
-    private Message<Boolean> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
+    private Message<String> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (componentsChosen == null) {
@@ -101,19 +102,18 @@ public class MeteorsCard extends Card {
         for (ComponentChoice choice : componentsChosen) {
             if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
                     || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
             }
             Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component not found");
             }
             ComponentVisitor cv = new CannonVisitor();
             ComponentVisitor sv = new ShieldVisitor();
             if (!(cv.visit(component) || sv.visit(component))) {
-                return new Message<>("ack", false);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield");
             }
             componentsToActivate.add(component);
-            Battery battery = new Battery();
             if (cv.visit(component)) {
                 totalCharge += ((Cannon) component).getRequiredCharge();
             }
@@ -123,7 +123,7 @@ public class MeteorsCard extends Card {
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
         }
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
@@ -134,20 +134,20 @@ public class MeteorsCard extends Card {
                 "resources-transaction",
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
-                Boolean.class);
-        return new Message<>("ack", true);
+                String.class);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 
-    private Message<Boolean> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
         }
         if (meteorsThrown < 0 || meteorsThrown >= meteors.size()) {
-            return new Message<>("ack", false);
+            return new Message<>(ServerMessageType.ERROR, "Can't perform this operation");
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -177,12 +177,12 @@ public class MeteorsCard extends Card {
                     "activate-components",
                     this::activateComponents,
                     ComponentChoice[].class,
-                    Boolean.class);
+                    String.class);
         }
         else {
             getGame().resetTurn();
             newTurnStart();
         }
-        return new Message<>("ack", true);
+        return new Message<>(ServerMessageType.ACK, "");
     }
 }

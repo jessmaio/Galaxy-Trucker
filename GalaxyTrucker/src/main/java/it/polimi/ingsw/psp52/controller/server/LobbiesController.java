@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
-import it.polimi.ingsw.psp52.view.messages.bodies.GameInfo;
+import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
