@@ -22,11 +22,13 @@ public class OpenSpaceCard extends Card {
 
     public OpenSpaceCard(String icon, GameLevel level) {
         super("Open Space", icon, level);
+        this.setCardActionBaseName("card/open-space/");
     }
 
     private OpenSpaceCard(OpenSpaceCard card) {
         super(card);
         this.enginesToActivate.addAll(card.enginesToActivate);
+        this.setCardActionBaseName("card/open-space/");
     }
 
     @Override

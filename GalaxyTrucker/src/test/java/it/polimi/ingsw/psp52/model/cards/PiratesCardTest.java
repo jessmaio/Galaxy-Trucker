@@ -35,7 +35,7 @@ class PiratesCardTest {
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
@@ -55,7 +55,7 @@ class PiratesCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        //inizzializzazione cannoni
+        //inizializzazione cannoni
         Cannon cannon1 = new Cannon("iconCannon", connectors, 1f, 0);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
         Cannon cannon2 = new Cannon("iconCannon", connectors, 1f, 0);

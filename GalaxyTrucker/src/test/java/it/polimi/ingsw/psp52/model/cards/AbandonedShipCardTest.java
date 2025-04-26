@@ -34,7 +34,7 @@ class AbandonedShipCardTest {
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
@@ -54,7 +54,7 @@ class AbandonedShipCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        //inizzializzazione cabine
+        //inizializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
 
@@ -76,7 +76,7 @@ class AbandonedShipCardTest {
         Cabin cabin5 = new Cabin("iconCabin", connectors, "Standard", 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
 
-        //inizzializzazione equipaggio sulla nave
+        //inizializzazione equipaggio sulla nave
         centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
         centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
         cabin1.addCrew(new Crew(CrewType.HUMAN), 0);

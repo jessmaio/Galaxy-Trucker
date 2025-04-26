@@ -43,7 +43,7 @@ class CombatZoneCardTest {
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
@@ -65,7 +65,7 @@ class CombatZoneCardTest {
 
         firepower = 1f;
 
-        //inizzializzazione cabine
+        //inizializzazione cabine
         Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
         Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
@@ -84,7 +84,7 @@ class CombatZoneCardTest {
         Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
-        //inizzializzazione equipaggio sulla nave (player 1 ha più equipaggio)
+        //inizializzazione equipaggio sulla nave (player 1 ha più equipaggio)
         centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
         centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
         cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
