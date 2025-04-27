@@ -187,7 +187,13 @@ public class GameController {
             }
         }
         game.getActivePlayers().clear();
-        game.getActivePlayers().addAll(game.getPlayers());
+        game.getActivePlayers().addAll(game.getPlayers().stream().filter(p->!p.hasAbandoned()).toList());
+        game.getAbandonedPlayers().forEach(p -> {
+            if(p.getPosition() != -1) {
+                game.getBoard().getPath()[p.getPosition()].setOccupied(false);
+                p.setPosition(-1);
+            }
+        });
         setPhaseHandlers();
     }
 

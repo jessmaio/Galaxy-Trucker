@@ -240,6 +240,7 @@ public class Game implements Serializable {
     }
 
     public void startAdventure() {
+        phase = GamePhase.ADVENTURE_IDLE;
         components = null;
 
         abandonedPlayers = new ArrayList<>();
