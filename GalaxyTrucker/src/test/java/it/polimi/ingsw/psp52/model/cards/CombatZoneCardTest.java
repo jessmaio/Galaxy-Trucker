@@ -11,6 +11,7 @@ import it.polimi.ingsw.psp52.model.resources.GoodType;
 import it.polimi.ingsw.psp52.model.Direction;
 
 
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,12 +1,11 @@
 package it.polimi.ingsw.psp52;
 
-import it.polimi.ingsw.psp52.controller.server.AccessController;
 import it.polimi.ingsw.psp52.view.server.ServerImpl;
 import it.polimi.ingsw.psp52.view.server.ServerRemoteInterface;
 import it.polimi.ingsw.psp52.view.server.SocketView;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.rmi.registry.LocateRegistry;
@@ -62,8 +61,8 @@ public class Server {
         while (running) {
             try {
                 Socket clientSocket = serverSocket.accept();
-                VirtualView virtualView = new SocketView(clientSocket);
-                virtualView.getDispatcher().registerAllHandlers(AccessController.getInstance().getDispatcher());
+                System.out.println("Accepted connection from " + clientSocket.getRemoteSocketAddress());
+                new SocketView(clientSocket);
             }
             catch (IOException e) {
                 throw new RuntimeException(e);
@@ -76,8 +75,9 @@ public class Server {
         ServerImpl serverImpl = new ServerImpl();
 
         try {
+            String localIP = InetAddress.getLocalHost().getHostAddress();
+            System.setProperty("java.rmi.server.hostname", localIP);
             ServerRemoteInterface stub = (ServerRemoteInterface) UnicastRemoteObject.exportObject(serverImpl, 0);
-
             LocateRegistry.createRegistry(rmiPort);
 
             Registry registry = LocateRegistry.getRegistry(rmiPort);

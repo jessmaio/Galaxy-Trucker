@@ -63,11 +63,11 @@ public class PlanetsCard extends Card {
             getGame().getController().nextGamePhase();
         }
         else {
-            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, String.class);
+            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, Void.class);
         }
     }
 
-    private Message<String> choosePlanet(VirtualView virtualView, Integer choice) {
+    private Message<Void> choosePlanet(VirtualView virtualView, Integer choice) {
         if (choice == null) {
             choice = -1;
         }
@@ -82,27 +82,27 @@ public class PlanetsCard extends Card {
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
-                    String.class);
-            return new Message<>(ServerMessageType.ACK, "");
+                    Void.class);
+            return new Message<>(ServerMessageType.ACK, null);
         }
         else {
             getGame().nextTurn();
             newTurnStart();
-            return new Message<>(ServerMessageType.ACK, "");
+            return new Message<>(ServerMessageType.ACK, null);
         }
     }
 
-    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
         getGame().changePosition(p, -flightDays);
         getGame().nextTurn();
         newTurnStart();
-        return new Message<>(ServerMessageType.ACK, "");
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
@@ -12,7 +13,7 @@ public class HomeController {
     private final MessageDispatcher homeDispatcher = new MessageDispatcher();
 
     private HomeController() {
-        homeDispatcher.registerHandler("play", this::play, Void.class, Game[].class);
+        homeDispatcher.registerHandler("play", this::play, Void.class, GameInfo[].class);
         homeDispatcher.registerHandler("info/rules", this::getRules, Void.class, String.class);
     }
 
@@ -24,13 +25,13 @@ public class HomeController {
         return homeDispatcher;
     }
 
-    public Message<Game[]> play(VirtualView virtualView, Void body) {
+    public Message<GameInfo[]> play(VirtualView virtualView, Void body) {
         if (virtualView.getUser() == null) {
             return null;
         }
         virtualView.getDispatcher().clearAll();
         virtualView.getDispatcher().registerAllHandlers(LobbiesController.getInstance().getDispatcher());
-        return virtualView.getDispatcher().handle(virtualView, new Message<>("games/list", null), GameLevel.class, Game[].class);
+        return virtualView.getDispatcher().handle(virtualView, new Message<>("games/list", null), GameLevel.class, GameInfo[].class);
     }
 
     public Message<String> getRules(VirtualView virtualView, Void body) {

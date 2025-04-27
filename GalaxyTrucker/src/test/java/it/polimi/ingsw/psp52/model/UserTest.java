@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,7 @@ class UserTest {
     @Test
     void testPasswordHash() throws NoSuchAlgorithmException {
         String password = "TestPassword";
-        assertEquals(generateHash(password), user.getCredentials().getPassword());
+        assertEquals(generateHash(password), user.getPassword());
     }
 
     @Test
@@ -29,14 +30,14 @@ class UserTest {
         String newPassword = "NewPassword";
 
         // Test for correct change
-        boolean result = user.getCredentials().changePassword(oldPassword, newPassword);
+        boolean result = user.changePassword(oldPassword, newPassword);
         assertTrue(result, "Password has changed");
-        assertEquals(generateHash(newPassword), user.getCredentials().getPassword(), "New password is correct");
+        assertEquals(generateHash(newPassword), user.getPassword(), "New password is correct");
 
         // Test for wrong change
-        result = user.getCredentials().changePassword(oldPassword, newPassword);
+        result = user.changePassword(oldPassword, newPassword);
         assertFalse(result, "Password hasn't changed");
-        assertEquals(generateHash(newPassword), user.getCredentials().getPassword(), "Still old password");
+        assertEquals(generateHash(newPassword), user.getPassword(), "Still old password");
     }
 
     // Different method should give the same hash
@@ -55,13 +56,13 @@ class UserTest {
 
     @Test
     void testGetNickname() {
-        assertEquals("TestUser", user.getCredentials().getNickname());
+        assertEquals("TestUser", user.getUsername());
     }
 
     @Test
     void testSetNickname() {
-        user.getCredentials().setNickname("NewNick");
-        assertEquals("NewNick", user.getCredentials().getNickname());
+        user.setUsername("NewNick");
+        assertEquals("NewNick", user.getUsername());
     }
 
 }

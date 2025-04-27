@@ -6,6 +6,6 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface ClientRemoteView extends Remote {
-    void pushMessage(String message) throws RemoteException;
+    Message<?> pushMessage(Message<?> message) throws RemoteException;
     void pullMessage(Message<?> message) throws RemoteException;
 }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.model.cards.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.util.generators.*;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

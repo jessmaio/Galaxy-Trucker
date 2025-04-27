@@ -52,12 +52,19 @@ public class AbandonedShipCard extends Card {
     @Override
     public void discover(Game game) {
         super.discover(game);
+        newTurnStart();
+    }
+
+    private void newTurnStart() {
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, String.class);
+            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
+        }
+        else {
+            getGame().getController().nextGamePhase();
         }
     }
 
-    private Message<String> chooseToTake(VirtualView virtualView, Boolean response) {
+    private Message<Void> chooseToTake(VirtualView virtualView, Boolean response) {
         if (response == null) {
             response = false;
         }
@@ -70,35 +77,30 @@ public class AbandonedShipCard extends Card {
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
-                    String.class
+                    Void.class
             );
-            return new Message<>(ServerMessageType.ACK, "");
+            return new Message<>(ServerMessageType.ACK, null);
         }
         else {
             virtualView.getDispatcher().clear(getCardActionBaseName());
             getGame().nextTurn();
-            if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, String.class);
-            }
-            else {
-                getGame().getController().nextGamePhase();
-            }
-            return new Message<>(ServerMessageType.ACK, "");
+            newTurnStart();
+            return new Message<>(ServerMessageType.ACK, null);
         }
     }
 
-    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
         virtualView.getDispatcher().clear(getCardActionBaseName());
         p.creditsTransaction(credits);
         getGame().changePosition(p, -flightDays);
         getGame().getController().nextGamePhase();
-        return new Message<>(ServerMessageType.ACK, "");
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

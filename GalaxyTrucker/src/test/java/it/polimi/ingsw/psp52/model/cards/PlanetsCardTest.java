@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.controller.server.GameController;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

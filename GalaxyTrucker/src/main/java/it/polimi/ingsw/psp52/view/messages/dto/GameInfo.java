@@ -10,18 +10,19 @@ public class GameInfo implements Serializable {
     private final GameLevel gameLevel;
     private final int playerCount;
 
-    public GameInfo(long gameId, String gameName, GameLevel gameLevel) {
-        this.gameId = gameId;
-        this.gameName = gameName;
-        this.gameLevel = gameLevel;
-        this.playerCount = 0;
-    }
-
     public GameInfo(long gameId, String gameName, GameLevel gameLevel, int playerCount) {
         this.gameId = gameId;
         this.gameName = gameName;
         this.gameLevel = gameLevel;
         this.playerCount = playerCount;
+    }
+
+    public GameInfo(long gameId, String gameName, GameLevel gameLevel) {
+        this(gameId, gameName, gameLevel, 0);
+    }
+
+    public GameInfo(String gameName, GameLevel gameLevel) {
+        this(0, gameName, gameLevel, 0);
     }
 
     public long getGameId() {

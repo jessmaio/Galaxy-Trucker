@@ -13,13 +13,19 @@ public class SocketView extends VirtualView {
     private final Object inputLock = new Object();
     private final Object outputLock = new Object();
 
+    private final Thread listenLoopThread;
+
     public SocketView(Socket socket) {
+        super();
         try {
             this.socket = socket;
-            this.inputStream = new ObjectInputStream(this.socket.getInputStream());
-            this.outputStream = new ObjectOutputStream(this.socket.getOutputStream());
+            this.outputStream = new ObjectOutputStream(socket.getOutputStream());
+            this.outputStream.flush();
+            this.inputStream = new ObjectInputStream(socket.getInputStream());
 
-            new Thread(this::listenLoop).start();
+
+            listenLoopThread = new Thread(this::listenLoop);
+            listenLoopThread.start();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -30,20 +36,26 @@ public class SocketView extends VirtualView {
             try {
                 Object read = inputStream.readObject();
                 return (Message<?>) read;
-            } catch (IOException | ClassNotFoundException | ClassCastException ignored) {
+            } catch (IOException | ClassNotFoundException | ClassCastException e) {
+                System.out.println("Exception while reading message: " + e);
                 return null;
             }
         }
     }
 
     private void listenLoop() {
-        while (true) {
+        boolean running = true;
+        while (running) {
             Message<?> message = receiveMessage();
             if (message != null) {
                 Message<?> response = handleMessage(message);
                 if (response != null) {
                     sendMessage(response);
                 }
+            }
+            else {
+                close();
+                running = false;
             }
         }
     }
@@ -61,7 +73,19 @@ public class SocketView extends VirtualView {
         }
     }
 
+    @Override
+    public void reset() {
+        try {
+            outputStream.reset();
+        }
+        catch (IOException e) {
+            // Do nothing
+        }
+    }
+
     public void close() {
+        System.out.println("Closing SocketView");
+        listenLoopThread.interrupt();
         try {
             inputStream.close();
         }

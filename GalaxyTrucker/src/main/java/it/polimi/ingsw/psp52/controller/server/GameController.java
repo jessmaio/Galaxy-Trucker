@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
+import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
@@ -42,6 +43,13 @@ public class GameController {
 
     public Game getGame() {
         return game;
+    }
+
+    public void notifyUpdate() {
+        game.getPlayers().parallelStream().forEach((p) -> {
+            p.getUser().getVirtualView().reset();
+            p.getUser().getVirtualView().sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAME_MODEL, "", game));
+        });
     }
 
     private synchronized Message<Game> startGame(VirtualView virtualView, Object body) {
@@ -84,7 +92,7 @@ public class GameController {
                 }
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
-                return new Message<>(ServerMessageType.ACK, "");
+                return new Message<>(ServerMessageType.ACK, null);
             }
         }
         return new Message<>(ServerMessageType.ACK, "false");
@@ -213,45 +221,45 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",
                             (virtualView, index) -> {
                                 if (game.takeComponent(virtualView.getUser().getPlayer(), index)) {
-                                    return new Message<>(ServerMessageType.ACK, "");
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Cannot take component");
+                                return new Message<>(ServerMessageType.ERROR, "Cannot take component", null);
                             }, Integer.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/return",
                             (virtualView, body) -> {
                                 if (game.returnComponent(virtualView.getUser().getPlayer())) {
-                                    return new Message<>(ServerMessageType.ACK, "");
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Cannot return component");
+                                return new Message<>(ServerMessageType.ERROR, "Cannot return component", null);
                             }, Void.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/reserve",
                             (virtualView, body) -> {
                                 if (virtualView.getUser().getPlayer().reserveComponent()) {
-                                    return new Message<>(ServerMessageType.ACK, "");
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Cannot reserve component");
+                                return new Message<>(ServerMessageType.ERROR, "Cannot reserve component", null);
                             }, Void.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/de-reserve",
                             (virtualView, index) -> {
                                 if (virtualView.getUser().getPlayer().takeReservedComponent(index)) {
-                                    return new Message<>(ServerMessageType.ACK, "");
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Cannot take reserved component");
+                                return new Message<>(ServerMessageType.ERROR, "Cannot take reserved component", null);
                             }, Integer.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/rotate",
                             (virtualView, direction) -> {
                                 if (virtualView.getUser().getPlayer().getHand() != null) {
                                     virtualView.getUser().getPlayer().getHand().rotate(direction);
-                                    return new Message<>(ServerMessageType.ACK, "");
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Cannot rotate component");
+                                return new Message<>(ServerMessageType.ERROR, "Cannot rotate component", null);
                             }, Direction.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/place",
                             (virtualView, position) -> {
                                 if (position == null || !virtualView.getUser().getPlayer().addComponent(position.row(), position.col())) {
-                                    return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position");
+                                    return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position", null);
                                 }
-                                return new Message<>(ServerMessageType.ACK, "");
+                                return new Message<>(ServerMessageType.ACK, null);
                             }, ComponentChoice.class, String.class);
 
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
@@ -275,7 +283,7 @@ public class GameController {
                                         return new Message<>(ServerMessageType.ACK, "true");
                                     }
                                 }
-                                return new Message<>(ServerMessageType.ERROR, "Error while discarding component");
+                                return new Message<>(ServerMessageType.ERROR, "Error while discarding component", null);
                             }, Integer[].class, String.class);
 
                     // Move to checkIntegrity

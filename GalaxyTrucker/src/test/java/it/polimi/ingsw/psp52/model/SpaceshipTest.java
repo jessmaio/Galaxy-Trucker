@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.model;
 
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.components.*;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

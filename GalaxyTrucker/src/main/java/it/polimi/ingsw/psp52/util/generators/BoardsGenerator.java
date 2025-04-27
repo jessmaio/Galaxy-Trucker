@@ -8,8 +8,8 @@ import java.util.Arrays;
 import java.util.EnumMap;
 
 public final class BoardsGenerator {
-    private static EnumMap<GameLevel, BoardPosition[]> boardPaths = new EnumMap<>(GameLevel.class);
-    private static EnumMap<GameLevel, BoardPosition[]> hourglassSlots = new EnumMap<>(GameLevel.class);
+    private static final EnumMap<GameLevel, BoardPosition[]> boardPaths = new EnumMap<>(GameLevel.class);
+    private static final EnumMap<GameLevel, BoardPosition[]> hourglassSlots = new EnumMap<>(GameLevel.class);
     static {
         boardPaths.put(GameLevel.FIRST_FLIGHT, new BoardPosition[]{
                 new BoardPosition(244, 98, 340),

@@ -1,0 +1,114 @@
+package it.polimi.ingsw.psp52.view.client.network;
+
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.Socket;
+
+public class ClientViewSocket extends ClientView {
+    private static final String defaultHost = "localhost";
+    private static final int defaultSocketPort = 54321;
+
+    private final Socket socket;
+    private final ObjectInputStream inputStream;
+    private final ObjectOutputStream outputStream;
+
+    private final Object inputLock = new Object();
+    private final Object outputLock = new Object();
+
+    private Message<?> syncMessage;
+
+    private final Object syncMessageLock = new Object();
+
+    public ClientViewSocket(String host, Integer port) {
+        try {
+            host = host == null ? defaultHost : host;
+            port = port == null ? defaultSocketPort : port;
+            if (port < 0 || port > 65535) {
+                throw new RuntimeException("Invalid TCP port number");
+            }
+            this.socket = new Socket(host, port);
+            this.outputStream = new ObjectOutputStream(socket.getOutputStream());
+            this.outputStream.flush();
+            this.inputStream = new ObjectInputStream(socket.getInputStream());
+
+            new Thread(this::listenLoop).start();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Message<?> sendMessage(Message<?> message) {
+        synchronized (outputLock) {
+            try {
+                outputStream.writeObject(message);
+                outputStream.flush();
+                synchronized (syncMessageLock) {
+                    while (syncMessage == null) {
+                        syncMessageLock.wait();
+                    }
+                    Message<?> response = syncMessage;
+                    syncMessage = null;
+                    return response;
+                }
+            } catch (IOException | InterruptedException e) {
+                return new Message<>(ServerMessageType.ERROR, "Error calling server: " + e.getMessage(), e.getMessage());
+            }
+        }
+    }
+
+    private Message<?> receiveMessage() {
+        synchronized (inputLock) {
+            try {
+                Object read = inputStream.readObject();
+                return (Message<?>) read;
+            } catch (IOException | ClassNotFoundException | ClassCastException ignored) {
+                return null;
+            }
+        }
+    }
+
+    private void listenLoop() {
+        while (true) {
+            Message<?> message = receiveMessage();
+            if (message != null) {
+                switch (message.getMode()) {
+                    case ASYNCHRONOUS -> receiveMessage(message);
+                    case SYNCHRONOUS -> {
+                        synchronized (syncMessageLock) {
+                            syncMessage = message;
+                            syncMessageLock.notify();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void close() {
+        try {
+            inputStream.close();
+        }
+        catch (IOException e) {
+            // Do nothing
+        }
+        try {
+            outputStream.close();
+        }
+        catch (IOException e) {
+            // Do nothing
+        }
+        try {
+            socket.close();
+        }
+        catch (IOException e) {
+            // Do nothing
+        }
+    }
+}

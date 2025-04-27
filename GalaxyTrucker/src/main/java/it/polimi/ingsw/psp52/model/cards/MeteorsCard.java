@@ -87,12 +87,12 @@ public class MeteorsCard extends Card {
                     "activate-components",
                     this::activateComponents,
                     ComponentChoice[].class,
-                    String.class);
+                    Void.class);
         }
         return new Message<>("dice", diceValues);
     }
 
-    private Message<String> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
+    private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (componentsChosen == null) {
@@ -102,16 +102,16 @@ public class MeteorsCard extends Card {
         for (ComponentChoice choice : componentsChosen) {
             if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
                     || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
-                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds", null);
             }
             Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return new Message<>(ServerMessageType.ERROR, "Component not found");
+                return new Message<>(ServerMessageType.ERROR, "Component not found", null);
             }
             ComponentVisitor cv = new CannonVisitor();
             ComponentVisitor sv = new ShieldVisitor();
             if (!(cv.visit(component) || sv.visit(component))) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield");
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield", null);
             }
             componentsToActivate.add(component);
             if (cv.visit(component)) {
@@ -123,7 +123,7 @@ public class MeteorsCard extends Card {
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
-            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
@@ -134,20 +134,20 @@ public class MeteorsCard extends Card {
                 "resources-transaction",
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
-                String.class);
-        return new Message<>(ServerMessageType.ACK, "");
+                Void.class);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
         if (meteorsThrown < 0 || meteorsThrown >= meteors.size()) {
-            return new Message<>(ServerMessageType.ERROR, "Can't perform this operation");
+            return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
         p.getController().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
@@ -177,12 +177,12 @@ public class MeteorsCard extends Card {
                     "activate-components",
                     this::activateComponents,
                     ComponentChoice[].class,
-                    String.class);
+                    Void.class);
         }
         else {
             getGame().resetTurn();
             newTurnStart();
         }
-        return new Message<>(ServerMessageType.ACK, "");
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

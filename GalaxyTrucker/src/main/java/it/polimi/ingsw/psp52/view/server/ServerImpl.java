@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.view.server;
 
-import it.polimi.ingsw.psp52.controller.server.AccessController;
 import it.polimi.ingsw.psp52.view.client.network.ClientRemoteView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
@@ -13,9 +12,8 @@ public class ServerImpl implements ServerRemoteInterface {
 
     @Override
     public void registerClient(ClientRemoteView client) throws RemoteException {
-        System.out.println("New client registered.");
+        System.out.println("New RMI client registered");
         RmiView rmiView = new RmiView(client);
-        rmiView.getDispatcher().registerAllHandlers(AccessController.getInstance().getDispatcher());
         clientViews.put(client, rmiView);
     }
 

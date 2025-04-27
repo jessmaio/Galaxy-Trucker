@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52;
 
+import it.polimi.ingsw.psp52.controller.client.ClientController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -19,7 +20,8 @@ public class Client extends Application {
     }
 
     public static void main(String[] args) {
-        if (runCLIFromArgs(args)) {
+        ClientController.getInstance().run(doRunCLI(args));
+        if (doRunCLI(args)) {
             runCLI(args);
         }
         else {
@@ -28,11 +30,10 @@ public class Client extends Application {
     }
 
     public static void runCLI(String[] args) {
-        System.out.println("Hello!");
-        System.exit(0);
+
     }
 
-    private static boolean runCLIFromArgs(String[] args) {
+    private static boolean doRunCLI(String[] args) {
         return Arrays.asList(args).contains("--cli");
     }
 }

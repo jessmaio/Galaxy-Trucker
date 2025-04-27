@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 
 import it.polimi.ingsw.psp52.model.components.CargoHold;
 
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

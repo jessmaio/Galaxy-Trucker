@@ -1,5 +1,7 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.util.HashUtil;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.io.Serializable;
@@ -7,28 +9,48 @@ import java.io.Serializable;
 public class User implements Serializable {
     private static long usersCreated = 0;
     private final long id;
-    private final UserCredentials credentials;
+    private String username;
+    private transient String password;
 
-    private Player player;
+    private transient Player player;
 
-    private VirtualView virtualView;
+    private transient VirtualView virtualView;
 
     public User(UserCredentials credentials) {
         this.id = usersCreated++;
-        this.credentials = credentials;
+        this.username = credentials.username();
+        this.password = HashUtil.getHash(credentials.password());
     }
 
-    private User(long id, UserCredentials credentials) {
+    private User(long id, String username, String password) {
         this.id = id;
-        this.credentials = credentials;
+        this.username = username;
+        this.password = password;
     }
 
     public long getId() {
         return id;
     }
 
-    public UserCredentials getCredentials() {
-        return credentials;
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        // TODO: check if other user has username
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public boolean changePassword(String oldPassword, String newPassword) {
+        if (password.equals(HashUtil.getHash(oldPassword))) {
+            this.password = HashUtil.getHash(newPassword);
+            return true;
+        }
+        return false;
     }
 
     public Player getPlayer() {
@@ -48,7 +70,7 @@ public class User implements Serializable {
     }
 
     public String toCSV() {
-        return id + "," + credentials.getNickname() + "," + credentials.getPassword();
+        return id + "," + username + "," + password;
     }
 
     public static User fromCSV(String line) {
@@ -58,8 +80,7 @@ public class User implements Serializable {
                 long id = Long.parseLong(fields[0]);
                 String nickname = fields[1];
                 String password = fields[2];
-                UserCredentials credentials = new UserCredentials(nickname, password);
-                return new User(id, credentials);
+                return new User(id, nickname, password);
             }
         }
         catch (Exception e) {

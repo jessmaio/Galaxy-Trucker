@@ -26,6 +26,8 @@ public class Game implements Serializable {
     private List<Player> turn;
     private Card discoveredCard;
 
+    private long serial;
+
     private transient GameController controller;
 
     public Game(String gameName, GameLevel level) {
@@ -35,6 +37,8 @@ public class Game implements Serializable {
         this.level = level;
         this.players = new ArrayList<>();
         this.activePlayers = new ArrayList<>();
+
+        this.serial = 0;
     }
 
     public long getGameId() {
@@ -64,11 +68,13 @@ public class Game implements Serializable {
     public void addPlayer(Player player) {
         if (players.size() < 4) {
             players.add(player);
+            updateSerial();
         }
     }
 
     public void removePlayer(Player player) {
         players.remove(player);
+        updateSerial();
     }
 
     public List<Player> getActivePlayers() {
@@ -102,11 +108,13 @@ public class Game implements Serializable {
     public void nextTurn() {
         if (!turn.isEmpty()) {
             turn.removeFirst();
+            updateSerial();
         }
     }
 
     public void resetTurn() {
         turn.addAll(activePlayers);
+        updateSerial();
     }
 
     public Card getDiscoveredCard() {
@@ -115,6 +123,7 @@ public class Game implements Serializable {
 
     public void setDiscoveredCard(Card discoveredCard) {
         this.discoveredCard = discoveredCard;
+        updateSerial();
     }
 
     public GameController getController() {
@@ -125,6 +134,15 @@ public class Game implements Serializable {
         if (this.controller == null) {
             this.controller = controller;
         }
+    }
+
+    public long getSerial() {
+        return serial;
+    }
+
+    public void updateSerial() {
+        serial++;
+        controller.notifyUpdate();
     }
 
     public void startBuilding() {
@@ -198,6 +216,8 @@ public class Game implements Serializable {
                 }
             }
         }
+
+        updateSerial();
     }
 
     public boolean takeComponent(Player player, int index) {
@@ -206,6 +226,7 @@ public class Game implements Serializable {
             component.discover();
             player.setHand(component);
             components[index] = null;
+            updateSerial();
             return true;
         }
         return false;
@@ -220,6 +241,7 @@ public class Game implements Serializable {
             if (firstFreeIndex < components.length) {
                 components[firstFreeIndex] = player.getHand();
                 player.setHand(null);
+                updateSerial();
                 return true;
             }
         }
@@ -234,6 +256,7 @@ public class Game implements Serializable {
         if (!board.getPath()[position].isOccupied()) {
             player.setPosition(position);
             board.getPath()[position].setOccupied(true);
+            updateSerial();
             return true;
         }
         return false;
@@ -300,6 +323,8 @@ public class Game implements Serializable {
                 crew.grant(player, crewToPlace.get(crewType));
             }
         }
+
+        updateSerial();
     }
 
     public void changePosition(Player player, int flightDays) {
@@ -310,6 +335,8 @@ public class Game implements Serializable {
             else {
                 decreasePosition(player, -flightDays);
             }
+
+            updateSerial();
         }
     }
 
@@ -378,6 +405,8 @@ public class Game implements Serializable {
             // Pay discarded components
             player.creditsTransaction(player.getDiscardPile().size() * board.getLostComponentPenalty());
         }
+
+        updateSerial();
 
         players.clear();
     }

@@ -83,17 +83,10 @@ public class SmugglersCard extends Card {
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        if (p.getController().getCannons().stream()
-                .noneMatch((c) -> c.getRequiredCharge() > 0)) {
-            // No double cannons present on the ship: no need to ask which to activate
-            resourcesTransactionCannons(p.getUser().getVirtualView(), null);
-        }
-        else {
-            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-        }
+        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Void.class);
     }
 
-    private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
+    private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
             cannonsChosen = new ComponentChoice[0];
@@ -102,15 +95,15 @@ public class SmugglersCard extends Card {
         for (ComponentChoice choice : cannonsChosen) {
             if (choice.row() < 0 || choice.row() >= p.getSpaceship().getTiles().length
                     || choice.col() < 0 || choice.col() >= p.getSpaceship().getTiles()[choice.row()].length) {
-                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds");
+                return new Message<>(ServerMessageType.ERROR, "Positions out of bounds", null);
             }
             Component component = p.getSpaceship().getTiles()[choice.row()][choice.col()].getComponent();
             if (component == null) {
-                return new Message<>(ServerMessageType.ERROR, "Component not found");
+                return new Message<>(ServerMessageType.ERROR, "Component not found", null);
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component is not a cannon");
+                return new Message<>(ServerMessageType.ERROR, "Component is not a cannon", null);
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
@@ -118,7 +111,7 @@ public class SmugglersCard extends Card {
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
-            return new Message<>(ServerMessageType.ERROR, "Not enough batteries");
+            return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
@@ -129,17 +122,17 @@ public class SmugglersCard extends Card {
                 "resources-transaction",
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
-                String.class);
-        return new Message<>(ServerMessageType.ACK, "");
+                Void.class);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<String> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
         double totalFirepower = p.getController().getCannons().stream().mapToDouble(c -> {
             if (c.isAlwaysActive() ||
@@ -166,8 +159,8 @@ public class SmugglersCard extends Card {
                     "resources-transaction",
                     this::resourcesTransactionGoods,
                     ResourceTransaction[].class,
-                    String.class);
-            return new Message<>(ServerMessageType.ACK, "");
+                    Void.class);
+            return new Message<>(ServerMessageType.ACK, null);
         }
         else {
             if (totalFirepower < requiredFirepower) {
@@ -177,26 +170,26 @@ public class SmugglersCard extends Card {
                         "resources-transaction",
                         this::resourcesTransactionGoods,
                         ResourceTransaction[].class,
-                        String.class);
-                return new Message<>(ServerMessageType.ACK, "");
+                        Void.class);
+                return new Message<>(ServerMessageType.ACK, null);
             }
             getGame().nextTurn();
             newTurnStart();
-            return new Message<>(ServerMessageType.ACK, "");
+            return new Message<>(ServerMessageType.ACK, null);
         }
     }
 
-    private Message<String> resourcesTransactionGoods(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransactionGoods(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
-            return new Message<>(ServerMessageType.ERROR, "Storing resources failed");
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().nextTurn();
         newTurnStart();
-        return new Message<>(ServerMessageType.ACK, "");
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

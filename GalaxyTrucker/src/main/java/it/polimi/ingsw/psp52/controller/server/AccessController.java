@@ -3,6 +3,8 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.HashUtil;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
@@ -46,47 +48,46 @@ public class AccessController {
         if (virtualView.getUser() == null) {
             synchronized (users) {
                 User user = users.stream()
-                        .filter((u) -> u.getCredentials().getNickname().equals(credentials.getNickname()) &&
-                                u.getCredentials().getPassword().equals(HashUtil.getHash(credentials.getPassword()))).findFirst().orElse(null);
-                if (user != null) {
+                        .filter((u) -> u.getUsername().equals(credentials.username()) &&
+                                u.getPassword().equals(HashUtil.getHash(credentials.password()))).findFirst().orElse(null);
+                if (user != null && user.getVirtualView() == null) {
                     virtualView.setUser(user);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
-                    // TODO: add server type
-                    return new Message<>("user", user);
+                    return new Message<>(ServerMessageType.USER, user);
+                }
+                else if (user != null && user.getVirtualView() != null) {
+                    return new Message<>(ServerMessageType.ERROR, "User is already connected", null);
                 }
                 else {
-                    // TODO: user with these credentials doesn't exist
-                    return null;
+                    return new Message<>(ServerMessageType.ERROR, "Wrong username or password", null);
                 }
             }
         }
         else {
-            return new Message<>("user", virtualView.getUser());
+            return new Message<>(ServerMessageType.USER, virtualView.getUser());
         }
     }
 
     public Message<User> signup(VirtualView virtualView, UserCredentials credentials) {
         if (virtualView.getUser() == null) {
             synchronized (users) {
-                if (users.stream().noneMatch(u -> u.getCredentials().getNickname().equals(credentials.getNickname()))) {
+                if (users.stream().noneMatch(u -> u.getUsername().equals(credentials.username()))) {
                     User user = new User(credentials);
                     users.add(user);
                     appendUserToFile(user);
                     virtualView.setUser(user);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
-                    // TODO: add server type
-                    return new Message<>("user", user);
+                    return new Message<>(ServerMessageType.USER, user);
                 }
                 else {
-                    // TODO: user with these credentials doesn't exist
-                    return null;
+                    return new Message<>(ServerMessageType.ERROR, "User with this username already exists", null);
                 }
             }
         }
         else {
-            return new Message<>("user", virtualView.getUser());
+            return new Message<>(ServerMessageType.USER, virtualView.getUser());
         }
     }
 

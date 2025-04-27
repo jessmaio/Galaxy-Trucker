@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller;
 
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
@@ -47,9 +48,9 @@ public class MessageDispatcher {
         }
 
         Object body = message.getBody();
-        if (!expectedRequestType.isInstance(body)) {
+        if (body != null && !expectedRequestType.isInstance(body)) {
             throw new ClassCastException("Invalid request body type: got " +
-                    (body != null ? body.getClass().getName() : "null") +
+                    body.getClass().getName() +
                     ", expected: " + expectedRequestType.getName());
         }
 
@@ -64,16 +65,12 @@ public class MessageDispatcher {
         TypedHandler<?, ?> handler = handlers.get(incoming.getType());
 
         if (handler == null) {
-            // TODO: tell client that's not a valid action
-            throw new IllegalArgumentException("Unknown message type: " + incoming.getType());
+            return new Message<>(ServerMessageType.ERROR, "Invalid action", null);
         }
 
         Object body = incoming.getBody();
-        if (!handler.requestType.isInstance(body)) {
-            // TODO: tell client there's been an error in the request
-            throw new ClassCastException("Invalid request body type for '" + incoming.getType() +
-                    "': expected " + handler.requestType.getName() +
-                    ", but got " + (body != null ? body.getClass().getName() : "null"));
+        if (body != null && !handler.requestType.isInstance(body)) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid request body type for this action", null);
         }
 
         @SuppressWarnings("unchecked")
