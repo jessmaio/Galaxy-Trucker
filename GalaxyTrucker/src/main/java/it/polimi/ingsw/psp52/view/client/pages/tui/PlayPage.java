@@ -4,7 +4,6 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 
 import java.util.HashMap;
 import java.util.Map;

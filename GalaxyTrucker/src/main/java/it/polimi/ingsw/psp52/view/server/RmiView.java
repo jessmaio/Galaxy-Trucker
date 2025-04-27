@@ -3,7 +3,6 @@ package it.polimi.ingsw.psp52.view.server;
 import it.polimi.ingsw.psp52.view.client.network.ClientRemoteView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
 
 public class RmiView extends VirtualView {
@@ -20,6 +19,7 @@ public class RmiView extends VirtualView {
             client.pullMessage(message);
             return true;
         } catch (RemoteException e) {
+            System.out.println("Exception while writing message: " + e);
             return false;
         }
     }

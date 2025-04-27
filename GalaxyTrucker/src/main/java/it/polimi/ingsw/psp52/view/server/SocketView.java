@@ -47,6 +47,7 @@ public class SocketView extends VirtualView {
         boolean running = true;
         while (running) {
             Message<?> message = receiveMessage();
+            System.out.println("Received message: " + message);
             if (message != null) {
                 Message<?> response = handleMessage(message);
                 if (response != null) {
@@ -68,6 +69,7 @@ public class SocketView extends VirtualView {
                 outputStream.flush();
                 return true;
             } catch (IOException e) {
+                System.out.println("Exception while writing message: " + e);
                 return false;
             }
         }

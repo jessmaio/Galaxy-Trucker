@@ -24,6 +24,7 @@ public class User implements Serializable {
 
     private User(long id, String username, String password) {
         this.id = id;
+        usersCreated = id + 1;
         this.username = username;
         this.password = password;
     }

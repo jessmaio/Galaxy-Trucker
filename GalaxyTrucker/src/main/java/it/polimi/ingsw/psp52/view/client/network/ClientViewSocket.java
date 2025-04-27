@@ -4,7 +4,6 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
@@ -78,7 +77,7 @@ public class ClientViewSocket extends ClientView {
             Message<?> message = receiveMessage();
             if (message != null) {
                 switch (message.getMode()) {
-                    case ASYNCHRONOUS -> receiveMessage(message);
+                    case ASYNCHRONOUS -> new Thread(() -> receiveMessage(message)).start();
                     case SYNCHRONOUS -> {
                         synchronized (syncMessageLock) {
                             syncMessage = message;

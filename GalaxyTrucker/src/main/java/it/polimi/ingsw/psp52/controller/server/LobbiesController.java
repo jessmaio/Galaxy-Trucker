@@ -62,6 +62,7 @@ public class LobbiesController {
                         !g.getActivePlayers().isEmpty() && g.getActivePlayers().size() < 4)
                 .map((g) -> new GameInfo(g.getGameId(), g.getGameName(), g.getLevel(), g.getPlayers().size()))
                 .toArray(GameInfo[]::new);
+        virtualView.reset();
         return new Message<>(ServerMessageType.GAMES, gamesInfo);
     }
 
@@ -141,9 +142,10 @@ public class LobbiesController {
 
     public synchronized void updateSerial() {
         updateSerial++;
-        views.parallelStream().forEach((v) -> v.sendMessage(
-                new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAMES_UPDATE, "", updateSerial)
-        ));
+        views.parallelStream().forEach((v) -> {
+            v.reset();
+            v.sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAMES_UPDATE, "", updateSerial));
+        });
     }
 
     /**

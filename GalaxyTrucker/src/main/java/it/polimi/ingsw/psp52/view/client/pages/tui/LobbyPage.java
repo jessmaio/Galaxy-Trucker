@@ -18,6 +18,8 @@ public class LobbyPage extends TUIPage {
 
     private final int gamesPerPage;
 
+    private int currentGamesUpdate;
+
     public LobbyPage() {
         super();
         allGames = new ArrayList<>();
@@ -26,6 +28,8 @@ public class LobbyPage extends TUIPage {
         commands.put("filter", this::filter);
         commands.put("join", this::join);
         commands.put("create", this:: create);
+
+        currentGamesUpdate = -1;
     }
 
     @Override
@@ -56,7 +60,22 @@ public class LobbyPage extends TUIPage {
     @Override
     public void forwardMessage(Message<?> message) {
         if (message.getType().equals(ServerMessageType.GAMES_UPDATE.name())) {
-            updateGames();
+            boolean update = true;
+            try {
+                Integer gamesUpdate = (Integer) message.getBody();
+                if (gamesUpdate > currentGamesUpdate) {
+                    currentGamesUpdate = gamesUpdate;
+                }
+                else {
+                    update = false;
+                }
+            }
+            catch (ClassCastException e) {
+                // Do nothing
+            }
+            if (update) {
+                updateGames();
+            }
         }
     }
 
