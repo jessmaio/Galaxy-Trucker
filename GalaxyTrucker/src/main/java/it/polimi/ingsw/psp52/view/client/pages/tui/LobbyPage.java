@@ -18,10 +18,6 @@ public class LobbyPage extends TUIPage {
 
     private final int gamesPerPage;
 
-    private Thread lobbiesUpdateThread;
-
-    private boolean changingPage;
-
     public LobbyPage() {
         super();
         allGames = new ArrayList<>();
@@ -30,8 +26,6 @@ public class LobbyPage extends TUIPage {
         commands.put("filter", this::filter);
         commands.put("join", this::join);
         commands.put("create", this:: create);
-
-        changingPage = false;
     }
 
     @Override
@@ -45,38 +39,49 @@ public class LobbyPage extends TUIPage {
                 ─────────────────────────────────────────────────────────────────────────
                 """, "ID", "Name", "Level", "Players"), 1, 1);
 
-        lobbiesUpdateThread = new Thread(this::updateGamesThread);
-        lobbiesUpdateThread.start();
+        if (params.containsKey("games")) {
+            try {
+                GameInfo[] games = (GameInfo[]) params.get("games");
+                synchronized (allGames) {
+                    allGames.addAll(Arrays.asList(games));
+                }
+                showGames();
+            }
+            catch (ClassCastException e) {
+                // Do nothing
+            }
+        }
     }
 
     @Override
     public void forwardMessage(Message<?> message) {
-
+        if (message.getType().equals(ServerMessageType.GAMES_UPDATE.name())) {
+            updateGames();
+        }
     }
 
     private boolean filter(String[] args) {
         if (args.length != 1) {
-            printCommandResult("SYNTAX: filter [ <filter> | clear ]");
+            printCommandResult("SYNTAX: filter [ <game_level> | clear ]");
             return false;
         }
         String filter = args[0];
         if (filter.equals("clear")) {
             levelFilter = null;
-            return true;
         }
         else {
             try {
                 levelFilter = GameLevel.valueOf(filter.toUpperCase());
-                if (!updateGames()) {
-                    printCommandResult("Error while updating games");
-                }
-                return false;
             } catch (IllegalArgumentException e) {
                 printCommandResult("Invalid filter. Options: clear, " + String.join(", ",
                         Arrays.stream(GameLevel.values()).map(Enum::name).toArray(String[]::new)));
                 return false;
             }
         }
+        if (!updateGames()) {
+            printCommandResult("Error while updating games");
+        }
+        return false;
     }
 
     private boolean join(String[] args) {
@@ -111,22 +116,20 @@ public class LobbyPage extends TUIPage {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("games/join", gameId));
         if (response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             Game game = (Game) response.getBody();
-            lobbiesUpdateThread.interrupt();
-            changingPage = true;
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             return true;
         }
         else {
-            printCommandResult(response.getDescription());
+            printCommandResult("Wrong message type: got " + response.getDescription());
             return false;
         }
     }
 
     private boolean create(String[] args) {
         if (args.length != 2) {
-            printCommandResult("SYNTAX: login <username> <password>");
+            printCommandResult("SYNTAX: create <game_name> <game_level>");
             return false;
         }
         String gameName = args[0];
@@ -143,28 +146,14 @@ public class LobbyPage extends TUIPage {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("games/new", gameInfo));
         if (response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             Game game = (Game) response.getBody();
-            lobbiesUpdateThread.interrupt();
-            changingPage = true;
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             return true;
         }
         else {
-            printCommandResult(response.getDescription());
+            printCommandResult("Wrong message type: got " + response.getDescription());
             return false;
-        }
-    }
-
-    private void updateGamesThread() {
-        try {
-            while (!changingPage) {
-                Thread.sleep(1000);
-                updateGames();
-            }
-        }
-        catch (InterruptedException e) {
-            // Graceful shutdown
         }
     }
 
@@ -190,6 +179,13 @@ public class LobbyPage extends TUIPage {
 
     private void showGames() {
         List<GameInfo> gamesOnPage;
+        int baseIndex = 7;
+        for (int i = 0; i < gamesPerPage * 2; i++) {
+            ConsoleUtils.saveCursorPosition();
+            ConsoleUtils.moveCursorTo(baseIndex + i, 1);
+            ConsoleUtils.clearLine();
+            ConsoleUtils.restoreCursorPosition();
+        }
         synchronized (allGames) {
             int maxPages = allGames.size() / gamesPerPage + 1;
             if (page > maxPages) {
@@ -199,7 +195,6 @@ public class LobbyPage extends TUIPage {
             int lastGameIndex = gamesPerPage * page;
             gamesOnPage = new ArrayList<>(allGames.subList(Math.max(0, firstGameIndex), Math.min(allGames.size(), lastGameIndex)));
         }
-        int baseIndex = 7;
         for (int i = 0; i < gamesOnPage.size(); i++) {
             GameInfo game = gamesOnPage.get(i);
             String gameInfo = String.format("""
@@ -207,7 +202,7 @@ public class LobbyPage extends TUIPage {
             ─────────────────────────────────────────────────────────────────────────
             """, game.getGameId(), game.getGameName(), game.getLevel().name().toLowerCase(), game.getPlayerCount());
             ConsoleUtils.saveCursorPosition();
-            ConsoleUtils.printTo(gameInfo, baseIndex + i * 2, 0);
+            ConsoleUtils.printTo(gameInfo, baseIndex + i * 2, 1);
             ConsoleUtils.restoreCursorPosition();
         }
     }

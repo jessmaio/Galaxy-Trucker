@@ -71,6 +71,12 @@ public class BeforeStartPage extends TUIPage {
         ConsoleUtils.printTo("Players", 4, 1);
         ConsoleUtils.restoreCursorPosition();
         int baseIndex = 6;
+        for (int i = 0; i < 4; i++) {
+            ConsoleUtils.saveCursorPosition();
+            ConsoleUtils.moveCursorTo(baseIndex + i, 1);
+            ConsoleUtils.clearLine();
+            ConsoleUtils.restoreCursorPosition();
+        }
         for (int i = 0; i < game.getPlayers().size(); i++) {
             Player player = game.getPlayers().get(i);
             ConsoleColor printColor = ConsoleColor.WHITE;

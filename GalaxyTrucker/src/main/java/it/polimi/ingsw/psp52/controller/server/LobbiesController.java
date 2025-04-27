@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
@@ -9,7 +10,9 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class LobbiesController {
     private final static LobbiesController instance = new LobbiesController();
@@ -18,10 +21,16 @@ public class LobbiesController {
 
     private final MessageDispatcher lobbiesDispatcher = new MessageDispatcher();
 
+    private long updateSerial;
+
+    private final Set<VirtualView> views = new HashSet<>();
+
     private LobbiesController() {
         lobbiesDispatcher.registerHandler("games/list", this::getGames, GameLevel.class, GameInfo[].class);
         lobbiesDispatcher.registerHandler("games/new", this::newGame, GameInfo.class, Game.class);
         lobbiesDispatcher.registerHandler("games/join", this::joinGame, Long.class, Game.class);
+
+        updateSerial = 0;
 
         // Thread to remove empty games
         new Thread(this::removeEmptyGames).start();
@@ -36,6 +45,8 @@ public class LobbiesController {
     }
 
     public Message<GameInfo[]> getGames(VirtualView virtualView, GameLevel level) {
+        // Adds view to "interested views"
+        views.add(virtualView);
         // Filtering for level
         List<Game> availableGames = new ArrayList<>();
         synchronized (games) {
@@ -79,7 +90,7 @@ public class LobbiesController {
         synchronized (games) {
             games.add(newGame);
         }
-
+        updateSerial();
         return new Message<>(ServerMessageType.GAME_MODEL, newGame);
     }
 
@@ -115,6 +126,7 @@ public class LobbiesController {
                     game.addPlayer(p);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(game.getController().getDispatcher());
+                    updateSerial();
                     return new Message<>(ServerMessageType.GAME_MODEL, game);
                 }
                 else {
@@ -125,6 +137,13 @@ public class LobbiesController {
                 return new Message<>(ServerMessageType.ERROR, "No game found", null);
             }
         }
+    }
+
+    public synchronized void updateSerial() {
+        updateSerial++;
+        views.parallelStream().forEach((v) -> v.sendMessage(
+                new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAMES_UPDATE, "", updateSerial)
+        ));
     }
 
     /**

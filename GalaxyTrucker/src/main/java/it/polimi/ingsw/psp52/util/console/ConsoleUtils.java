@@ -3,6 +3,8 @@ package it.polimi.ingsw.psp52.util.console;
 import java.io.*;
 
 public class ConsoleUtils {
+    private final static String OS_NAME = System.getProperty("os.name").toLowerCase();
+
     private final static PrintWriter writer;
 
     private static final char escCode = 0x1B;
@@ -17,13 +19,12 @@ public class ConsoleUtils {
         macOS only works with standard System.out
         Linux works both ways (console is better since it really clears the screen)
          */
-        String osName = System.getProperty("os.name");
         Console console = System.console();
-        if (!osName.contains("Mac OS") && console != null) {
-            writer = console.writer();
+        if (OS_NAME.contains("mac") || console == null) {
+            writer = new PrintWriter(new OutputStreamWriter(System.out), true);
         }
         else {
-            writer = new PrintWriter(new OutputStreamWriter(System.out), true);
+            writer = console.writer();
         }
     }
 
@@ -50,11 +51,21 @@ public class ConsoleUtils {
     }
 
     public synchronized static void saveCursorPosition() {
-        writer.printf("%c[s", escCode);
+        if (OS_NAME.contains("mac")) {
+            writer.printf("%c7", escCode);
+        }
+        else {
+            writer.printf("%c[s", escCode);
+        }
     }
 
     public synchronized static void restoreCursorPosition() {
-        writer.printf("%c[u", escCode);
+        if (OS_NAME.contains("mac")) {
+            writer.printf("%c8", escCode);
+        }
+        else {
+            writer.printf("%c[u", escCode);
+        }
     }
 
     public synchronized static void setColor(ConsoleColor color) {

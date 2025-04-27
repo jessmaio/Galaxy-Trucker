@@ -57,6 +57,7 @@ public class GameController {
                 game.getPlayers().size() > 1 &&
                 game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
             nextGamePhase();
+            LobbiesController.getInstance().updateSerial();
             return new Message<>("game", game);
         }
         return null;
@@ -78,9 +79,11 @@ public class GameController {
                             .getUser().getVirtualView()
                             .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
                 }
+                LobbiesController.getInstance().updateSerial();
+                return new Message<>(ServerMessageType.EXIT_GAME, "Out of game", null);
             }
         }
-        return new Message<>("exit", null);
+        return new Message<>(ServerMessageType.ERROR, "Can't exit from game", null);
     }
 
     private Message<String> placeRocket(VirtualView virtualView, Void body) {

@@ -3,6 +3,8 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,8 +31,12 @@ public class PlayPage extends TUIPage {
     }
 
     private boolean play(String[] args) {
-        ClientController.getInstance().getClientView().sendMessage(new Message<>("play", null));
-        ClientController.getInstance().getPagesManager().loadPage("lobby", new HashMap<>());
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("play", null));
+        Map<String, Object> params = new HashMap<>();
+        if (response.getType().equals(ServerMessageType.GAMES.name())) {
+            params.put("games", response.getBody());
+        }
+        ClientController.getInstance().getPagesManager().loadPage("lobby", params);
         return true;
     }
 

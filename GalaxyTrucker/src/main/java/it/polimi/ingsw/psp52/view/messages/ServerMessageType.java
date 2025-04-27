@@ -5,6 +5,8 @@ public enum ServerMessageType {
     ERROR,
     USER,
     GAMES,
+    GAMES_UPDATE,
     GAME_MODEL,
+    EXIT_GAME,
     PILE,
 }

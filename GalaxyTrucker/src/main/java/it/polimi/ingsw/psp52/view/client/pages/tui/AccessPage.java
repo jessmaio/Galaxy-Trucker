@@ -22,7 +22,7 @@ public class AccessPage extends TUIPage {
         ConsoleUtils.printTo("""
                 GALAXY TRUCKER
                 
-                Log in or create a new account
+                Log in or sign up
                 """, 1, 1);
     }
 
