@@ -57,7 +57,7 @@ public class Spaceship {
         for (int i = 0; i < tiles.length; i++) {
             for (int j = 0; j < tiles[i].length; j++) {
                 if (tiles[i][j].getComponent() != null) {
-                    copy.tiles[i][j].addComponent(tiles, tiles[i][j].getComponent(), true);
+                    copy.tiles[i][j].addComponent(tiles, tiles[i][j].getComponent().copy(), true);
                 }
             }
         }
