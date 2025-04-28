@@ -49,14 +49,7 @@ public class OpenSpaceCard extends Card {
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        if (p.getController().getEngines().stream()
-                .noneMatch((e) -> e.getRequiredCharge() > 0)) {
-            // No double engines present on the ship: no need to ask which to activate
-            resourcesTransaction(p.getUser().getVirtualView(), null);
-        }
-        else {
-            registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
-        }
+        registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
     }
 
     private Message<String> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {

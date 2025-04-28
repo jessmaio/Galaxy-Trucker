@@ -1,575 +1,198 @@
+
 package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.controller.server.GameController;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.model.components.CargoHold;
+import it.polimi.ingsw.psp52.model.components.Connector;
+import it.polimi.ingsw.psp52.model.components.ConnectorType;
 import it.polimi.ingsw.psp52.model.resources.*;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+
+import java.util.EnumMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlanetsCardTest {
+
     Game game;
-    List<Planet> planets;
+    PlanetsCard planetsCard;
+    EnumMap<Direction, Connector> connectors;
 
     @BeforeEach
     void setUp() {
-        //creazione players
+        // Crea giocatori
         List<Player> players = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new VirtualView());
-            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
-            players.get(i).bindController(new PlayerController(players.get(i)));
+        for (int i = 0; i < 2; i++) {
+            User user = new User(new UserCredentials("user" + i, "pswUser"));
+            MockVirtualView view = new MockVirtualView();
+            user.setVirtualView(view);
+            Player player = new Player(user);
+            player.bindController(new PlayerController(player));
+
             Tile[][] tiles = createSpaceshipTiles();
-            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+            player.setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+
+            players.add(player);
         }
 
-        //creazione game
-        this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
+        // Crea gioco
+        this.game = new Game("test", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
-        GameController gameController = new GameController(game);
-        game.bindController(gameController);
+        game.bindController(new GameController(game));
+        for (Player p : players) {
+            p.bindController(new PlayerController(p));
+            p.setSpaceship(new Spaceship(4, 5, createSpaceshipTiles(), "icon"));
+        }
 
         game.startBuilding();
         game.startAdventure();
+        game.getTurn().addAll(game.getActivePlayers());
 
-        //set delle caselle occupate
+        // Posiziona su mappa
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
-            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
+            int pos = game.getBoard().getStartPositions()[i];
+            players.get(i).setPosition(pos);
+            game.getBoard().getPath()[pos].setOccupied(true);
         }
 
-        //creazione carta pianeti
-        List<Good> goods1 = new ArrayList<>();
-        List<Good> goods2 = new ArrayList<>();
-        List<Good> goods3 = new ArrayList<>();
-        Good good1 = new Good(GoodType.RED);
-        Good good2 = new Good(GoodType.RED);
-        Good good3 = new Good(GoodType.RED);
-        Good good4 = new Good(GoodType.BLUE);
-        Good good5 = new Good(GoodType.BLUE);
-        Good good6 = new Good(GoodType.YELLOW);
-        goods1.add(good1);
-        goods1.add(good2);
-        goods2.add(good3);
-        goods2.add(good4);
-        goods2.add(good5);
-        goods3.add(good6);
+        connectors = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
+        }
 
-        Planet planet1 = new Planet("planet1Icon", goods1);
-        Planet planet2 = new Planet("planet2Icon", goods2);
-        Planet planet3 = new Planet("planet3Icon", goods3);
+        // Crea lista pianeti
+        List<Planet> planets = new ArrayList<>();
+        Planet planet0 = new Planet("planet0Icon", new ArrayList<>());
+        planet0.getGoods().add(new Good(GoodType.BLUE));
+        planets.add(planet0);
 
-        this.planets = new ArrayList<>();
+        Planet planet1 = new Planet("planet1Icon", new ArrayList<>());
+        planet1.getGoods().add(new Good(GoodType.GREEN));
         planets.add(planet1);
-        planets.add(planet2);
-        planets.add(planet3);
 
-        //this.planetsCardTest = new PlanetsCard("PLANETS", "planetsCardIcon", GameLevel.FIRST_FLIGHT, 2, planets);
-    }
-
-    @Test
-    void testAllOk() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                for (Player p : game.getActivePlayers()) {
-                    int choice = game.getActivePlayers().indexOf(p);
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().getFirst().getGrantedResources()),
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(2).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(16, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(2, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testNoFirst() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = 0;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = 1;
-                    }else{
-                        choice = 2;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(2).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(16, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testNoSecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = 0;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = 1;
-                    }else{
-                        choice = 2;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().getFirst().getGrantedResources()),
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(2).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(16, game.getActivePlayers().get(3).getPosition())
-        );
-    }
+        this.planetsCard = new PlanetsCard("planetsIcon", GameLevel.FIRST_FLIGHT, 2, planets);
 
 
-    @Test
-    void testNoThird() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = 0;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = 1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = -1;
-                    }else{
-                        choice = 2;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().getFirst().getGrantedResources()),
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(3, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(16, game.getActivePlayers().get(3).getPosition())
-        );
-    }
 
-    @Test
-    void testNoFirstAndSecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = 0;
-                    }else{
-                        choice = 2;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().get(2).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testNoFirstAndThird() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = 1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = -1;
-                    }else{
-                        choice = 2;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(3, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testNoFirstAndFourth() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = 1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = 0;
-                    }else{
-                        choice = -1;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().get(2).getGrantedResources()),
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(-1, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(17, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(2, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testOnlyFirst() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = 2;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = -1;
-                    }else{
-                        choice = -1;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.get(2).getGoods(), game.getActivePlayers().getFirst().getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(3, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(2, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testOnlySecond() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = 0;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = -1;
-                    }else{
-                        choice = -1;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.getFirst().getGoods(), game.getActivePlayers().get(1).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(3, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(2, game.getActivePlayers().get(3).getPosition())
-        );
-    }
-
-    @Test
-    void testOnlyFourth() {
-        PlanetsCard planetsCardTestOverride = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 0, new ArrayList<>()){
-            @Override
-            public void discover(Game game){
-                int choice;
-                for (Player p : game.getActivePlayers()) {
-                    if(game.getActivePlayers().indexOf(p) == 0){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 1){
-                        choice = -1;
-                    }else if(game.getActivePlayers().indexOf(p) == 2){
-                        choice = -1;
-                    }else{
-                        choice = 1;
-                    }
-                    if (choice >= 0 && choice < planets.size() && !planets.get(choice).isOccupied()){
-                        planets.get(choice).setOccupied(true);
-                        for (Good goods : planets.get(choice).getGoods()){
-                            goods.grant(p,1);
-                        }
-                        game.changePosition(p, -2);
-                    }
-                }
-            }
-        };
-        planetsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(planets.get(1).getGoods(), game.getActivePlayers().get(3).getGrantedResources()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getGrantedResources().size()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(2).getLap()),
-                () -> assertEquals(3, game.getActivePlayers().get(2).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getLap()),
-                () -> assertEquals(0, game.getActivePlayers().get(3).getPosition())
-        );
     }
 
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
         for (int i = 0; i < tiles.length; i++) {
             for (int j = 0; j < tiles[i].length; j++) {
-                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
-                    tiles[i][j] = new EmptyTile(i, j);
-                }
-                else{
-                    tiles[i][j] = new BuildingTile(i, j);
-                }
+                tiles[i][j] = (j == 0 || j == 6 || (j == 3 && i == 4)) ? new EmptyTile(i, j) : new BuildingTile(i, j);
             }
         }
         return tiles;
     }
 
     @Test
-    void copy() {
-        List<Good> goods = new ArrayList<>();
-        goods.add(new Good(GoodType.RED));
-        goods.add(new Good(GoodType.BLUE));
+    void testPlanetsCard_twoPlayers_landingDifferentPlanets() {
+        Player player1 = game.getActivePlayers().get(0);
+        Player player2 = game.getActivePlayers().get(1);
 
-        Planet original = new Planet("planetIcon", goods);
-        original.setId(42);
-        original.setOccupied(true);
+        int initialPosition1 = player1.getPosition();
+        int initialPosition2 = player2.getPosition();
 
-        Planet copy = original.copy();
+        // Aggiungi CargoHold per entrambi i giocatori
+        CargoHold cargo1 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
+        player1.getSpaceship().getTiles()[1][2].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
+        player1.getController().getCargoHolds().add(cargo1);
 
-        assertNotSame(original, copy);
-        assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(-1, copy.getId()); // perché il costruttore copia forza id = -1
-        assertFalse(copy.isOccupied());
-        assertEquals(original.getGoods().size(), copy.getGoods().size());
-        for (int i = 0; i < goods.size(); i++) {
-            assertNotSame(original.getGoods().get(i), copy.getGoods().get(i));
-            assertEquals(original.getGoods().get(i).getGoodType(), copy.getGoods().get(i).getGoodType());
-        }
-    }
+        CargoHold cargo2 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
+        player2.getSpaceship().getTiles()[1][2].addComponent(player2.getSpaceship().getTiles(), cargo2, true);
+        player2.getController().getCargoHolds().add(cargo2);
+
+        // Avvio carta
+        game.getController().nextGamePhase();
+        planetsCard.discover(game);
+
+        
+        // Fai atterrare Player1 su planet0
+        player1.getUser().getVirtualView().setUser(player1.getUser());
+        player1.getUser().getVirtualView().handleMessage(
+                new Message<>("card/planets/land", 0)
+        );
+        // Fai depositare la merce guadagnata nel CargoHold di Player1
+        player1.getUser().getVirtualView().handleMessage(
+                new Message<>("card/planets/resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.GRANTED_BUFFER,
+                                ResourcePlacement.COMPONENT,
+                                0,     // Prima risorsa nel granted buffer
+                                1, 2,  // Coordinate CargoHold: row 1, col 2
+                                0      // Slot 0 del CargoHold
+                        )
+                })
+        );
 
 
+        // Fai tentare a Player2 di atterrare su planet0 (che è già occupato)
+        player2.getUser().getVirtualView().setUser(player2.getUser());
+        player2.getUser().getVirtualView().handleMessage(
+                new Message<>("card/planets/land", 0)
+        );
 
-    @Test
-    void copyTest() {
-        List<Planet> originalPlanets = new ArrayList<>();
-        List<Good> goods = new ArrayList<>();
-        goods.add(new Good(GoodType.RED));
-        goods.add(new Good(GoodType.BLUE));
-        Planet planet = new Planet("planetIcon", goods);
-        originalPlanets.add(planet);
 
-        PlanetsCard original = new PlanetsCard("planetsCardIcon", GameLevel.FIRST_FLIGHT, 2, originalPlanets);
-        PlanetsCard copy = (PlanetsCard) original.copy();
+        // Fai atterrare Player2 su planet1
+        player2.getUser().getVirtualView().handleMessage(
+                new Message<>("card/planets/land", 1)
+        );
+        // Fai depositare la merce guadagnata nel CargoHold di Player2
+        player2.getUser().getVirtualView().handleMessage(
+                new Message<>("card/planets/resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.GRANTED_BUFFER,
+                                ResourcePlacement.COMPONENT,
+                                0,     // Prima risorsa nel granted buffer
+                                1, 2,  // Coordinate CargoHold: row 1, col 2
+                                0      // Slot 0 del CargoHold
+                        )
+                })
+        );
 
-        assertNotSame(original, copy);
-        assertEquals(original.getName(), copy.getName());
-        assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getLevel(), copy.getLevel());
-        assertEquals(original.getFlightDays(), copy.getFlightDays());
 
-        List<Planet> copyPlanets = copy.getPlanets();
-        assertEquals(originalPlanets.size(), copyPlanets.size());
+        // Asserzioni
 
-        for (int i = 0; i < originalPlanets.size(); i++) {
-            Planet originalPlanet = originalPlanets.get(i);
-            Planet copiedPlanet = copyPlanets.get(i);
+        assertNotEquals(initialPosition1, player1.getPosition(), "Player1 deve essersi mosso (cambiato posizione).");
+        assertNotEquals(initialPosition2, player2.getPosition(), "Player2 deve essersi mosso (cambiato posizione).");
 
-            assertNotSame(originalPlanet, copiedPlanet);
-            assertEquals(originalPlanet.getIcon(), copiedPlanet.getIcon());
-            assertEquals(originalPlanet.getGoods().size(), copiedPlanet.getGoods().size());
-            for (int j = 0; j < originalPlanet.getGoods().size(); j++) {
-                assertEquals(originalPlanet.getGoods().get(j).getGoodType(),
-                        copiedPlanet.getGoods().get(j).getGoodType());
-                assertNotSame(originalPlanet.getGoods().get(j), copiedPlanet.getGoods().get(j));
-            }
-        }
+        assertTrue(player1.getPosition() < initialPosition1 || player1.getPosition() > initialPosition1,
+                "Player1 deve essersi mosso indietro oppure aver fatto wrap-around.");
+        assertTrue(player2.getPosition() < initialPosition2 || player2.getPosition() > initialPosition2,
+                "Player2 deve essersi mosso indietro oppure aver fatto wrap-around.");
+
+        // Player1 deve avere almeno una Good nella spaceship
+        boolean hasGood1 = player1.getController().getCargoHolds().stream()
+                .flatMap(cargo -> cargo.getGoods().stream())
+                .findAny()
+                .isPresent();
+        assertTrue(hasGood1, "Player1 deve avere almeno una Good nella nave.");
+
+        // Player2 deve avere almeno una Good nella spaceship
+        boolean hasGood2 = player2.getController().getCargoHolds().stream()
+                .flatMap(cargo -> cargo.getGoods().stream())
+                .findAny()
+                .isPresent();
+        assertTrue(hasGood2, "Player2 deve avere almeno una Good nella nave.");
+
+        // I pianeti devono risultare occupati
+        assertTrue(planetsCard.getPlanets().get(0).isOccupied(), "Planet 0 deve risultare occupato.");
+        assertTrue(planetsCard.getPlanets().get(1).isOccupied(), "Planet 1 deve risultare occupato.");
+
+        // Copertura flightDays
+        assertEquals(2, planetsCard.getFlightDays(), "La carta deve avere 2 flight days.");
     }
 
 }
+

@@ -76,7 +76,19 @@ public class SmugglersCard extends Card {
         newTurnStart();
     }
 
+
     private void newTurnStart() {
+        cannonsToActivate.clear();
+        if (getGame().getTurn().isEmpty()) {
+            getGame().getController().nextGamePhase();
+            return;
+        }
+        Player p = getGame().getTurn().getFirst();
+        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
+
+    }
+
+    /*private void newTurnStart() {
         cannonsToActivate.clear();
         if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
@@ -91,7 +103,7 @@ public class SmugglersCard extends Card {
         else {
             registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
         }
-    }
+    }*/
 
     private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();

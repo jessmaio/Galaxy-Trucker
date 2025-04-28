@@ -68,8 +68,8 @@ public class AbandonedStationCard extends Card {
         }
         Crew crew = new Crew(CrewType.ANY);
         Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         if (response && crew.count(p) >= crewRequired) {
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             for (Good g : goods){
                 g.grant(p,1);
             }
