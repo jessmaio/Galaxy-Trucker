@@ -21,7 +21,7 @@ public abstract class TUIPage implements Page {
 
     public void render(Map<String, Object> params) {
         ConsoleUtils.saveCursorPosition();
-        for (int i = 1; i < ConsoleUtils.getHeight() - 2; i++) {
+        for (int i = 1; i <= ConsoleUtils.getHeight() - 2; i++) {
             ConsoleUtils.moveCursorTo(i, 1);
             ConsoleUtils.clearLine();
         }

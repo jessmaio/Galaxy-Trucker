@@ -244,7 +244,7 @@ public class ShipBuildPage extends TUIPage {
             else {
                 pageNumberRep = new ConsoleString(String.valueOf(i), ConsoleColor.WHITE);
             }
-            ConsoleUtils.printTo(pageNumberRep, 22, startPagePrintIndex + i * 2);
+            ConsoleUtils.printTo(pageNumberRep, 21, startPagePrintIndex + i * 2);
             ConsoleUtils.restoreCursorPosition();
         }
     }
