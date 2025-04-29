@@ -50,7 +50,7 @@ public class ClientViewRmi extends ClientView implements ClientRemoteView {
 
     @Override
     public void pullMessage(Message<?> message) throws RemoteException {
-        receiveMessage(message);
+        new Thread(() -> receiveMessage(message)).start();
     }
 
     @Override
