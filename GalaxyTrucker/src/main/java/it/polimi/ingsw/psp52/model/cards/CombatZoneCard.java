@@ -13,9 +13,7 @@ import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class CombatZoneCard extends Card {
     private final int flightDays;
@@ -86,57 +84,42 @@ public class CombatZoneCard extends Card {
         cannonsToActivate.clear();
         enginesToActivate.clear();
         shieldsToActivate.clear();
-        if (!(cardLine == 0 || getGame().getTurn().isEmpty())) {
-            // Do nothing
-        }
-        else if (cardLine < 3) {
-            cardLine++;
-            getGame().resetTurn();
-        }
-        else {
+
+        if (cardLine >= 3 && getGame().getTurn().isEmpty()) {
+            // Se ho finito le linee o non ho più giocatori, avanza la fase
             getGame().getController().nextGamePhase();
             return;
         }
+
+        if (cardLine < 3) {
+            cardLine++;
+            getGame().resetTurn();
+        }
+
+        if (getGame().getTurn().isEmpty()) {
+            // Non ci sono giocatori attivi → termino la carta
+            getGame().getController().nextGamePhase();
+            return;
+        }
+
+        Player current = getGame().getTurn().getFirst();
         switch (cardLine) {
             case 1 -> {
                 switch (getLevel()) {
                     case FIRST_FLIGHT, ONE -> crewCriterion();
                     case TWO -> {
-                        Player p = getGame().getTurn().getFirst();
-                        if (p.getController().getCannons().stream()
-                                .noneMatch((c) -> c.getRequiredCharge() > 0)) {
-                            // No double cannons present on the ship: no need to ask which to activate
-                            resourcesTransactionCannons(p.getUser().getVirtualView(), null);
-                        }
-                        else {
-                            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-                        }
+                        registerAction(current, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
                     }
                 }
             }
             case 2 -> {
-                Player p = getGame().getTurn().getFirst();
-                if (p.getController().getEngines().stream()
-                        .noneMatch((e) -> e.getRequiredCharge() > 0)) {
-                    // No double engines present on the ship: no need to ask which to activate
-                    resourcesTransactionEngines(p.getUser().getVirtualView(), null);
-                }
-                else {
-                    registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
-                }
+                registerAction(current, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
+
             }
             case 3 -> {
                 switch (getLevel()) {
                     case FIRST_FLIGHT, ONE -> {
-                        Player p = getGame().getTurn().getFirst();
-                        if (p.getController().getCannons().stream()
-                                .noneMatch((c) -> c.getRequiredCharge() > 0)) {
-                            // No double cannons present on the ship: no need to ask which to activate
-                            resourcesTransactionCannons(p.getUser().getVirtualView(), null);
-                        }
-                        else {
-                            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-                        }
+                        registerAction(current, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
                     }
                     case TWO -> crewCriterion();
                 }
@@ -146,10 +129,11 @@ public class CombatZoneCard extends Card {
 
     private void crewCriterion() {
         Crew crew = new Crew(CrewType.ANY);
+        Deque<Player> playersQueue = new ArrayDeque<>(getGame().getTurn());
         Player target = null;
         int min = Integer.MAX_VALUE;
-        while (getGame().getTurn().getFirst() != null) {
-            Player p = getGame().getTurn().getFirst();
+        while (!playersQueue.isEmpty()) {
+            Player p = playersQueue.pollFirst();
             int amount = crew.count(p);
             if (amount < min) {
                 target = p;
@@ -162,7 +146,7 @@ public class CombatZoneCard extends Card {
                 case FIRST_FLIGHT, ONE -> {
                     removeFlightDays(getGame(), target);
                     getGame().resetTurn();
-                    newTurnStart();
+                    //newTurnStart();
                 }
                 case TWO -> fireShots(target);
             }
@@ -383,7 +367,7 @@ public class CombatZoneCard extends Card {
 
     private void fireShots(Player p) {
         shotsFired = 0;
-        registerAction(p, "throw-dice", this::throwDice, Void.class, Integer[].class);
+        registerAction(p, "throw-dice", this::throwDice, Object.class, Integer[].class);
     }
 
     private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
@@ -480,7 +464,7 @@ public class CombatZoneCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Object.class, Integer[].class);
             }
         }
         else {

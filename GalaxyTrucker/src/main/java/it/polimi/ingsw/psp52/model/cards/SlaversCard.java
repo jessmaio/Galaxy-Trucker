@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class SlaversCards extends Card {
+public class SlaversCard extends Card {
     private final int flightDays;
     private final int requiredFirepower;
     private final int credits;
@@ -24,7 +24,7 @@ public class SlaversCards extends Card {
 
     private transient final List<Cannon> cannonsToActivate = new ArrayList<>();
 
-    public SlaversCards(String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, int crewLost) {
+    public SlaversCard(String icon, GameLevel level, int flightDays, int requiredFirepower, int credits, int crewLost) {
         super("Slavers", icon, level);
         this.flightDays = flightDays;
         this.requiredFirepower = requiredFirepower;
@@ -34,7 +34,7 @@ public class SlaversCards extends Card {
         this.setCardActionBaseName("card/slavers/");
     }
 
-    private SlaversCards(SlaversCards card) {
+    private SlaversCard(SlaversCard card) {
         super(card);
         this.flightDays = card.flightDays;
         this.requiredFirepower = card.requiredFirepower;
@@ -47,7 +47,7 @@ public class SlaversCards extends Card {
 
     @Override
     public Card copy() {
-        return new SlaversCards(this);
+        return new SlaversCard(this);
     }
 
     public int getFlightDays() {
@@ -79,14 +79,7 @@ public class SlaversCards extends Card {
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        if (p.getController().getCannons().stream()
-                .noneMatch((c) -> c.getRequiredCharge() > 0)) {
-            // No double cannons present on the ship: no need to ask which to activate
-            resourcesTransactionCannons(p.getUser().getVirtualView(), null);
-        }
-        else {
-            registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-        }
+        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
     }
 
     private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {

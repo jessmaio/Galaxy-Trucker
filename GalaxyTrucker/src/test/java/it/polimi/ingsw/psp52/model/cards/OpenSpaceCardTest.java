@@ -1,4 +1,3 @@
-
 package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.controller.server.GameController;
@@ -153,6 +152,7 @@ class OpenSpaceCardTest {
                                 0,                                   // Slot 0 nella BatteryUnit
                                 1, 2, 0                              // Coordinate BatteryUnit (row=1, col=2)
                         )
+
                 })
         );
 

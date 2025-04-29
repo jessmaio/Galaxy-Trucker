@@ -73,7 +73,7 @@ public class Good extends Resource {
 
         List<Good> goods = player.getController().getCargoHolds().stream()
                 .flatMap(ch -> ch.getGoods().stream())
-                .sorted(Comparator.comparingInt(g -> g.getGoodType().getValue()))
+                .sorted((g1, g2) -> Integer.compare(g2.getGoodType().getValue(), g1.getGoodType().getValue()))
                 .toList();
 
         int limit = Math.min(quantity, goods.size());

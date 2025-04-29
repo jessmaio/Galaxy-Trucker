@@ -114,8 +114,11 @@ public class PlayerController {
                 }
             }
         }
-        if (!actuallyRevokedResources.containsAll(revokedResources)) {
-            return false;
+        for (Resource resource : revokedResources) {
+            if (actuallyRevokedResources.contains(resource)) {
+                actuallyRevokedResources.remove(resource);
+            }
+            else return false;
         }
         grantedResources.clear();
         revokedResources.clear();

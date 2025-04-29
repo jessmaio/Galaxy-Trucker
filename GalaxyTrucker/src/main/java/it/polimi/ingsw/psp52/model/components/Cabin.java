@@ -32,7 +32,7 @@ public class Cabin extends Component {
         this.cabinType = cabin.cabinType;
         this.housingSpace = cabin.housingSpace;
         this.crew = new Crew[2];
-        this.canHouse = new HashSet<>(cabin.canHouse); // MOdifica fatta
+        this.canHouse = new HashSet<>(cabin.canHouse);
     }
 
     @Override
