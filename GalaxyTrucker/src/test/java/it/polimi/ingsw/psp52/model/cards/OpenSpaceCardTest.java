@@ -53,10 +53,10 @@ class OpenSpaceCardTest {
         GameController gameController = new GameController(game);
         game.bindController(gameController);
 
-        for (Player p : players) {
+        /*for (Player p : players) {
             p.bindController(new PlayerController(p));
             p.setSpaceship(new Spaceship(4,5, createSpaceshipTiles(), "icon"));
-        }
+        }*/
 
         game.startBuilding();
         game.startAdventure();

@@ -45,10 +45,10 @@ class SmugglersCardTest {
         game.getPlayers().addAll(players);
         game.bindController(new GameController(game));
 
-        for (Player p : players) {
+        /*for (Player p : players) {
             p.bindController(new PlayerController(p));
             p.setSpaceship(new Spaceship(4, 5, createSpaceshipTiles(), "icon"));
-        }
+        }*/
 
         game.startBuilding();
         game.startAdventure();

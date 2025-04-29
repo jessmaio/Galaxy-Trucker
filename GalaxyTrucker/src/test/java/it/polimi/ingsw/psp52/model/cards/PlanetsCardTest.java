@@ -49,10 +49,10 @@ class PlanetsCardTest {
         this.game = new Game("test", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         game.bindController(new GameController(game));
-        for (Player p : players) {
+        /*for (Player p : players) {
             p.bindController(new PlayerController(p));
             p.setSpaceship(new Spaceship(4, 5, createSpaceshipTiles(), "icon"));
-        }
+        }*/
 
         game.startBuilding();
         game.startAdventure();
