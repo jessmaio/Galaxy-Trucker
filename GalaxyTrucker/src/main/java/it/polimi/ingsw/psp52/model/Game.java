@@ -217,6 +217,8 @@ public class Game implements Serializable {
             }
         }
 
+        board = BoardsGenerator.generateBoard(level);
+
         updateSerial();
     }
 
@@ -280,8 +282,6 @@ public class Game implements Serializable {
                 goods.add(new Good(type));
             }
         }
-
-        board = BoardsGenerator.generateBoard(level);
 
         turn = activePlayers;
 

@@ -47,6 +47,10 @@ public class Cabin extends Component {
         return copy;
     }
 
+    public String getCabinType() {
+        return cabinType;
+    }
+
     public boolean isCentral() {
         return cabinType.equals("Central");
     }
@@ -88,6 +92,13 @@ public class Cabin extends Component {
 
     public List<Crew> getCrew() {
         return Arrays.stream(crew).filter(Objects::nonNull).toList();
+    }
+
+    public Crew getCrew(int i) {
+        if (i < 0 || i >= housingSpace) {
+            return null;
+        }
+        return crew[i];
     }
 
     public boolean addCrew(Crew crewMember, int slot) {

@@ -27,6 +27,7 @@ public class GameController {
 
         beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame, Void.class, Void.class);
 
+        /*
         if (!this.game.getActivePlayers().isEmpty()) {
             this.game.getActivePlayers().getFirst()
                     .getUser().getVirtualView()
@@ -35,6 +36,8 @@ public class GameController {
                             Void.class,
                             Game.class);
         }
+         */
+        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
     }
 
     public MessageDispatcher getDispatcher() {
@@ -58,9 +61,9 @@ public class GameController {
                 game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
             nextGamePhase();
             LobbiesController.getInstance().updateSerial();
-            return new Message<>("game", game);
+            return new Message<>(ServerMessageType.GAME_MODEL, game);
         }
-        return null;
+        return new Message<>(ServerMessageType.ERROR, "You can't start the game", null);
     }
 
     private synchronized Message<Void> exitGame(VirtualView virtualView, Void body) {
@@ -202,7 +205,6 @@ public class GameController {
         setPhaseHandlers();
     }
 
-    // TODO: server message types
     private void setPhaseHandlers() {
         for (Player player : game.getPlayers()) {
             VirtualView view = player.getUser().getVirtualView();
@@ -262,6 +264,7 @@ public class GameController {
                                 if (position == null || !virtualView.getUser().getPlayer().addComponent(position.row(), position.col())) {
                                     return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position", null);
                                 }
+                                game.updateSerial();
                                 return new Message<>(ServerMessageType.ACK, null);
                             }, ComponentChoice.class, String.class);
 

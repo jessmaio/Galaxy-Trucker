@@ -15,7 +15,7 @@ public class Engine extends Component {
                   EnumMap<Direction, Connector> connectors,
                   int enginePower,
                   int requiredCharge) {
-        super("Engine", icon, connectors);
+        super(requiredCharge > 0 ? "Double Engine" : "Engine", icon, connectors);
         this.enginePower = enginePower;
         this.requiredCharge = requiredCharge;
         this.active = false;

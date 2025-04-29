@@ -76,13 +76,6 @@ public class MeteorsCard extends Card {
         }
         meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
-            if (p.getController().getCannons().stream()
-                    .noneMatch((c) -> c.getRequiredCharge() > 0) &&
-                    p.getController().getShields().stream()
-                    .noneMatch((s) -> s.getRequiredCharge() > 0)) {
-                // No double cannons nor shields present on the ship: no need to ask which to activate
-                resourcesTransaction(p.getUser().getVirtualView(), null);
-            }
             registerAction(getGame().getTurn().getFirst(),
                     "activate-components",
                     this::activateComponents,

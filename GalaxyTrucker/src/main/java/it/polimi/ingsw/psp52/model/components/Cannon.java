@@ -15,7 +15,7 @@ public class Cannon extends Component {
                   EnumMap<Direction, Connector> connectors,
                   float baseFirepower,
                   int requiredCharge) {
-        super("Cannon", icon, connectors);
+        super(requiredCharge > 0 ? "Double Cannon" : "Cannon", icon, connectors);
         this.baseFirepower = baseFirepower;
         this.requiredCharge = requiredCharge;
         this.active = false;

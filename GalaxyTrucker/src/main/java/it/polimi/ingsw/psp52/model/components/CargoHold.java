@@ -43,6 +43,10 @@ public class CargoHold extends Component {
         return copy;
     }
 
+    public String getCargoHoldType() {
+        return cargoHoldType;
+    }
+
     public int getMaxCapacity() {
         return maxCapacity;
     }
@@ -53,6 +57,13 @@ public class CargoHold extends Component {
 
     public List<Good> getGoods() {
         return Arrays.stream(goods).filter(Objects::nonNull).toList();
+    }
+
+    public Good getGood(int index) {
+        if (index < 0 || index >= maxCapacity) {
+            return null;
+        }
+        return goods[index];
     }
 
     public boolean addGood(Good good, int slot) {

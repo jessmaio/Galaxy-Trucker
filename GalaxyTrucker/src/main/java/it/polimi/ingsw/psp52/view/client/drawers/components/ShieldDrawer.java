@@ -1,0 +1,49 @@
+package it.polimi.ingsw.psp52.view.client.drawers.components;
+
+import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.components.Shield;
+import it.polimi.ingsw.psp52.util.console.ConsoleColor;
+import it.polimi.ingsw.psp52.util.console.ConsoleString;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+public class ShieldDrawer extends ComponentDrawer {
+    private static final Map<String, Map<Direction, ConsoleString[][]>> shieldsRep = new HashMap<>();
+    static {
+        shieldsRep.put("Shield", new EnumMap<>(Direction.class));
+        shieldsRep.get("Shield").put(Direction.UP, new ConsoleString[][]{
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+                new ConsoleString[]{ blank, new ConsoleString("╪", ConsoleColor.SILVER), new ConsoleString("◥", ConsoleColor.GREEN), new ConsoleString("╪", ConsoleColor.SILVER), blank },
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+        });
+        shieldsRep.get("Shield").put(Direction.DOWN, new ConsoleString[][]{
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+                new ConsoleString[]{ blank, new ConsoleString("╪", ConsoleColor.SILVER), new ConsoleString("◣", ConsoleColor.GREEN), new ConsoleString("╪", ConsoleColor.SILVER), blank },
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+        });
+        shieldsRep.get("Shield").put(Direction.LEFT, new ConsoleString[][]{
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+                new ConsoleString[]{ blank, new ConsoleString("╪", ConsoleColor.SILVER), new ConsoleString("◤", ConsoleColor.GREEN), new ConsoleString("╪", ConsoleColor.SILVER), blank },
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+        });
+        shieldsRep.get("Shield").put(Direction.RIGHT, new ConsoleString[][]{
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+                new ConsoleString[]{ blank, new ConsoleString("╪", ConsoleColor.SILVER), new ConsoleString("◢", ConsoleColor.GREEN), new ConsoleString("╪", ConsoleColor.SILVER), blank },
+                new ConsoleString[]{ blank, blank, blank, blank, blank },
+        });
+    }
+
+    private final Shield shield;
+
+    public ShieldDrawer(Shield shield) {
+        this.shield = shield;
+    }
+
+    @Override
+    public void draw(int baseRow, int baseCol) {
+        ConsoleString[][] componentMatrix = shieldsRep.get(shield.getName()).get(shield.getOrientation());
+        print(combineWithConnectors(shield, componentMatrix), baseRow, baseCol);
+    }
+}

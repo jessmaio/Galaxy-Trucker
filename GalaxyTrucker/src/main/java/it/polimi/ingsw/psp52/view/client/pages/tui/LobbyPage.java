@@ -93,7 +93,7 @@ public class LobbyPage extends TUIPage {
                 levelFilter = GameLevel.valueOf(filter.toUpperCase());
             } catch (IllegalArgumentException e) {
                 printCommandResult("Invalid filter. Options: clear, " + String.join(", ",
-                        Arrays.stream(GameLevel.values()).map(Enum::name).toArray(String[]::new)));
+                        Arrays.stream(GameLevel.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
                 return false;
             }
         }
@@ -158,7 +158,7 @@ public class LobbyPage extends TUIPage {
             gameLevel = GameLevel.valueOf(gameLevelString.toUpperCase());
         } catch (IllegalArgumentException e) {
             printCommandResult("Invalid Game Level. Options: " + String.join(", ",
-                    Arrays.stream(GameLevel.values()).map(Enum::name).toArray(String[]::new)));
+                    Arrays.stream(GameLevel.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
             return false;
         }
         GameInfo gameInfo = new GameInfo(gameName, gameLevel);

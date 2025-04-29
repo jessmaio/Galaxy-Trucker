@@ -50,8 +50,11 @@ public class BeforeStartPage extends TUIPage {
     }
 
     private boolean start(String[] args) {
-        ClientController.getInstance().getClientView().sendMessage(new Message<>(GamePhase.BEFORE_START.name() + "/start", null));
-        // ClientController.getInstance().getPagesManager().loadPage("play");
+        Message <?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>(GamePhase.BEFORE_START.name() + "/start", null));
+        if (response.getType().equals(ServerMessageType.ERROR.name())) {
+            printCommandResult(response.getDescription());
+            return false;
+        }
         return true;
     }
 
@@ -63,6 +66,12 @@ public class BeforeStartPage extends TUIPage {
 
     private void updateGameStatus(Game game) {
         if (game.getSerial() <= currentGameSerial) {
+            return;
+        }
+        if (game.getPhase() != GamePhase.BEFORE_START) {
+            Map<String, Object> params = new HashMap<>();
+            params.put("game", game);
+            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             return;
         }
         currentGameSerial = game.getSerial();

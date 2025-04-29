@@ -1,6 +1,8 @@
 package it.polimi.ingsw.psp52.model.components;
 
-public class Connector {
+import java.io.Serializable;
+
+public class Connector implements Serializable {
     private final ConnectorType type;
     private boolean exposed;
 

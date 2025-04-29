@@ -46,6 +46,13 @@ public class BatteryUnit extends Component {
         return Arrays.stream(batteries).filter(Objects::nonNull).toList();
     }
 
+    public Battery getBattery(int slot) {
+        if (slot < 0 || slot >= maxCapacity) {
+            return null;
+        }
+        return batteries[slot];
+    }
+
     public boolean addBattery(Battery battery, int slot) {
         if (slot < 0 || slot >= batteries.length) {
             return false;
