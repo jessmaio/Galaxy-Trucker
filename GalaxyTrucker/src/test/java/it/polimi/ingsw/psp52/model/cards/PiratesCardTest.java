@@ -206,7 +206,8 @@ class PiratesCardTest {
         assertEquals(2, piratesCard.getFlightDays(), "La flightDays della carta deve essere 2.");
         assertEquals(2, piratesCard.getRequiredFirepower(), "La requiredFirepower della carta deve essere 2.");
         assertEquals(3, piratesCard.getCredits(), "La credits della carta deve essere 3.");
-
+        assertEquals(1, piratesCard.getIncomingFire().size(), "La carta deve avere 1 incoming fire.");
+        assertNotNull(piratesCard.copy(), "Il metodo copy() dovrebbe restituire un oggetto non nullo.");
     }
 }
 
