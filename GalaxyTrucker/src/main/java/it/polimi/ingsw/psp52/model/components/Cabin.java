@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.model.components;
 
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.LifeSupportSystemVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.PlayerColor;
 import it.polimi.ingsw.psp52.model.Tile;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
@@ -11,16 +12,30 @@ import java.util.*;
 
 public class Cabin extends Component {
     private final String cabinType;
+    private final PlayerColor color;
     private final int housingSpace;
     private final Crew[] crew;
     private final Set<CrewType> canHouse;
 
     public Cabin(String icon,
                  EnumMap<Direction, Connector> connectors,
-                 String cabinType,
                  int housingSpace) {
         super("Cabin", icon, connectors);
-        this.cabinType = cabinType;
+        this.cabinType = "Standard";
+        this.color = null;
+        this.housingSpace = housingSpace;
+        this.crew = new Crew[2];
+        this.canHouse = new HashSet<>();
+        this.canHouse.add(CrewType.HUMAN);
+    }
+
+    public Cabin(String icon,
+                 EnumMap<Direction, Connector> connectors,
+                 PlayerColor color,
+                 int housingSpace) {
+        super("Cabin", icon, connectors);
+        this.cabinType = "Central";
+        this.color = color;
         this.housingSpace = housingSpace;
         this.crew = new Crew[2];
         this.canHouse = new HashSet<>();
@@ -30,9 +45,10 @@ public class Cabin extends Component {
     private Cabin(Cabin cabin) {
         super(cabin);
         this.cabinType = cabin.cabinType;
+        this.color = cabin.color;
         this.housingSpace = cabin.housingSpace;
         this.crew = new Crew[2];
-        this.canHouse = new HashSet<>(cabin.canHouse); // MOdifica fatta
+        this.canHouse = new HashSet<>(cabin.canHouse);
     }
 
     @Override
@@ -49,6 +65,10 @@ public class Cabin extends Component {
 
     public String getCabinType() {
         return cabinType;
+    }
+
+    public PlayerColor getColor() {
+        return color;
     }
 
     public boolean isCentral() {

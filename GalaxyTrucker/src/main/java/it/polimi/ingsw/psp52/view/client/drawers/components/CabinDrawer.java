@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.view.client.drawers.components;
 
+import it.polimi.ingsw.psp52.model.PlayerColor;
 import it.polimi.ingsw.psp52.model.components.Cabin;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
@@ -16,7 +17,7 @@ public class CabinDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         List<ConsoleString> crewRep = new ArrayList<>(3);
         for (int i = 0; i < cabin.getHousingSpace(); i++) {
             Crew crew = cabin.getCrew(i);
@@ -31,14 +32,13 @@ public class CabinDrawer extends ComponentDrawer {
                 }
             }
         }
-        while (crewRep.size() < 3) {
-            crewRep.add(1, new ConsoleString("◎", ConsoleColor.WHITE));
-        }
+        PlayerColor color = cabin.getColor();
+        crewRep.add(1, new ConsoleString("◎", color != null ? ConsoleColor.valueOf(color.name()) : ConsoleColor.WHITE));
         ConsoleString[][] componentMatrix = new ConsoleString[][]{
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
                 new ConsoleString[]{ blank, crewRep.get(0), crewRep.get(1), crewRep.get(2), blank },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
         };
-        print(combineWithConnectors(cabin, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(cabin, componentMatrix);
     }
 }

@@ -59,6 +59,7 @@ public class ContainerPage implements Page {
     }
 
     public void commandListener() {
+        ConsoleUtils.clearScreen();
         try {
             boolean changingPage = false;
             while (true) {

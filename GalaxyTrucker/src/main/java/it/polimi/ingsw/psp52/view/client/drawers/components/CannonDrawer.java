@@ -64,8 +64,8 @@ public class CannonDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         ConsoleString[][] componentMatrix = cannonsRep.get(cannon.getName()).get(cannon.getOrientation());
-        print(combineWithConnectors(cannon, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(cannon, componentMatrix);
     }
 }

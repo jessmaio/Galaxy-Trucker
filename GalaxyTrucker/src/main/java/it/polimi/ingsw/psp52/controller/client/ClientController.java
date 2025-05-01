@@ -6,6 +6,8 @@ import it.polimi.ingsw.psp52.view.client.network.ClientView;
 import it.polimi.ingsw.psp52.view.client.pages.PagesManager;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
+import java.util.Scanner;
+
 public class ClientController {
     private final static ClientController instance = new ClientController();
 
@@ -45,6 +47,10 @@ public class ClientController {
 
     public void run(boolean cli) {
         if (cli) {
+            ConsoleUtils.clearScreen();
+            Scanner scanner = new Scanner(System.in);
+            ConsoleUtils.printTo("Resize the terminal if you want, then press ENTER", 10, 20);
+            scanner.nextLine();
             ConsoleUtils.clearScreen();
             ConsoleUtils.printTo("Press ENTER to continue...", 10, 20);
             ConsoleUtils.updateConsoleSize();

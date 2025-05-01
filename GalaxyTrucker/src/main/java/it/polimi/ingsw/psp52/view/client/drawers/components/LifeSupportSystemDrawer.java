@@ -12,7 +12,7 @@ public class LifeSupportSystemDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         ConsoleString lssRep;
         switch (lifeSupportSystem.getAlienType()) {
             case PURPLE_ALIEN -> lssRep = new ConsoleString("▣", ConsoleColor.PURPLE);
@@ -24,6 +24,6 @@ public class LifeSupportSystemDrawer extends ComponentDrawer {
                 new ConsoleString[]{ blank, new ConsoleString("╪", ConsoleColor.SILVER), lssRep, new ConsoleString("╪", ConsoleColor.SILVER), blank },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
         };
-        print(combineWithConnectors(lifeSupportSystem, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(lifeSupportSystem, componentMatrix);
     }
 }

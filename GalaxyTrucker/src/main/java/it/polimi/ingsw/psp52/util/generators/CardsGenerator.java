@@ -79,7 +79,7 @@ public final class CardsGenerator {
         cardsByLevel.put(GameLevel.FIRST_FLIGHT, firstFlightCards);
 
         List<Card> oneCards = new ArrayList<>(12);
-        oneCards.add(new SlaversCards("cards/GT-cards_I_IT_01.jpg",
+        oneCards.add(new SlaversCard("cards/GT-cards_I_IT_01.jpg",
                 GameLevel.ONE,
                 1,
                 6,
@@ -197,7 +197,7 @@ public final class CardsGenerator {
         cardsByLevel.put(GameLevel.ONE, oneCards);
 
         List<Card> twoCards = new ArrayList<>(20);
-        twoCards.add(new SlaversCards("cards/GT-cards_II_IT_01.jpg",
+        twoCards.add(new SlaversCard("cards/GT-cards_II_IT_01.jpg",
                 GameLevel.TWO,
                 2,
                 7,

@@ -15,11 +15,11 @@ public class BatteryUnitDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         List<ConsoleString> batteriesRep = new ArrayList<>(3);
         for (int i = 0; i < batteryUnit.getMaxCapacity(); i++) {
             if (batteryUnit.getBattery(i) == null) {
-                batteriesRep.add(new ConsoleString("⬮", ConsoleColor.WHITE));
+                batteriesRep.add(new ConsoleString("⬮", ConsoleColor.GREY));
             }
             else {
                 batteriesRep.add(new ConsoleString("⬮", ConsoleColor.GREEN));
@@ -33,6 +33,6 @@ public class BatteryUnitDrawer extends ComponentDrawer {
                 new ConsoleString[]{ blank, batteriesRep.get(0), batteriesRep.get(1), batteriesRep.get(2), blank },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
         };
-        print(combineWithConnectors(batteryUnit, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(batteryUnit, componentMatrix);
     }
 }

@@ -19,7 +19,7 @@ public class ConnectPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
-        ConsoleUtils.printTo("""
+        ConsoleUtils.printToAndRestore("""
                 GALAXY TRUCKER
                 
                 Connect to the server

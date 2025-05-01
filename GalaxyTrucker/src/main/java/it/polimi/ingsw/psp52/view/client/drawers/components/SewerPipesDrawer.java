@@ -6,9 +6,9 @@ import it.polimi.ingsw.psp52.util.console.ConsoleString;
 
 public class SewerPipesDrawer extends ComponentDrawer {
     private static final ConsoleString[][] sewerPipesRep = new ConsoleString[][]{
-            new ConsoleString[]{ blank, blank, blank, blank, blank },
+            new ConsoleString[]{ blank, new ConsoleString("╥", ConsoleColor.SILVER), blank, blank, blank },
             new ConsoleString[]{ blank, new ConsoleString("╫", ConsoleColor.SILVER), new ConsoleString("╬", ConsoleColor.SILVER), new ConsoleString("╫", ConsoleColor.SILVER), blank },
-            new ConsoleString[]{ blank, blank, blank, blank, blank },
+            new ConsoleString[]{ blank, blank, blank, new ConsoleString("╨", ConsoleColor.SILVER), blank },
     };
 
     private final SewerPipes sewerPipes;
@@ -18,7 +18,7 @@ public class SewerPipesDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
-        print(combineWithConnectors(sewerPipes, sewerPipesRep), baseRow, baseCol);
+    public ConsoleString[][] getMatrix() {
+        return combineWithConnectors(sewerPipes, sewerPipesRep);
     }
 }

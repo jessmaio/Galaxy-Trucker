@@ -19,7 +19,7 @@ public class AccessPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
-        ConsoleUtils.printTo("""
+        ConsoleUtils.printToAndRestore("""
                 GALAXY TRUCKER
                 
                 Log in or sign up
@@ -36,9 +36,9 @@ public class AccessPage extends TUIPage {
             printCommandResult("SYNTAX: login <username> <password>");
             return false;
         }
-        String nickname = args[0];
+        String username = args[0];
         String password = args[1];
-        UserCredentials credentials = new UserCredentials(nickname, password);
+        UserCredentials credentials = new UserCredentials(username, password);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("users/login", credentials));
         if (response.getType().equals(ServerMessageType.USER.name())) {
             User user = (User) response.getBody();
@@ -57,9 +57,9 @@ public class AccessPage extends TUIPage {
             printCommandResult("SYNTAX: signup <username> <password>");
             return false;
         }
-        String nickname = args[0];
+        String username = args[0];
         String password = args[1];
-        UserCredentials credentials = new UserCredentials(nickname, password);
+        UserCredentials credentials = new UserCredentials(username, password);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("users/signup", credentials));
         if (response.getType().equals(ServerMessageType.USER.name())) {
             User user = (User) response.getBody();

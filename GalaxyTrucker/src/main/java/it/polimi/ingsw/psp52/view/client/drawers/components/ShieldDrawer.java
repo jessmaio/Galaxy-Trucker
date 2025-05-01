@@ -42,8 +42,8 @@ public class ShieldDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         ConsoleString[][] componentMatrix = shieldsRep.get(shield.getName()).get(shield.getOrientation());
-        print(combineWithConnectors(shield, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(shield, componentMatrix);
     }
 }

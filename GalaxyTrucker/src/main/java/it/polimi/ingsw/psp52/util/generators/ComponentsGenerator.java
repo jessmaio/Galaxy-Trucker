@@ -24,7 +24,7 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, universalConnector);
                 }},
-                "Central",
+                PlayerColor.BLUE,
                 2
         ));
         centralCabins.put(PlayerColor.GREEN, new Cabin("tiles/GT-new_tiles_16_for web34.jpg",
@@ -34,7 +34,7 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, universalConnector);
                 }},
-                "Central",
+                PlayerColor.GREEN,
                 2
         ));
         centralCabins.put(PlayerColor.RED, new Cabin("tiles/GT-new_tiles_16_for web52.jpg",
@@ -44,7 +44,7 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, universalConnector);
                 }},
-                "Central",
+                PlayerColor.RED,
                 2
         ));
         centralCabins.put(PlayerColor.YELLOW, new Cabin("tiles/GT-new_tiles_16_for web61.jpg",
@@ -54,7 +54,7 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, universalConnector);
                 }},
-                "Central",
+                PlayerColor.YELLOW,
                 2
         ));
     }
@@ -321,7 +321,6 @@ public final class ComponentsGenerator {
                     put(Direction.DOWN, universalConnector);
                     put(Direction.LEFT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web36.jpg",
@@ -331,7 +330,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, singleConnector);
                     put(Direction.RIGHT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web37.jpg",
@@ -341,7 +339,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, singleConnector);
                     put(Direction.RIGHT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web38.jpg",
@@ -349,7 +346,6 @@ public final class ComponentsGenerator {
                     put(Direction.UP, doubleConnector);
                     put(Direction.LEFT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web39.jpg",
@@ -358,7 +354,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, singleConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web40.jpg",
@@ -368,7 +363,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, singleConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web41.jpg",
@@ -377,7 +371,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, doubleConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web42.jpg",
@@ -386,7 +379,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, doubleConnector);
                     put(Direction.RIGHT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web43.jpg",
@@ -396,7 +388,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, doubleConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web44.jpg",
@@ -404,7 +395,6 @@ public final class ComponentsGenerator {
                     put(Direction.UP, universalConnector);
                     put(Direction.LEFT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web45.jpg",
@@ -412,7 +402,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web46.jpg",
@@ -421,7 +410,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, singleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web47.jpg",
@@ -429,7 +417,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web48.jpg",
@@ -438,7 +425,6 @@ public final class ComponentsGenerator {
                     put(Direction.DOWN, singleConnector);
                     put(Direction.LEFT, universalConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web49.jpg",
@@ -447,7 +433,6 @@ public final class ComponentsGenerator {
                     put(Direction.DOWN, doubleConnector);
                     put(Direction.LEFT, universalConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web50.jpg",
@@ -456,7 +441,6 @@ public final class ComponentsGenerator {
                     put(Direction.DOWN, doubleConnector);
                     put(Direction.LEFT, universalConnector);
                 }},
-                "Standard",
                 2
         ));
         components.add(new Cabin("tiles/GT-new_tiles_16_for web51.jpg",
@@ -465,7 +449,6 @@ public final class ComponentsGenerator {
                     put(Direction.LEFT, universalConnector);
                     put(Direction.RIGHT, doubleConnector);
                 }},
-                "Standard",
                 2
         ));
 

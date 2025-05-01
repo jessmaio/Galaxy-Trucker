@@ -10,7 +10,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ConnectorDrawer {
+public final class ConnectorDrawer {
     private static final Map<ConnectorType, Map<Direction, ConsoleString[][]>> connectorsRep = new HashMap<>();
 
     private static final Map<Character, Integer> charToMask = new HashMap<>();
@@ -39,9 +39,6 @@ public class ConnectorDrawer {
         ConsoleString blank = new ConsoleString(" ", ConsoleColor.WHITE);
 
         connectorsRep.put(ConnectorType.NONE, new HashMap<>());
-        connectorsRep.put(ConnectorType.SINGLE, new HashMap<>());
-        connectorsRep.put(ConnectorType.DOUBLE, new HashMap<>());
-        connectorsRep.put(ConnectorType.UNIVERSAL, new HashMap<>());
 
         connectorsRep.get(ConnectorType.NONE).put(Direction.UP, new ConsoleString[][]{
                 new ConsoleString[]{ new ConsoleString("┌", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("╥", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("┐", ConsoleColor.SILVER) },
@@ -64,6 +61,7 @@ public class ConnectorDrawer {
                 new ConsoleString[]{ blank, blank, blank, blank, new ConsoleString("┘", ConsoleColor.SILVER) },
         });
 
+        connectorsRep.put(ConnectorType.SINGLE, new HashMap<>());
         connectorsRep.get(ConnectorType.SINGLE).put(Direction.UP, new ConsoleString[][]{
                 new ConsoleString[]{ new ConsoleString("┌", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("╫", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("┐", ConsoleColor.SILVER) },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
@@ -85,6 +83,7 @@ public class ConnectorDrawer {
                 new ConsoleString[]{ blank, blank, blank, blank, new ConsoleString("┘", ConsoleColor.SILVER) },
         });
 
+        connectorsRep.put(ConnectorType.DOUBLE, new HashMap<>());
         connectorsRep.get(ConnectorType.DOUBLE).put(Direction.UP, new ConsoleString[][]{
                 new ConsoleString[]{ new ConsoleString("├", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("╥", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("┤", ConsoleColor.SILVER) },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
@@ -106,6 +105,7 @@ public class ConnectorDrawer {
                 new ConsoleString[]{ blank, blank, blank, blank, new ConsoleString("┴", ConsoleColor.SILVER) },
         });
 
+        connectorsRep.put(ConnectorType.UNIVERSAL, new HashMap<>());
         connectorsRep.get(ConnectorType.UNIVERSAL).put(Direction.UP, new ConsoleString[][]{
                 new ConsoleString[]{ new ConsoleString("├", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("╫", ConsoleColor.SILVER), new ConsoleString("┬", ConsoleColor.SILVER), new ConsoleString("┤", ConsoleColor.SILVER) },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
@@ -128,7 +128,11 @@ public class ConnectorDrawer {
         });
     }
 
-    public static ConsoleString[][] drawConnectors(EnumMap<Direction, Connector> connectors) {
+    private ConnectorDrawer() {
+
+    }
+
+    public static ConsoleString[][] draw(EnumMap<Direction, Connector> connectors) {
         ConsoleString[][] rep = new ConsoleString[3][5];
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 5; j++) {
@@ -150,7 +154,7 @@ public class ConnectorDrawer {
         return rep;
     }
 
-    public static String mergeBoxDrawingChars(char c1, char c2) {
+    private static String mergeBoxDrawingChars(char c1, char c2) {
         if (c1 == ' ') {
             return String.format("%c", c2);
         }

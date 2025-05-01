@@ -65,8 +65,8 @@ public class EngineDrawer extends ComponentDrawer {
 
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         ConsoleString[][] componentMatrix = enginesRep.get(engine.getName()).get(engine.getOrientation());
-        print(combineWithConnectors(engine, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(engine, componentMatrix);
     }
 }

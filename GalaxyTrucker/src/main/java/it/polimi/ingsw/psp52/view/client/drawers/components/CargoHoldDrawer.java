@@ -16,7 +16,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
     }
 
     @Override
-    public void draw(int baseRow, int baseCol) {
+    public ConsoleString[][] getMatrix() {
         List<ConsoleString> goodsRep = new ArrayList<>(3);
         Good good;
         switch (cargoHold.getCargoHoldType()) {
@@ -25,7 +25,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
                     case 2 -> {
                         good = cargoHold.getGood(0);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("■", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("■", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("■", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -33,7 +33,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
                         goodsRep.add(new ConsoleString(" ", ConsoleColor.WHITE));
                         good = cargoHold.getGood(1);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("■", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("■", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("■", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -42,21 +42,21 @@ public class CargoHoldDrawer extends ComponentDrawer {
                     case 3 -> {
                         good = cargoHold.getGood(0);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("▄", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("▄", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("▄", ConsoleColor.valueOf(good.getGoodType().name())));
                         }
                         good = cargoHold.getGood(1);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("▀", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("▀", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("▀", ConsoleColor.valueOf(good.getGoodType().name())));
                         }
                         good = cargoHold.getGood(2);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("▄", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("▄", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("▄", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -70,7 +70,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
                         goodsRep.add(new ConsoleString("╬", ConsoleColor.FUCHSIA));
                         good = cargoHold.getGood(0);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("■", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("■", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("■", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -80,7 +80,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
                     case 2 -> {
                         good = cargoHold.getGood(0);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("■", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("■", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("■", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -88,7 +88,7 @@ public class CargoHoldDrawer extends ComponentDrawer {
                         goodsRep.add(new ConsoleString("╬", ConsoleColor.FUCHSIA));
                         good = cargoHold.getGood(1);
                         if (good == null) {
-                            goodsRep.add(new ConsoleString("■", ConsoleColor.WHITE));
+                            goodsRep.add(new ConsoleString("■", ConsoleColor.GREY));
                         }
                         else {
                             goodsRep.add(new ConsoleString("■", ConsoleColor.valueOf(good.getGoodType().name())));
@@ -102,6 +102,6 @@ public class CargoHoldDrawer extends ComponentDrawer {
                 new ConsoleString[]{ blank, goodsRep.get(0), goodsRep.get(1), goodsRep.get(2), blank },
                 new ConsoleString[]{ blank, blank, blank, blank, blank },
         };
-        print(combineWithConnectors(cargoHold, componentMatrix), baseRow, baseCol);
+        return combineWithConnectors(cargoHold, componentMatrix);
     }
 }

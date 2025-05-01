@@ -17,9 +17,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SlaversCardsTest {
+class SlaversCardTest {
     Game game;
-    SlaversCards slaversCards;
+    SlaversCard slaversCard;
     EnumMap<Direction, Connector> connectors;
 
     @BeforeEach
@@ -116,8 +116,8 @@ class SlaversCardsTest {
 
     @Test
     void testFirstPositive() {
-        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
-        slaversCards.discover(game);
+        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
+        slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(3, game.getActivePlayers().getFirst().getPosition()),
                 () -> assertEquals(8, game.getActivePlayers().getFirst().getCredits()),
@@ -130,8 +130,8 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondPositive() {
-        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
-        slaversCards.discover(game);
+        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
+        slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
@@ -144,8 +144,8 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondNegative() {
-        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
-        slaversCards.discover(game);
+        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
+        slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
@@ -158,8 +158,8 @@ class SlaversCardsTest {
 
     @Test
     void testFirstDrawAndSecondPositive() {
-        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
-        slaversCards.discover(game);
+        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
+        slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
@@ -172,8 +172,8 @@ class SlaversCardsTest {
 
     @Test
     void testFirstNegativeAndSecondDraw() {
-        slaversCards = new SlaversCards("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
-        slaversCards.discover(game);
+        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
+        slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
                 () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
@@ -201,8 +201,8 @@ class SlaversCardsTest {
 
     @Test
     void testCopy() {
-        SlaversCards original = new SlaversCards("iconSlaver", GameLevel.FIRST_FLIGHT, 2, 5, 10, 3);
-        SlaversCards copy = (SlaversCards) original.copy();
+        SlaversCard original = new SlaversCard("iconSlaver", GameLevel.FIRST_FLIGHT, 2, 5, 10, 3);
+        SlaversCard copy = (SlaversCard) original.copy();
 
         assertNotSame(original, copy);
         assertEquals(original.getName(), copy.getName());

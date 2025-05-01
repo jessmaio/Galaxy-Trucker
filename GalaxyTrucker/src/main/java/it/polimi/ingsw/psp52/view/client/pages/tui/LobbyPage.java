@@ -34,7 +34,7 @@ public class LobbyPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
-        ConsoleUtils.printTo(String.format("""
+        ConsoleUtils.printToAndRestore(String.format("""
                 Join a lobby or create a new one
                 
                 Lobbies:
@@ -199,12 +199,15 @@ public class LobbyPage extends TUIPage {
     private void showGames() {
         List<GameInfo> gamesOnPage;
         int baseIndex = 7;
-        for (int i = 0; i < gamesPerPage * 2; i++) {
-            ConsoleUtils.saveCursorPosition();
-            ConsoleUtils.moveCursorTo(baseIndex + i, 1);
+
+        ConsoleUtils.saveCursorPosition();
+        ConsoleUtils.saveColor();
+        for (int i = baseIndex; i < ConsoleUtils.getHeight() - 2; i++) {
+            ConsoleUtils.moveCursorTo(i, 1);
             ConsoleUtils.clearLine();
-            ConsoleUtils.restoreCursorPosition();
         }
+        ConsoleUtils.restoreCursorPosition();
+        ConsoleUtils.restoreColor();
         synchronized (allGames) {
             int maxPages = allGames.size() / gamesPerPage + 1;
             if (page > maxPages) {
@@ -220,9 +223,7 @@ public class LobbyPage extends TUIPage {
             %08d    %-36s%-16s%d/4
             ─────────────────────────────────────────────────────────────────────────
             """, game.getGameId(), game.getGameName(), game.getLevel().name().toLowerCase(), game.getPlayerCount());
-            ConsoleUtils.saveCursorPosition();
-            ConsoleUtils.printTo(gameInfo, baseIndex + i * 2, 1);
-            ConsoleUtils.restoreCursorPosition();
+            ConsoleUtils.printToAndRestore(gameInfo, baseIndex + i * 2, 1);
         }
     }
 }

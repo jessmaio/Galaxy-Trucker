@@ -7,12 +7,13 @@ import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawer;
+import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawerFactory;
 import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFactory;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -27,15 +28,15 @@ public class ShipBuildPage extends TUIPage {
 
     private PageView pageView;
 
-    private final EnumMap<PageView, Runnable> pageViewRenderersMap = new EnumMap<>(PageView.class);
+    private final EnumMap<PageView, Consumer<Object>> pageViewRenderersMap = new EnumMap<>(PageView.class);
 
     private int componentsPage = 1;
-    private final int componentsPerPage = 5 * 6;
-
-    private final Consumer<List<Card>> pilePageViewRenderer;
+    private final int componentsPerPage = (ConsoleUtils.getHeight() / 4 - 1) * (ConsoleUtils.getWidth()) / 9;
 
     // TODO: we can call a server function that returns the game just when needed so it isn't saved locally
     private Game game;
+
+    private Card[] watchedPile;
 
     private final Object gameLock = new Object();
 
@@ -45,7 +46,7 @@ public class ShipBuildPage extends TUIPage {
         super();
         commands.put("look", this::look);
         commands.put("take", this::take);
-        commands.put("page", this::changePage);
+        commands.put("page", this::changeComponentPage);
         commands.put("return", this::exit);
         commands.put("reserve", this::exit);
         commands.put("de-reserve", this::exit);
@@ -57,8 +58,7 @@ public class ShipBuildPage extends TUIPage {
         pageViewRenderersMap.put(PageView.SPACESHIP, this::renderSpaceship);
         pageViewRenderersMap.put(PageView.COMPONENTS, this::renderComponents);
         pageViewRenderersMap.put(PageView.PLAYERS, this::renderPlayers);
-
-        pilePageViewRenderer = this::renderPile;
+        pageViewRenderersMap.put(PageView.PILE, this::renderPile);
     }
 
     @Override
@@ -109,12 +109,17 @@ public class ShipBuildPage extends TUIPage {
             printCommandResult("Index must be a number between 1 and 3");
             return false;
         }
+        if (pileIndex < 1 || pileIndex > 3) {
+            printCommandResult("Index must be between 1 and 3");
+            return false;
+        }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(GamePhase.SHIP_BUILD.name() + "/piles/look", pileIndex)
         );
         if (response.getType().equals(ServerMessageType.PILE.name())) {
             Card[] pile = (Card[]) response.getBody();
-            pilePageViewRenderer.accept(Arrays.stream(pile).toList());
+            watchedPile = pile;
+            changePageView(PageView.PILE, pile);
         }
         else {
             printCommandResult(response.getDescription());
@@ -135,14 +140,14 @@ public class ShipBuildPage extends TUIPage {
             componentIndex = Integer.parseInt(selected);
         }
         catch (NumberFormatException e) {
-            printCommandResult("Index must be a number between 1 and 3");
+            printCommandResult("Index must be a number between 0 and " + (game.getComponents().length - 1));
             return false;
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(GamePhase.SHIP_BUILD.name() + "/components/take", componentIndex)
         );
         if (response.getType().equals(ServerMessageType.ACK.name())) {
-            pageViewRenderersMap.get(PageView.SPACESHIP).run();
+            changePageView(pageView, null);
         }
         else {
             printCommandResult(response.getDescription());
@@ -164,14 +169,29 @@ public class ShipBuildPage extends TUIPage {
             this.game = game;
             currentGameSerial = game.getSerial();
         }
-        pageViewRenderersMap.get(pageView).run();
+        Object argument = null;
+        if (pageView == PageView.PILE) {
+            argument = watchedPile;
+        }
+        pageViewRenderersMap.get(pageView).accept(argument);
     }
 
-    private void renderSpaceship() {
+    private void changePageView(PageView pageView, Object argument) {
+        ConsoleUtils.saveCursorPosition();
+        ConsoleUtils.saveColor();
+        ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
+        ConsoleUtils.clearScreen(1);
+        TUIPage.printUser();
+        pageViewRenderersMap.get(pageView).accept(argument);
+        ConsoleUtils.restoreCursorPosition();
+        ConsoleUtils.restoreColor();
+    }
+
+    private void renderSpaceship(Object argument) {
 
     }
 
-    private boolean changePage(String[] args) {
+    private boolean changeComponentPage(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: page <page_number>");
             return false;
@@ -186,22 +206,21 @@ public class ShipBuildPage extends TUIPage {
             pageIndex = Integer.parseInt(indexString);
         }
         catch (NumberFormatException e) {
-            printCommandResult("Index must be a number between 1 and " + (componentsSize - 1) / componentsPerPage + 1);
+            printCommandResult("Index must be a number between 1 and " + ((componentsSize - 1) / componentsPerPage + 1));
             return false;
         }
         if (pageIndex < 1 || pageIndex > (componentsSize - 1) / componentsPerPage + 1) {
-            printCommandResult("Index must be a number between 1 and " + (componentsSize - 1) / componentsPerPage + 1);
+            printCommandResult("Index must be a number between 1 and " + ((componentsSize - 1) / componentsPerPage + 1));
             return false;
         }
         componentsPage = pageIndex;
-        renderComponents();
+        changePageView(PageView.COMPONENTS, null);
         return false;
     }
 
-    private void renderComponents() {
-        // TODO: adapt to console size
-        int rows = 5;
-        int columns = 6;
+    private void renderComponents(Object argument) {
+        int rows = ConsoleUtils.getHeight() / 4 - 1;
+        int columns = (ConsoleUtils.getWidth()) / 9;
 
         int componentsSize;
         int pageStartIndex = componentsPerPage * (componentsPage - 1);
@@ -215,20 +234,15 @@ public class ShipBuildPage extends TUIPage {
 
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                Component component;
-                ConsoleUtils.saveCursorPosition();
                 if (row * columns + column < componentsToRender.length) {
-                    ConsoleUtils.printTo(String.format("%3d", pageStartIndex + row * columns + column), row * 4 + 2, column * 9 + 1);
-                    component = componentsToRender[row * columns + column];
-                    component.discover(); // TODO: remove
+                    ConsoleUtils.printToAndRestore(String.format("%3d", pageStartIndex + row * columns + column), row * 4 + 3, column * 9 + 1);
+                    Component component = componentsToRender[row * columns + column];
+                    if (component != null) {
+                        component.discover(); // TODO: remove
+                        ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
+                        drawer.draw(row * 4 + 2, column * 9 + 4);
+                    }
                 }
-                else {
-                    ConsoleUtils.printTo("   ", row * 4 + 2, column * 9 + 1);
-                    component = null;
-                }
-                ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
-                drawer.draw(row * 4 + 1, column * 9 + 4);
-                ConsoleUtils.restoreCursorPosition();
             }
         }
 
@@ -236,7 +250,6 @@ public class ShipBuildPage extends TUIPage {
         int spaceTakenByPageNumbers = (componentsSize / componentsPerPage + 1) * 2 - 1;
         int startPagePrintIndex = (spaceTakenByComponents - spaceTakenByPageNumbers) / 2;
         for (int i = 1; i <= (componentsSize / componentsPerPage) + 1; i++) {
-            ConsoleUtils.saveCursorPosition();
             ConsoleString pageNumberRep;
             if (i == componentsPage) {
                 pageNumberRep = new ConsoleString(String.valueOf(i), ConsoleColor.AQUA);
@@ -244,17 +257,22 @@ public class ShipBuildPage extends TUIPage {
             else {
                 pageNumberRep = new ConsoleString(String.valueOf(i), ConsoleColor.WHITE);
             }
-            ConsoleUtils.printTo(pageNumberRep, 21, startPagePrintIndex + i * 2);
-            ConsoleUtils.restoreCursorPosition();
+            ConsoleUtils.printToAndRestore(pageNumberRep, 1 + rows * 4, startPagePrintIndex + i * 2);
         }
     }
 
-    private void renderPlayers() {
+    private void renderPlayers(Object argument) {
 
     }
 
-    private void renderPile(List<Card> pile) {
-        // TODO: adapt to console size
-
+    private void renderPile(Object argument) {
+        Card[] pile = (Card[]) argument;
+        int baseRow = 2;
+        int baseCol = (ConsoleUtils.getWidth() - pile.length * 23 ) / 2;
+        for (Card card : pile) {
+            CardDrawer drawer = CardDrawerFactory.factory(card);
+            drawer.draw(baseRow, baseCol);
+            baseCol += 23;
+        }
     }
 }
