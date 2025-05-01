@@ -5,8 +5,9 @@ import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.drawers.Drawer;
 
-public abstract class CardDrawer {
+public abstract class CardDrawer implements Drawer {
     protected static final ConsoleString blank = new ConsoleString(" ", ConsoleColor.WHITE);
 
     protected static final ConsoleString[][] baseTemplate;
@@ -75,6 +76,7 @@ public abstract class CardDrawer {
 
     }
 
+    @Override
     public void draw(int baseRow, int baseCol) {
         ConsoleString[][] matrix = getMatrix();
         ConsoleUtils.saveCursorPosition();

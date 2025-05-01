@@ -1292,7 +1292,9 @@ public final class ComponentsGenerator {
     }
 
     public synchronized static Component getCentralCabin(PlayerColor playerColor) {
-        return centralCabins.get(playerColor).copy();
+        Component centralCabin = centralCabins.get(playerColor).copy();
+        centralCabin.discover();
+        return centralCabin;
     }
 }
 

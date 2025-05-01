@@ -1,12 +1,12 @@
 package it.polimi.ingsw.psp52.model;
 
-
 import java.io.Serializable;
 
 public class Board implements Serializable {
     private final BoardPosition[] path;
     private final int[] startPositions;
     private final BoardPosition[] hourglassSlots;
+    private int hourglassPosition;
     private final int[] finishOrderReward;
     private final int bestShipAwardPoints;
     private final int goodsValueMultiplier;
@@ -25,6 +25,7 @@ public class Board implements Serializable {
         this.startPositions = startPositions;
         this.finishOrderReward = finishOrderReward;
         this.hourglassSlots = hourglassSlots;
+        this.hourglassPosition = 0;
         this.bestShipAwardPoints = bestShipAwardPoints;
         this.goodsValueMultiplier = goodsValueMultiplier;
         this.lostComponentPenalty = lostComponentPenalty;
@@ -44,6 +45,7 @@ public class Board implements Serializable {
         for (int i = 0; i < board.getHourglassSlots().length; i++) {
             this.hourglassSlots[i] = board.getHourglassSlots()[i].copy();
         }
+        this.hourglassPosition = board.getHourglassPosition();
         this.finishOrderReward = new int[board.getFinishOrderReward().length];
         for (int i = 0; i < board.getFinishOrderReward().length; i++) {
             this.finishOrderReward[i] = board.getFinishOrderReward()[i];
@@ -68,6 +70,14 @@ public class Board implements Serializable {
 
     public BoardPosition[] getHourglassSlots() {
         return hourglassSlots;
+    }
+
+    public int getHourglassPosition() {
+        return hourglassPosition;
+    }
+
+    public void nextHourglassPosition() {
+        this.hourglassPosition++;
     }
 
     public int[] getFinishOrderReward() {

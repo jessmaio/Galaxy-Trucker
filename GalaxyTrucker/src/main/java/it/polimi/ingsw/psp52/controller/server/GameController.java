@@ -10,6 +10,8 @@ import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class GameController {
     // General handlers valid for all players
@@ -17,12 +19,15 @@ public class GameController {
 
     private final Game game;
 
+    private boolean hourglassActive;
+
     public GameController(String gameName, GameLevel level) {
         this(new Game(gameName, level));
     }
 
     public GameController(Game game) {
         this.game = game;
+        this.hourglassActive = false;
         game.bindController(this);
 
         beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame, Void.class, Void.class);
@@ -82,6 +87,7 @@ public class GameController {
                             .getUser().getVirtualView()
                             .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
                 }
+                game.updateSerial();
                 LobbiesController.getInstance().updateSerial();
                 return new Message<>(ServerMessageType.EXIT_GAME, "Out of game", null);
             }
@@ -96,15 +102,46 @@ public class GameController {
                 if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
                     nextGamePhase();
                 }
+                game.updateSerial();
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/components");
                 virtualView.getDispatcher().clear(game.getPhase().name() + "/board");
                 return new Message<>(ServerMessageType.ACK, null);
             }
         }
-        return new Message<>(ServerMessageType.ACK, "false");
+        return new Message<>(ServerMessageType.ERROR, "Can't place rocket", null);
     }
 
-    public boolean chooseSpaceship(VirtualView virtualView, Object body) {
+    private synchronized Message<String> rotateHourglass(VirtualView virtualView, Object body) {
+        if (hourglassActive) {
+            return new Message<>(ServerMessageType.ERROR, "You can't rotate the hourglass now", null);
+        }
+        if (game.getBoard().getHourglassPosition() >= game.getBoard().getHourglassSlots().length) {
+            return new Message<>(ServerMessageType.ERROR, "You can't rotate the hourglass now", null);
+        }
+        if (game.getBoard().getHourglassPosition() == game.getBoard().getHourglassSlots().length - 1 &&
+                !virtualView.getUser().getPlayer().hasFinishedBuilding()) {
+            return new Message<>(ServerMessageType.ERROR, "You need to place your rocket to turn the hourglass", null);
+        }
+        hourglassActive = true;
+        int duration = 60 * 1000;
+        Timer timer = new Timer();
+        timer.schedule(new TimerTask() {
+            public void run() {
+                hourglassActive = false;
+                game.getBoard().nextHourglassPosition();
+                if (game.getBoard().getHourglassPosition() >= game.getBoard().getHourglassSlots().length) {
+                    nextGamePhase();
+                }
+            }
+        }, duration);
+        game.getPlayers().parallelStream().forEach((p) -> {
+            p.getUser().getVirtualView().reset();
+            p.getUser().getVirtualView().sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.HOURGLASS, "", duration));
+        });
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private boolean chooseSpaceship(VirtualView virtualView, Object body) {
         Integer index;
         try {
             index = (Integer) body;
@@ -154,7 +191,7 @@ public class GameController {
                         }
                     }
 
-                    if (player.getPosition() != -1 &&
+                    if (player.getPosition() == -1 ||
                             (player.getSpaceship().getSpaceshipPieces(player, false).size() > 1 ||
                             !player.getSpaceship().checkIntegrity())) {
                         player.setFinishedBuilding(false);
@@ -203,6 +240,7 @@ public class GameController {
         game.getActivePlayers().clear();
         game.getActivePlayers().addAll(game.getPlayers());
         setPhaseHandlers();
+        game.updateSerial();
     }
 
     private void setPhaseHandlers() {
@@ -226,6 +264,7 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",
                             (virtualView, index) -> {
                                 if (game.takeComponent(virtualView.getUser().getPlayer(), index)) {
+                                    game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
                                 }
                                 return new Message<>(ServerMessageType.ERROR, "Cannot take component", null);
@@ -233,6 +272,7 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/return",
                             (virtualView, body) -> {
                                 if (game.returnComponent(virtualView.getUser().getPlayer())) {
+                                    game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
                                 }
                                 return new Message<>(ServerMessageType.ERROR, "Cannot return component", null);
@@ -240,6 +280,7 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/reserve",
                             (virtualView, body) -> {
                                 if (virtualView.getUser().getPlayer().reserveComponent()) {
+                                    game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
                                 }
                                 return new Message<>(ServerMessageType.ERROR, "Cannot reserve component", null);
@@ -247,6 +288,7 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/de-reserve",
                             (virtualView, index) -> {
                                 if (virtualView.getUser().getPlayer().takeReservedComponent(index)) {
+                                    game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
                                 }
                                 return new Message<>(ServerMessageType.ERROR, "Cannot take reserved component", null);
@@ -255,13 +297,20 @@ public class GameController {
                             (virtualView, direction) -> {
                                 if (virtualView.getUser().getPlayer().getHand() != null) {
                                     virtualView.getUser().getPlayer().getHand().rotate(direction);
+                                    game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
                                 }
                                 return new Message<>(ServerMessageType.ERROR, "Cannot rotate component", null);
                             }, Direction.class, String.class);
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/place",
                             (virtualView, position) -> {
-                                if (position == null || !virtualView.getUser().getPlayer().addComponent(position.row(), position.col())) {
+                                if (position == null) {
+                                    return new Message<>(ServerMessageType.ERROR, "Invalid position", null);
+                                }
+                                Player p = virtualView.getUser().getPlayer();
+                                int row = position.row() - p.getSpaceship().getStartingRow();
+                                int col = position.col() - p.getSpaceship().getStartingCol();
+                                if (!p.addComponent(row, col)) {
                                     return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position", null);
                                 }
                                 game.updateSerial();
@@ -274,7 +323,7 @@ public class GameController {
                             String.class);
                     if (game.getBoard().getHourglassSlots() != null && game.getBoard().getHourglassSlots().length > 0) {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/hourglass/rotate",
-                                (virtualView, body) -> null, Void.class, Void.class); // TODO: implement the hourglass
+                                this::rotateHourglass, Void.class, String.class);
                     }
                 }
             }
@@ -286,6 +335,7 @@ public class GameController {
                                 if (position != null && position.length == 2) {
                                     if (virtualView.getUser().getPlayer().discardComponent(position[0], position[1])) {
                                         virtualView.getUser().getPlayer().getSpaceship().checkIntegrity();
+                                        game.updateSerial();
                                         return new Message<>(ServerMessageType.ACK, "true");
                                     }
                                 }
@@ -315,9 +365,10 @@ public class GameController {
                                                         this::discoverCard,
                                                         Void.class, Boolean.class);
                                     }
-                                    return new Message<>(ServerMessageType.ACK, true);
+                                    game.updateSerial();
+                                    return new Message<>(ServerMessageType.ACK, null);
                                 }
-                                return new Message<>(ServerMessageType.ACK, false);
+                                return new Message<>(ServerMessageType.ERROR, "You already abandoned", null);
                             }, Void.class, Boolean.class);
                 }
                 if (!game.getActivePlayers().isEmpty()) {

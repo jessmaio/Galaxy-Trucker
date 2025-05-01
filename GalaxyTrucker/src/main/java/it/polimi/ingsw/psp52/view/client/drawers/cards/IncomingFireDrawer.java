@@ -24,10 +24,10 @@ public final class IncomingFireDrawer {
                 new ConsoleString[] { blank, new ConsoleString("▾", ConsoleColor.RED), blank },
         });
         incomingFireRep.get(IncomingFireType.METEOR_SMALL).put(Direction.LEFT, new ConsoleString[][]{
-                new ConsoleString[] { new ConsoleString("◂", ConsoleColor.RED), new ConsoleString("⬬", ConsoleColor.OLIVE), blank },
+                new ConsoleString[] { new ConsoleString("◂", ConsoleColor.RED), blank, new ConsoleString("⬬", ConsoleColor.OLIVE) },
         });
         incomingFireRep.get(IncomingFireType.METEOR_SMALL).put(Direction.RIGHT, new ConsoleString[][]{
-                new ConsoleString[] { blank, new ConsoleString("⬬", ConsoleColor.OLIVE), new ConsoleString("▸", ConsoleColor.RED) },
+                new ConsoleString[] { new ConsoleString("⬬", ConsoleColor.OLIVE), blank, new ConsoleString("▸", ConsoleColor.RED) },
         });
 
         incomingFireRep.put(IncomingFireType.METEOR_BIG, new HashMap<>());
@@ -39,10 +39,10 @@ public final class IncomingFireDrawer {
                 new ConsoleString[] { blank, new ConsoleString("▾", ConsoleColor.RED), blank },
         });
         incomingFireRep.get(IncomingFireType.METEOR_BIG).put(Direction.LEFT, new ConsoleString[][]{
-                new ConsoleString[] { new ConsoleString("◂", ConsoleColor.RED), new ConsoleString("⬤", ConsoleColor.OLIVE), blank },
+                new ConsoleString[] { new ConsoleString("◂", ConsoleColor.RED), blank, new ConsoleString("⬤", ConsoleColor.OLIVE) },
         });
         incomingFireRep.get(IncomingFireType.METEOR_BIG).put(Direction.RIGHT, new ConsoleString[][]{
-                new ConsoleString[] { blank, new ConsoleString("⬤", ConsoleColor.OLIVE), new ConsoleString("▸", ConsoleColor.RED) },
+                new ConsoleString[] { new ConsoleString("⬤", ConsoleColor.OLIVE), blank, new ConsoleString("▸", ConsoleColor.RED) },
         });
 
         incomingFireRep.put(IncomingFireType.CANNON_LIGHT, new HashMap<>());

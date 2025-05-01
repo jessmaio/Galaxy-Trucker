@@ -158,7 +158,7 @@ public class ConsoleUtils {
         Pattern r = Pattern.compile(pattern);
         Matcher m = r.matcher(ans);
         if (m.find()) {
-            int rows = Math.max(24, Integer.parseInt(m.group(1)) - 1);
+            int rows = Math.max(24, Integer.parseInt(m.group(1)));
             int cols = Math.max(70, Integer.parseInt(m.group(2)));
             return new int[]{rows, cols};
         }

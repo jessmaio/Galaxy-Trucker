@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.util.HashUtil;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
@@ -27,6 +28,14 @@ public class User implements Serializable {
         usersCreated = id + 1;
         this.username = username;
         this.password = password;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof User u)) {
+            return false;
+        }
+        return id == u.getId() && username.equals(u.getUsername());
     }
 
     public long getId() {

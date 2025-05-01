@@ -7,6 +7,7 @@ public enum ServerMessageType {
     GAMES,
     GAMES_UPDATE,
     GAME_MODEL,
+    HOURGLASS,
     EXIT_GAME,
     PILE,
 }

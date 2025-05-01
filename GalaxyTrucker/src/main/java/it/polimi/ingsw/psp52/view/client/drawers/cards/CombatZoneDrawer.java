@@ -35,8 +35,9 @@ public class CombatZoneDrawer extends CardDrawer {
                 cardMatrix[6][6] = new ConsoleString("█", ConsoleColor.GREY);
                 cardMatrix[7][6] = new ConsoleString("▲", ConsoleColor.OLIVE);
                 // Crew lost
-                cardMatrix[4][12] = new ConsoleString(String.valueOf(card.getResourceLost()), ConsoleColor.RED);
-                cardMatrix[4][14] = new ConsoleString("◉", ConsoleColor.WHITE);
+                cardMatrix[7][12] = new ConsoleString(String.valueOf(card.getResourceLost()), ConsoleColor.RED);
+                cardMatrix[7][14] = new ConsoleString("◉", ConsoleColor.WHITE);
+                cardMatrix[7][15] = new ConsoleString("ₓ", ConsoleColor.RED);
 
                 // Firepower penalty
                 cardMatrix[11][4] = new ConsoleString("\uD83E\uDC47", ConsoleColor.WHITE);
@@ -54,8 +55,9 @@ public class CombatZoneDrawer extends CardDrawer {
                 cardMatrix[6][6] = new ConsoleString("█", ConsoleColor.GREY);
                 cardMatrix[7][6] = new ConsoleString("▲", ConsoleColor.OLIVE);
                 // Goods lost
-                cardMatrix[4][12] = new ConsoleString(String.valueOf(card.getResourceLost()), ConsoleColor.RED);
-                cardMatrix[4][14] = new ConsoleString("■", ConsoleColor.WHITE);
+                cardMatrix[7][12] = new ConsoleString(String.valueOf(card.getResourceLost()), ConsoleColor.RED);
+                cardMatrix[7][14] = new ConsoleString("■", ConsoleColor.WHITE);
+                cardMatrix[7][15] = new ConsoleString("ₓ", ConsoleColor.RED);
 
                 // Crew penalty
                 cardMatrix[11][4] = new ConsoleString("\uD83E\uDC47", ConsoleColor.WHITE);
@@ -98,6 +100,7 @@ public class CombatZoneDrawer extends CardDrawer {
                     }
                 }
             }
+            baseRow += shotMatrix.length;
         }
 
         return cardMatrix;

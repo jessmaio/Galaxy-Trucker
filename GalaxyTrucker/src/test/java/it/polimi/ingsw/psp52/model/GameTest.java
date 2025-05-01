@@ -35,7 +35,7 @@ class GameTest {
         cards = CardsGenerator.generateCards(level);
         board = BoardsGenerator.generateBoard(level);
 
-        game = new Game(level);
+        game = new Game("TestGame", level);
         game.getPlayers().addAll(players);
     }
 

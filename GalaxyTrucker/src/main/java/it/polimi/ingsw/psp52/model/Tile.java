@@ -25,7 +25,7 @@ public abstract class Tile implements Serializable {
         return column;
     }
 
-    protected boolean isPlaceable() {
+    public boolean isPlaceable() {
         return placeable;
     }
 

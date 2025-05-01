@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawerFactory;
 import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawer;
@@ -14,6 +15,7 @@ import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFacto
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -23,10 +25,13 @@ public class ShipBuildPage extends TUIPage {
         SPACESHIP,
         COMPONENTS,
         PLAYERS,
+        BOARD,
         PILE
     }
 
     private PageView pageView;
+
+    private final Object changingPageLock = new Object();
 
     private final EnumMap<PageView, Consumer<Object>> pageViewRenderersMap = new EnumMap<>(PageView.class);
 
@@ -42,23 +47,31 @@ public class ShipBuildPage extends TUIPage {
 
     private long currentGameSerial;
 
+    private int hourglassTime;
+    private Timer timer;
+
     public ShipBuildPage() {
         super();
         commands.put("look", this::look);
         commands.put("take", this::take);
         commands.put("page", this::changeComponentPage);
-        commands.put("return", this::exit);
-        commands.put("reserve", this::exit);
-        commands.put("de-reserve", this::exit);
-        commands.put("rotate", this::exit);
-        commands.put("place", this::exit);
+        commands.put("return", this::returnComponent);
+        commands.put("reserve", this::reserve);
+        commands.put("de-reserve", this::deReserve);
+        commands.put("rotate", this::rotate);
+        commands.put("place", this::place);
         commands.put("place-rocket", this::exit);
-        commands.put("rotate-hourglass", this::exit);
+        commands.put("rotate-hourglass", this::rotateHourglass);
+
+        commands.put("switch", this::switchPage);
 
         pageViewRenderersMap.put(PageView.SPACESHIP, this::renderSpaceship);
         pageViewRenderersMap.put(PageView.COMPONENTS, this::renderComponents);
         pageViewRenderersMap.put(PageView.PLAYERS, this::renderPlayers);
+        pageViewRenderersMap.put(PageView.BOARD, this::renderComponents);
         pageViewRenderersMap.put(PageView.PILE, this::renderPile);
+
+        hourglassTime = 60;
     }
 
     @Override
@@ -93,6 +106,32 @@ public class ShipBuildPage extends TUIPage {
                 // Do nothing
             }
         }
+        else if (message.getType().equals(ServerMessageType.HOURGLASS.name())) {
+            try {
+                Integer duration = (Integer) message.getBody();
+                startHourglass(duration);
+            }
+            catch (ClassCastException e) {
+                // Do nothing
+            }
+        }
+    }
+
+    private boolean switchPage(String[] args) {
+        if (args.length != 1) {
+            printCommandResult("SYNTAX: switch [ spaceship | components | players | board ]");
+            return false;
+        }
+        String pageString = args[0];
+        PageView pageView;
+        try {
+            pageView = PageView.valueOf(pageString.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            printCommandResult("Invalid direction. Options: spaceship, components, players, board");
+            return false;
+        }
+        changePageView(pageView, null);
+        return false;
     }
 
     private boolean look(String[] args) {
@@ -127,8 +166,6 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-
-
     private boolean take(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: take <component_number>");
@@ -147,9 +184,117 @@ public class ShipBuildPage extends TUIPage {
                 new Message<>(GamePhase.SHIP_BUILD.name() + "/components/take", componentIndex)
         );
         if (response.getType().equals(ServerMessageType.ACK.name())) {
-            changePageView(pageView, null);
+            changePageView(PageView.SPACESHIP, null);
         }
         else {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
+    private boolean returnComponent(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/components/return", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
+    private boolean reserve(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/components/reserve", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
+    private boolean deReserve(String[] args) {
+        if (args.length != 1) {
+            printCommandResult("SYNTAX: take <component_number>");
+            return false;
+        }
+        String selected = args[0];
+        int componentIndex;
+        try {
+            componentIndex = Integer.parseInt(selected);
+        }
+        catch (NumberFormatException e) {
+            printCommandResult("Index must be a number between 0 and 1");
+            return false;
+        }
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/components/de-reserve", componentIndex)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
+    private boolean rotate(String[] args) {
+        if (args.length != 1) {
+            printCommandResult("SYNTAX: rotate [ left | right ]");
+            return false;
+        }
+        String directionString = args[0];
+        Direction direction;
+        try {
+            direction = Direction.valueOf(directionString.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            printCommandResult("Invalid direction. Options: left, right");
+            return false;
+        }
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/components/rotate", direction)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
+    private boolean place(String[] args) {
+        if (args.length != 2) {
+            printCommandResult("SYNTAX: place <row> <column>");
+            return false;
+        }
+        String selectedRow = args[0];
+        String selectedCol = args[1];
+        ComponentChoice position;
+        try {
+            int row = Integer.parseInt(selectedRow);
+            int col = Integer.parseInt(selectedCol);
+            position = new ComponentChoice(row, col);
+        }
+        catch (NumberFormatException e) {
+            Player player;
+            synchronized (gameLock) {
+                player = game.getPlayers().stream()
+                        .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (player != null && player.getSpaceship() != null) {
+                Spaceship spaceship = player.getSpaceship();
+                printCommandResult("Row must be a number between " +
+                        spaceship.getStartingRow() +
+                        " and " +
+                        spaceship.getStartingRow() + spaceship.getTiles().length +
+                        ", and column must be a number between" +
+                        spaceship.getStartingCol() +
+                        " and " +
+                        spaceship.getStartingCol() + spaceship.getTiles()[0].length);
+            }
+            return false;
+        }
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/components/place", position)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
         }
         return false;
@@ -161,6 +306,16 @@ public class ShipBuildPage extends TUIPage {
         return true;
     }
 
+    private boolean rotateHourglass(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/hourglass/rotate", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
+    }
+
     private void updateGameStatus(Game game) {
         if (game.getSerial() <= currentGameSerial) {
             return;
@@ -170,25 +325,80 @@ public class ShipBuildPage extends TUIPage {
             currentGameSerial = game.getSerial();
         }
         Object argument = null;
-        if (pageView == PageView.PILE) {
-            argument = watchedPile;
+        synchronized (changingPageLock) {
+            if (pageView == PageView.PILE) {
+                argument = watchedPile;
+            }
         }
-        pageViewRenderersMap.get(pageView).accept(argument);
+        changePageView(pageView, argument);
     }
 
     private void changePageView(PageView pageView, Object argument) {
-        ConsoleUtils.saveCursorPosition();
-        ConsoleUtils.saveColor();
-        ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
-        ConsoleUtils.clearScreen(1);
-        TUIPage.printUser();
-        pageViewRenderersMap.get(pageView).accept(argument);
-        ConsoleUtils.restoreCursorPosition();
-        ConsoleUtils.restoreColor();
+        synchronized (changingPageLock) {
+            ConsoleUtils.saveCursorPosition();
+            ConsoleUtils.saveColor();
+            ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
+            ConsoleUtils.clearScreen(1);
+            ConsoleUtils.restoreCursorPosition();
+            ConsoleUtils.restoreColor();
+            TUIPage.printUser();
+            this.pageView = pageView;
+            pageViewRenderersMap.get(pageView).accept(argument);
+        }
     }
 
     private void renderSpaceship(Object argument) {
-
+        Player player;
+        synchronized (gameLock) {
+            player = game.getPlayers().stream()
+                    .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (player != null && player.getSpaceship() != null) {
+            int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
+            int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 17) / 2;
+            SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
+            spaceshipDrawer.draw(baseRow, baseCol);
+            int baseColAfterSpaceship = baseCol + player.getSpaceship().getTiles()[0].length * 5 + 5;
+            ConsoleUtils.printToAndRestore("Reserved", baseRow + 2, baseColAfterSpaceship);
+            for (int i = 0; i < player.getReservedComponents().length; i++) {
+                if (player.getReservedComponents()[i] == null) {
+                    ConsoleUtils.saveCursorPosition();
+                    ConsoleUtils.saveColor();
+                    for (int j = 0; j < 3; j++) {
+                        for (int k = 0; k < 5; k++) {
+                            ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY),
+                                    baseRow + 3 + j,
+                                    baseColAfterSpaceship + i * 5 + k
+                            );
+                        }
+                    }
+                    ConsoleUtils.restoreCursorPosition();
+                    ConsoleUtils.restoreColor();
+                }
+                else {
+                    ComponentDrawer componentDrawer = ComponentDrawerFactory.factory(player.getReservedComponents()[i]);
+                    componentDrawer.draw(baseRow + 3, baseColAfterSpaceship + i * 5);
+                }
+            }
+            ConsoleUtils.printToAndRestore("Hand", baseRow + 8, baseColAfterSpaceship);
+            if (player.getHand() == null) {
+                ConsoleUtils.saveCursorPosition();
+                ConsoleUtils.saveColor();
+                for (int i = 0; i < 3; i++) {
+                    for (int j = 0; j < 5; j++) {
+                        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY), baseRow + 9 + i, baseColAfterSpaceship + j);
+                    }
+                }
+                ConsoleUtils.restoreCursorPosition();
+                ConsoleUtils.restoreColor();
+            }
+            else {
+                ComponentDrawer componentDrawer = ComponentDrawerFactory.factory(player.getHand());
+                componentDrawer.draw(baseRow + 9, baseColAfterSpaceship);
+            }
+        }
     }
 
     private boolean changeComponentPage(String[] args) {
@@ -238,7 +448,6 @@ public class ShipBuildPage extends TUIPage {
                     ConsoleUtils.printToAndRestore(String.format("%3d", pageStartIndex + row * columns + column), row * 4 + 3, column * 9 + 1);
                     Component component = componentsToRender[row * columns + column];
                     if (component != null) {
-                        component.discover(); // TODO: remove
                         ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
                         drawer.draw(row * 4 + 2, column * 9 + 4);
                     }
@@ -267,12 +476,32 @@ public class ShipBuildPage extends TUIPage {
 
     private void renderPile(Object argument) {
         Card[] pile = (Card[]) argument;
-        int baseRow = 2;
+        int baseRow = (ConsoleUtils.getHeight() - 4 - 16) / 2;
         int baseCol = (ConsoleUtils.getWidth() - pile.length * 23 ) / 2;
         for (Card card : pile) {
             CardDrawer drawer = CardDrawerFactory.factory(card);
             drawer.draw(baseRow, baseCol);
             baseCol += 23;
         }
+    }
+
+    private void startHourglass(int duration) {
+        timer = new Timer();
+        int delay = duration / 60;
+        hourglassTime = 60;
+        updateHourglass();
+        timer.scheduleAtFixedRate(new TimerTask() {
+            public void run() {
+                updateHourglass();
+            }
+        }, delay, delay);
+    }
+
+    private void updateHourglass() {
+        ConsoleUtils.printToAndRestore(String.format("%02d", hourglassTime), 1, 1);
+        if (hourglassTime == 0) {
+            timer.cancel();
+        }
+        hourglassTime--;
     }
 }

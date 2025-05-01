@@ -218,8 +218,6 @@ public class Game implements Serializable {
         }
 
         board = BoardsGenerator.generateBoard(level);
-
-        updateSerial();
     }
 
     public boolean takeComponent(Player player, int index) {
@@ -323,8 +321,6 @@ public class Game implements Serializable {
                 crew.grant(player, crewToPlace.get(crewType));
             }
         }
-
-        updateSerial();
     }
 
     public void changePosition(Player player, int flightDays) {
@@ -405,9 +401,5 @@ public class Game implements Serializable {
             // Pay discarded components
             player.creditsTransaction(player.getDiscardPile().size() * board.getLostComponentPenalty());
         }
-
-        updateSerial();
-
-        players.clear();
     }
 }

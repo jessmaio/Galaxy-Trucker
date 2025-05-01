@@ -1,0 +1,57 @@
+package it.polimi.ingsw.psp52.view.client.drawers;
+
+import it.polimi.ingsw.psp52.model.BuildingTile;
+import it.polimi.ingsw.psp52.model.Tile;
+import it.polimi.ingsw.psp52.util.console.ConsoleColor;
+import it.polimi.ingsw.psp52.util.console.ConsoleString;
+import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawer;
+import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFactory;
+
+public class TileDrawer implements Drawer {
+    private final Tile tile;
+
+    public TileDrawer(Tile tile) {
+        this.tile = tile;
+    }
+
+    @Override
+    public void draw(int baseRow, int baseCol) {
+        if (tile == null) {
+            return;
+        }
+        switch (tile) {
+            case BuildingTile b -> {
+                if (b.isPlaceable()) {
+                    ConsoleUtils.saveCursorPosition();
+                    ConsoleUtils.saveColor();
+                    for (int i = 0; i < 3; i++) {
+                        for (int j = 0; j < 5; j++) {
+                            ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREEN), baseRow + i, baseCol + j);
+                        }
+                    }
+                    ConsoleUtils.restoreCursorPosition();
+                    ConsoleUtils.restoreColor();
+                }
+                else if (b.getComponent() == null) {
+                    ConsoleUtils.saveCursorPosition();
+                    ConsoleUtils.saveColor();
+                    for (int i = 0; i < 3; i++) {
+                        for (int j = 0; j < 5; j++) {
+                            ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY), baseRow + i, baseCol + j);
+                        }
+                    }
+                    ConsoleUtils.restoreCursorPosition();
+                    ConsoleUtils.restoreColor();
+                }
+                else {
+                    ComponentDrawer drawer = ComponentDrawerFactory.factory(b.getComponent());
+                    drawer.draw(baseRow, baseCol);
+                }
+            }
+            default -> {
+
+            }
+        }
+    }
+}
