@@ -37,7 +37,7 @@ public abstract class Tile implements Serializable {
         this.valid = valid;
     }
 
-    protected void setPlaceable(boolean placeable) {
+    public void setPlaceable(boolean placeable) {
         this.placeable = placeable;
     }
 

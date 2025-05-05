@@ -6,7 +6,7 @@ public class EmptyTile extends Tile {
     }
 
     @Override
-    protected void setPlaceable(boolean placeable) {
+    public void setPlaceable(boolean placeable) {
 
     }
 

@@ -63,14 +63,18 @@ public class ContainerPage implements Page {
         try {
             boolean changingPage = false;
             while (true) {
-                ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 1);
-                ConsoleUtils.clearLine();
-                ConsoleUtils.printTo("> ", ConsoleUtils.getHeight() - 1, 1);
-                ConsoleUtils.setColor(ConsoleColor.AQUA);
-                ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 3);
+                synchronized (ConsoleUtils.lock) {
+                    ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 1);
+                    ConsoleUtils.clearLine();
+                    ConsoleUtils.printTo("> ", ConsoleUtils.getHeight() - 1, 1);
+                    ConsoleUtils.setColor(ConsoleColor.AQUA);
+                    ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 3);
+                }
                 String line = scanner.nextLine();
-                ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, 1);
-                ConsoleUtils.clearLine();
+                synchronized (ConsoleUtils.lock) {
+                    ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, 1);
+                    ConsoleUtils.clearLine();
+                }
                 if (line != null && !line.trim().isEmpty()) {
                     String[] lineSplit = line.trim().split(" +");
                     if (lineSplit.length >= 1) {

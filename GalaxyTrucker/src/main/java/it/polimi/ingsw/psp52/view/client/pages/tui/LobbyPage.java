@@ -34,27 +34,18 @@ public class LobbyPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
-        ConsoleUtils.printToAndRestore(String.format("""
-                Join a lobby or create a new one
-                
-                Lobbies:
-                
-                %-12s%-36s%-16s%s
-                ─────────────────────────────────────────────────────────────────────────
-                """, "ID", "Name", "Level", "Players"), 1, 1);
-
         if (params.containsKey("games")) {
             try {
                 GameInfo[] games = (GameInfo[]) params.get("games");
                 synchronized (allGames) {
                     allGames.addAll(Arrays.asList(games));
                 }
-                showGames();
             }
             catch (ClassCastException e) {
                 // Do nothing
             }
         }
+        showGames();
     }
 
     @Override
@@ -202,12 +193,19 @@ public class LobbyPage extends TUIPage {
 
         ConsoleUtils.saveCursorPosition();
         ConsoleUtils.saveColor();
-        for (int i = baseIndex; i < ConsoleUtils.getHeight() - 2; i++) {
-            ConsoleUtils.moveCursorTo(i, 1);
-            ConsoleUtils.clearLine();
-        }
+        ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
+        ConsoleUtils.clearScreen(1);
         ConsoleUtils.restoreCursorPosition();
         ConsoleUtils.restoreColor();
+        TUIPage.printUser();
+        ConsoleUtils.printToAndRestore(String.format("""
+                Join a lobby or create a new one
+                
+                Lobbies:
+                
+                %-12s%-36s%-16s%s
+                ─────────────────────────────────────────────────────────────────────────
+                """, "ID", "Name", "Level", "Players"), 1, 1);
         synchronized (allGames) {
             int maxPages = allGames.size() / gamesPerPage + 1;
             if (page > maxPages) {

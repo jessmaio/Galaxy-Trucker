@@ -17,7 +17,7 @@ public class Player implements Serializable {
     private int position = -1;
     private int credits = 0;
     private boolean landed = false;
-    private Spaceship spaceship;
+    private List<Spaceship> spaceships = new ArrayList<>();
     private Component hand = null;
     private final Component[] reservedComponents = new Component[2];
     private final List<Component> discardPile = new ArrayList<>();
@@ -92,11 +92,21 @@ public class Player implements Serializable {
     }
 
     public Spaceship getSpaceship() {
-        return spaceship;
+        return spaceships.getFirst();
+    }
+
+    public List<Spaceship> getSpaceshipPieces() {
+        return spaceships;
     }
 
     public void setSpaceship(Spaceship spaceship) {
-        this.spaceship = spaceship;
+        this.spaceships.clear();
+        this.spaceships.add(spaceship);
+    }
+
+    public void setSpaceshipPieces(List<Spaceship> spaceshipPieces) {
+        this.spaceships.clear();
+        this.spaceships.addAll(spaceshipPieces);
     }
 
     public Component getHand() {
@@ -144,7 +154,10 @@ public class Player implements Serializable {
     }
 
     public boolean discardComponent(int row, int column) {
-        Component component = spaceship.getTiles()[row][column].removeComponent(spaceship.getTiles());
+        if (row < 0 || column < 0 || row >= getSpaceship().getTiles().length || column >= getSpaceship().getTiles()[0].length) {
+            return false;
+        }
+        Component component = getSpaceship().getTiles()[row][column].removeComponent(getSpaceship().getTiles());
         if (component != null) {
             discardPile.add(component);
             return true;
@@ -185,10 +198,10 @@ public class Player implements Serializable {
     }
 
     public boolean addComponent(int row, int column) {
-        if (row < 0 || column < 0 || row >= spaceship.getTiles().length || column >= spaceship.getTiles()[0].length) {
+        if (row < 0 || column < 0 || row >= getSpaceship().getTiles().length || column >= getSpaceship().getTiles()[0].length) {
             return false;
         }
-        if (hand != null && spaceship.getTiles()[row][column].addComponent(spaceship.getTiles(), hand, false)) {
+        if (hand != null && getSpaceship().getTiles()[row][column].addComponent(getSpaceship().getTiles(), hand, false)) {
             hand = null;
             return true;
         }

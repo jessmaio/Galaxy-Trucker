@@ -46,7 +46,12 @@ public class TileDrawer implements Drawer {
                 }
                 else {
                     ComponentDrawer drawer = ComponentDrawerFactory.factory(b.getComponent());
-                    drawer.draw(baseRow, baseCol);
+                    if (b.isValid()) {
+                        drawer.draw(baseRow, baseCol);
+                    }
+                    else {
+                        drawer.draw(baseRow, baseCol, ConsoleColor.RED);
+                    }
                 }
             }
             default -> {

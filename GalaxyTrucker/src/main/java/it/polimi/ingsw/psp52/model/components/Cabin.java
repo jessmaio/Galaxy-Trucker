@@ -59,7 +59,6 @@ public class Cabin extends Component {
                 copy.crew[i] = crew[i].copy();
             }
         }
-        copy.canHouse().addAll(canHouse);
         return copy;
     }
 
@@ -94,6 +93,7 @@ public class Cabin extends Component {
     public void checkIntegrity(Tile[][] tiles) {
         super.checkIntegrity(tiles);
         canHouse.clear();
+        canHouse.add(CrewType.HUMAN);
         for (Direction direction : Direction.values()) {
             Component neighbor = getNeighborComponent(tiles, direction);
             if (neighbor != null && isConnectedTo(neighbor)) {

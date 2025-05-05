@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawerFactory;
@@ -24,7 +25,7 @@ public class ShipBuildPage extends TUIPage {
     private enum PageView {
         SPACESHIP,
         COMPONENTS,
-        PLAYERS,
+        PLAYER,
         BOARD,
         PILE
     }
@@ -41,6 +42,8 @@ public class ShipBuildPage extends TUIPage {
     // TODO: we can call a server function that returns the game just when needed so it isn't saved locally
     private Game game;
 
+    private PlayerColor watchedPlayer;
+
     private Card[] watchedPile;
 
     private final Object gameLock = new Object();
@@ -52,32 +55,35 @@ public class ShipBuildPage extends TUIPage {
 
     public ShipBuildPage() {
         super();
-        commands.put("look", this::look);
-        commands.put("take", this::take);
+        commands.put("look", this::lookPile);
+        commands.put("take", this::takeComponent);
         commands.put("page", this::changeComponentPage);
         commands.put("return", this::returnComponent);
-        commands.put("reserve", this::reserve);
-        commands.put("de-reserve", this::deReserve);
-        commands.put("rotate", this::rotate);
-        commands.put("place", this::place);
-        commands.put("place-rocket", this::exit);
+        commands.put("reserve", this::reserveComponent);
+        commands.put("de-reserve", this::deReserveComponent);
+        commands.put("rotate", this::rotateComponent);
+        commands.put("place", this::placeComponent);
+        commands.put("place-rocket", this::placeRocket);
         commands.put("rotate-hourglass", this::rotateHourglass);
 
         commands.put("switch", this::switchPage);
 
         pageViewRenderersMap.put(PageView.SPACESHIP, this::renderSpaceship);
         pageViewRenderersMap.put(PageView.COMPONENTS, this::renderComponents);
-        pageViewRenderersMap.put(PageView.PLAYERS, this::renderPlayers);
-        pageViewRenderersMap.put(PageView.BOARD, this::renderComponents);
+        pageViewRenderersMap.put(PageView.PLAYER, this::renderPlayers);
+        pageViewRenderersMap.put(PageView.BOARD, this::renderBoard);
         pageViewRenderersMap.put(PageView.PILE, this::renderPile);
 
         hourglassTime = 60;
+
+        watchedPlayer = null;
+        watchedPile = new Card[0];
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
 
-        pageView = PageView.COMPONENTS;
+        pageView = PageView.SPACESHIP;
         if (params.containsKey("game")) {
             try {
                 Game game = (Game) params.get("game");
@@ -118,8 +124,8 @@ public class ShipBuildPage extends TUIPage {
     }
 
     private boolean switchPage(String[] args) {
-        if (args.length != 1) {
-            printCommandResult("SYNTAX: switch [ spaceship | components | players | board ]");
+        if (args.length < 1 || args.length > 2) {
+            printCommandResult("SYNTAX: switch [ spaceship | components | player <color> | board ]");
             return false;
         }
         String pageString = args[0];
@@ -127,14 +133,26 @@ public class ShipBuildPage extends TUIPage {
         try {
             pageView = PageView.valueOf(pageString.toUpperCase());
         } catch (IllegalArgumentException e) {
-            printCommandResult("Invalid direction. Options: spaceship, components, players, board");
+            printCommandResult("Invalid page. Options: spaceship, components, player, board");
             return false;
         }
-        changePageView(pageView, null);
+        PlayerColor playerColor = null;
+        if (args.length == 2) { // Only for player
+            String arg = args[1];
+            try {
+                playerColor = PlayerColor.valueOf(arg.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                printCommandResult("Invalid player color. Options: " + String.join(", ",
+                        Arrays.stream(PlayerColor.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
+                return false;
+            }
+            this.watchedPlayer = playerColor;
+        }
+        changePageView(pageView, playerColor);
         return false;
     }
 
-    private boolean look(String[] args) {
+    private boolean lookPile(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: look <pile_number>");
             return false;
@@ -166,7 +184,7 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean take(String[] args) {
+    private boolean takeComponent(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: take <component_number>");
             return false;
@@ -202,7 +220,7 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean reserve(String[] args) {
+    private boolean reserveComponent(String[] args) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(GamePhase.SHIP_BUILD.name() + "/components/reserve", null)
         );
@@ -212,7 +230,7 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean deReserve(String[] args) {
+    private boolean deReserveComponent(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: take <component_number>");
             return false;
@@ -235,7 +253,7 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean rotate(String[] args) {
+    private boolean rotateComponent(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: rotate [ left | right ]");
             return false;
@@ -257,7 +275,7 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean place(String[] args) {
+    private boolean placeComponent(String[] args) {
         if (args.length != 2) {
             printCommandResult("SYNTAX: place <row> <column>");
             return false;
@@ -300,10 +318,14 @@ public class ShipBuildPage extends TUIPage {
         return false;
     }
 
-    private boolean exit(String[] args) {
-        ClientController.getInstance().getClientView().sendMessage(new Message<>(GamePhase.BEFORE_START.name() + "/exit", null));
-        ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
-        return true;
+    private boolean placeRocket(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(GamePhase.SHIP_BUILD.name() + "/board/place-rocket", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+        return false;
     }
 
     private boolean rotateHourglass(String[] args) {
@@ -320,6 +342,12 @@ public class ShipBuildPage extends TUIPage {
         if (game.getSerial() <= currentGameSerial) {
             return;
         }
+        if (game.getPhase() != GamePhase.SHIP_BUILD) {
+            Map<String, Object> params = new HashMap<>();
+            params.put("game", game);
+            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
+            return;
+        }
         synchronized (gameLock) {
             this.game = game;
             currentGameSerial = game.getSerial();
@@ -328,6 +356,9 @@ public class ShipBuildPage extends TUIPage {
         synchronized (changingPageLock) {
             if (pageView == PageView.PILE) {
                 argument = watchedPile;
+            }
+            else if (pageView == PageView.PLAYER) {
+                argument = watchedPlayer;
             }
         }
         changePageView(pageView, argument);
@@ -448,6 +479,7 @@ public class ShipBuildPage extends TUIPage {
                     ConsoleUtils.printToAndRestore(String.format("%3d", pageStartIndex + row * columns + column), row * 4 + 3, column * 9 + 1);
                     Component component = componentsToRender[row * columns + column];
                     if (component != null) {
+                        component.discover();
                         ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
                         drawer.draw(row * 4 + 2, column * 9 + 4);
                     }
@@ -471,7 +503,71 @@ public class ShipBuildPage extends TUIPage {
     }
 
     private void renderPlayers(Object argument) {
+        PlayerColor playerColor = (PlayerColor) argument;
+        Player player;
+        synchronized (gameLock) {
+            player = game.getPlayers().stream()
+                    .filter((p) -> !p.getUser().equals(ClientController.getInstance().getUser()) && p.getColor() == playerColor)
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (player != null && player.getSpaceship() != null) {
+            int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
+            int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 17) / 2;
+            ConsoleUtils.printToAndRestore(
+                    player.getUser().getUsername(),
+                    baseRow > 3 ? 2 : 1,
+                    (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
+            );
+            SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
+            spaceshipDrawer.draw(baseRow, baseCol);
+            int baseColAfterSpaceship = baseCol + player.getSpaceship().getTiles()[0].length * 5 + 5;
+            ConsoleUtils.printToAndRestore("Reserved", baseRow + 2, baseColAfterSpaceship);
+            for (int i = 0; i < player.getReservedComponents().length; i++) {
+                if (player.getReservedComponents()[i] == null) {
+                    ConsoleUtils.saveCursorPosition();
+                    ConsoleUtils.saveColor();
+                    for (int j = 0; j < 3; j++) {
+                        for (int k = 0; k < 5; k++) {
+                            ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY),
+                                    baseRow + 3 + j,
+                                    baseColAfterSpaceship + i * 5 + k
+                            );
+                        }
+                    }
+                    ConsoleUtils.restoreCursorPosition();
+                    ConsoleUtils.restoreColor();
+                }
+                else {
+                    ComponentDrawer componentDrawer = ComponentDrawerFactory.factory(player.getReservedComponents()[i]);
+                    componentDrawer.draw(baseRow + 3, baseColAfterSpaceship + i * 5);
+                }
+            }
+            ConsoleUtils.printToAndRestore("Hand", baseRow + 8, baseColAfterSpaceship);
+            if (player.getHand() == null) {
+                ConsoleUtils.saveCursorPosition();
+                ConsoleUtils.saveColor();
+                for (int i = 0; i < 3; i++) {
+                    for (int j = 0; j < 5; j++) {
+                        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY), baseRow + 9 + i, baseColAfterSpaceship + j);
+                    }
+                }
+                ConsoleUtils.restoreCursorPosition();
+                ConsoleUtils.restoreColor();
+            }
+            else {
+                ComponentDrawer componentDrawer = ComponentDrawerFactory.factory(player.getHand());
+                componentDrawer.draw(baseRow + 9, baseColAfterSpaceship);
+            }
+        }
+    }
 
+    private void renderBoard(Object argument) {
+        BoardDrawer drawer = new BoardDrawer(game.getBoard(), game.getPlayers());
+        Integer[] dimensions = drawer.getDimensions();
+        int baseRow = (ConsoleUtils.getHeight() - 4 - dimensions[1]) / 2;
+        int baseCol = (ConsoleUtils.getWidth() - dimensions[0] * 2) / 2;
+        drawer.draw(baseRow, baseCol);
     }
 
     private void renderPile(Object argument) {

@@ -248,16 +248,15 @@ public class Game implements Serializable {
         return false;
     }
 
-    public boolean placeRocket(Player player, int index) {
-        if (player.getPosition() != -1 || index < 0 || index >= board.getStartPositions().length) {
-            return false;
-        }
-        int position = board.getStartPositions()[index];
-        if (!board.getPath()[position].isOccupied()) {
-            player.setPosition(position);
-            board.getPath()[position].setOccupied(true);
-            updateSerial();
-            return true;
+    public boolean placeRocket(Player player) {
+        for (int i = 0; i < board.getStartPositions().length; i++) {
+            int position = board.getStartPositions()[i];
+            if (!board.getPath()[position].isOccupied()) {
+                player.setPosition(position);
+                board.getPath()[position].setOccupied(true);
+                updateSerial();
+                return true;
+            }
         }
         return false;
     }
