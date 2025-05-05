@@ -109,12 +109,9 @@ class SlaversCardTest {
         game.getController().nextGamePhase();
         slaversCard.discover(game);
 
-        firstPlayer.getUser().getVirtualView().setUser(firstPlayer.getUser());
         String ack = slaversCard.getCardActionBaseName();
         firstPlayer.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "activate-cannons", new ComponentChoice[0]));
-        firstPlayer.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "resources-transaction", new ResourceTransaction[0]));
         int finalCredits = firstPlayer.getCredits();
         System.out.println("Final Credits: " + finalCredits);
         assertEquals(10, finalCredits);

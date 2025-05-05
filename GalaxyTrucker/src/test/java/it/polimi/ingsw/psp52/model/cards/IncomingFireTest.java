@@ -124,7 +124,7 @@ class IncomingFireTest {
         incomingFire = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        assertNotNull(spaceship.getTiles()[0][1].getComponent());
+        assertNull(spaceship.getTiles()[0][1].getComponent());
     }
     @Test
     void noCannon() {
