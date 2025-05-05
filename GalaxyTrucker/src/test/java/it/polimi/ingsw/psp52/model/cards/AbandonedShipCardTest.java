@@ -68,20 +68,6 @@ class AbandonedShipCardTest {
         }
 
     }
-    private Tile[][] createSpaceshipTiles() {
-        Tile[][] tiles = new Tile[5][7];
-        for (int i = 0; i < tiles.length; i++) {
-            for (int j = 0; j < tiles[i].length; j++) {
-                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
-                    tiles[i][j] = new EmptyTile(i, j);
-                }
-                else{
-                    tiles[i][j] = new BuildingTile(i, j);
-                }
-            }
-        }
-        return tiles;
-    }
 
    @Test
     void firstPlayerAccepts(){
@@ -109,7 +95,6 @@ class AbandonedShipCardTest {
        game.getController().nextGamePhase();
        abandonedShipCard.discover(game);
 
-       firstPlayer.getUser().getVirtualView().setUser(firstPlayer.getUser());
        String ack = abandonedShipCard.getCardActionBaseName();
        firstPlayer.getUser().getVirtualView().handleMessage(
                new Message<>(ack + "take", true));
@@ -174,14 +159,10 @@ class AbandonedShipCardTest {
         game.getController().nextGamePhase();
         abandonedShipCard.discover(game);
 
-        firstPlayer.getUser().getVirtualView().setUser(firstPlayer.getUser());
         String ack = abandonedShipCard.getCardActionBaseName();
         firstPlayer.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "take", false));
-        firstPlayer.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "resources-transaction", new ResourceTransaction[0]));
 
-        secondPlayer.getUser().getVirtualView().setUser(secondPlayer.getUser());
         secondPlayer.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "take", true));
         secondPlayer.getUser().getVirtualView().handleMessage(
@@ -215,5 +196,20 @@ class AbandonedShipCardTest {
         assertEquals(4, finalCredits);
         assertEquals(initialPosition-1, finalPosition);
 
+    }
+
+    private Tile[][] createSpaceshipTiles() {
+        Tile[][] tiles = new Tile[5][7];
+        for (int i = 0; i < tiles.length; i++) {
+            for (int j = 0; j < tiles[i].length; j++) {
+                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
+                    tiles[i][j] = new EmptyTile(i, j);
+                }
+                else{
+                    tiles[i][j] = new BuildingTile(i, j);
+                }
+            }
+        }
+        return tiles;
     }
 }

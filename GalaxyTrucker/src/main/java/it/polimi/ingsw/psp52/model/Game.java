@@ -23,7 +23,7 @@ public class Game implements Serializable {
     private List<Good> goods;
     private List<Deck> piles;
     private Board board;
-    private List<Player> turn;
+    private Deque<Player> turn;
     private Card discoveredCard;
 
     private transient GameController controller;
@@ -95,17 +95,16 @@ public class Game implements Serializable {
         return board;
     }
 
-    public List<Player> getTurn() {
+    public Deque<Player> getTurn() {
         return turn;
     }
 
     public void nextTurn() {
-        if (!turn.isEmpty()) {
-            turn.removeFirst();
-        }
+        turn.pollFirst();
     }
 
     public void resetTurn() {
+        turn.clear();
         turn.addAll(activePlayers);
     }
 
@@ -261,7 +260,7 @@ public class Game implements Serializable {
 
         board = BoardsGenerator.generateBoard(level);
 
-        turn = activePlayers;
+        turn = new ArrayDeque<>(activePlayers);
 
         discoveredCard = null;
 

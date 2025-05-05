@@ -48,6 +48,10 @@ public class Shield extends Component {
         this.active = active;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
     @Override
     public Component copy() {
         return new Shield(this);

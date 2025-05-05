@@ -18,4 +18,6 @@ public class MockVirtualView extends VirtualView {
     public List<Message<?>> getReceivedMessages() {
         return receivedMessages;
     }
+
+
 }

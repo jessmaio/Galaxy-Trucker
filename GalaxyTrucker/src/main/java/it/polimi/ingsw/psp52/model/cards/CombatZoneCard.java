@@ -102,25 +102,18 @@ public class CombatZoneCard extends Card {
             return;
         }
 
-        Player current = getGame().getTurn().getFirst();
         switch (cardLine) {
             case 1 -> {
                 switch (getLevel()) {
                     case FIRST_FLIGHT, ONE -> crewCriterion();
-                    case TWO -> {
-                        registerAction(current, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-                    }
+                    case TWO -> startCannonActivation();
                 }
             }
-            case 2 -> {
-                registerAction(current, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
+            case 2 -> startEngineActivation();
 
-            }
             case 3 -> {
                 switch (getLevel()) {
-                    case FIRST_FLIGHT, ONE -> {
-                        registerAction(current, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
-                    }
+                    case FIRST_FLIGHT, ONE -> startCannonActivation();
                     case TWO -> crewCriterion();
                 }
             }
@@ -128,27 +121,28 @@ public class CombatZoneCard extends Card {
     }
 
     private void crewCriterion() {
-        Crew crew = new Crew(CrewType.ANY);
-        Deque<Player> playersQueue = new ArrayDeque<>(getGame().getTurn());
         Player target = null;
         int min = Integer.MAX_VALUE;
-        while (!playersQueue.isEmpty()) {
-            Player p = playersQueue.pollFirst();
-            int amount = crew.count(p);
-            if (amount < min) {
+        for (Player p : getGame().getActivePlayers()) {
+            int crewMembers = p.getController().getCabins().stream()
+                    .mapToInt(c -> c.getCrew().size()).sum();
+            if (crewMembers < min) {
                 target = p;
-                min = amount;
+                min = crewMembers;
             }
             getGame().nextTurn();
         }
         if (target != null) {
+            getGame().getTurn().add(target);
             switch (getLevel()) {
                 case FIRST_FLIGHT, ONE -> {
                     removeFlightDays(getGame(), target);
                     getGame().resetTurn();
-                    //newTurnStart();
+                    newTurnStart();
                 }
-                case TWO -> fireShots(target);
+                case TWO -> {
+                    fireShots(target);
+                }
             }
         }
     }
@@ -169,6 +163,7 @@ public class CombatZoneCard extends Card {
             p.getController().getEngines().forEach((e) -> e.setActive(false));
         }
         if (target != null) {
+            getGame().getTurn().add(target);
             removeResource(target);
         }
     }
@@ -189,6 +184,7 @@ public class CombatZoneCard extends Card {
             p.getController().getCannons().forEach((c) -> c.setActive(false));
         }
         if (target != null) {
+            getGame().getTurn().add(target);
             switch (getLevel()) {
                 case FIRST_FLIGHT, ONE -> fireShots(target);
                 case TWO -> {
@@ -196,6 +192,50 @@ public class CombatZoneCard extends Card {
                     getGame().resetTurn();
                     newTurnStart();
                 }
+            }
+        }
+    }
+
+    private void startEngineActivation(){
+        // Check if all Players have been checked
+        if (getGame().getTurn().isEmpty()){
+            enginePowerCriterion();
+            return;
+        }
+        Player current = getGame().getTurn().getFirst();
+        // If current-player hasn't batteries/engines to activate -> skip activation
+        if (!current.getController().getBatteryUnits().isEmpty() && current.getController().getEngines().stream()
+                .anyMatch(e -> e.getRequiredCharge() > 0)) {
+            registerAction(current, "activate-engines", this::activateEngines, ComponentChoice[].class, String.class);
+        }
+        else {
+            //Salta l'attivazione cannoni doppi se non ho motori doppi o batterie per attivarli
+            getGame().nextTurn();
+            if (getGame().getTurn().isEmpty()) {
+                enginePowerCriterion();
+            } else {
+                startEngineActivation();
+            }
+        }
+    }
+
+    private void startCannonActivation(){
+        if (getGame().getTurn().isEmpty()){
+            firepowerCriterion();
+            return;
+        }
+        Player current = getGame().getTurn().getFirst();
+        if (!current.getController().getBatteryUnits().isEmpty() && current.getController().getCannons().stream()
+                .anyMatch(e -> e.getRequiredCharge() > 0)) {
+            registerAction(current, "activate-cannons", this::activateCannons, ComponentChoice[].class, String.class);
+        }
+        else {
+            //Salta l'attivazione cannoni doppi se non cannoni doppi o batterie per attivarli
+            getGame().nextTurn();
+            if (getGame().getTurn().isEmpty()) {
+                enginePowerCriterion();
+            } else {
+                startEngineActivation();
             }
         }
     }
@@ -213,7 +253,7 @@ public class CombatZoneCard extends Card {
         }
         if (removedResource != null) {
             removedResource.revoke(p, resourceLost);
-            registerAction(getGame().getTurn().getFirst(),
+            registerAction(p,
                     "resources-transaction",
                     this::resourcesTransactionRevoked,
                     ResourceTransaction[].class,
@@ -222,7 +262,7 @@ public class CombatZoneCard extends Card {
     }
 
     private Message<String> resourcesTransactionRevoked(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
-        Player p = virtualView.getUser().getPlayer();
+        Player p = getGame().getTurn().getFirst();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
@@ -239,6 +279,7 @@ public class CombatZoneCard extends Card {
     }
 
     private Message<String> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
+        cannonsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
             cannonsChosen = new ComponentChoice[0];
@@ -270,7 +311,7 @@ public class CombatZoneCard extends Card {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
@@ -295,9 +336,7 @@ public class CombatZoneCard extends Card {
         cannonsToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().nextTurn();
-        if (getGame().getTurn().isEmpty()) {
-            firepowerCriterion();
-        }
+        startCannonActivation();
         return new Message<>(ServerMessageType.ACK, "");
     }
 
@@ -334,7 +373,7 @@ public class CombatZoneCard extends Card {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionEngines(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransactionEngines,
                 ResourceTransaction[].class,
@@ -359,9 +398,7 @@ public class CombatZoneCard extends Card {
         enginesToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
         getGame().nextTurn();
-        if (getGame().getTurn().isEmpty()) {
-            enginePowerCriterion();
-        }
+        startEngineActivation();
         return new Message<>(ServerMessageType.ACK, "");
     }
 
@@ -371,7 +408,7 @@ public class CombatZoneCard extends Card {
     }
 
     private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
-        Player p = virtualView.getUser().getPlayer();
+        Player p = getGame().getTurn().getFirst();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Integer[] diceValues = new Integer[2];
         for (int i = 0; i < diceValues.length; i++) {
@@ -379,18 +416,21 @@ public class CombatZoneCard extends Card {
         }
         incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-shields",
-                    this::activateShields,
-                    ComponentChoice[].class,
-                    String.class);
+            Player current = getGame().getTurn().getFirst();
+            if (!current.getController().getBatteryUnits().isEmpty() &&
+                    !current.getController().getShields().isEmpty()) {
+                registerAction(current, "activate-shields", this::activateShields, ComponentChoice[].class, String.class);
+            } else {
+                //Salta l'attivazione scudi se non ho scudi o batterie per attivarli
+                resourcesTransactionShields(virtualView, null);
+            }
         }
         return new Message<>("dice", diceValues);
     }
 
     private Message<String> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
         shieldsToActivate.clear();
-        Player p = virtualView.getUser().getPlayer();
+        Player p = getGame().getTurn().getFirst();
         if (shieldsChosen == null) {
             shieldsChosen = new ComponentChoice[0];
         }
@@ -419,9 +459,9 @@ public class CombatZoneCard extends Card {
         battery.revoke(p, totalCharge);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
-            return resourcesTransactionEngines(virtualView, null);
+            return resourcesTransactionShields(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransactionShields,
                 ResourceTransaction[].class,
@@ -430,7 +470,7 @@ public class CombatZoneCard extends Card {
     }
 
     private Message<String> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
-        Player p = virtualView.getUser().getPlayer();
+        Player p = getGame().getTurn().getFirst();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
@@ -440,12 +480,6 @@ public class CombatZoneCard extends Card {
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation");
         }
-        p.getController().getEngines().forEach(e -> {
-            if (e.isAlwaysActive() ||
-                    shieldsToActivate.stream().anyMatch((c) -> e.getRow().equals(c.getRow()) && e.getColumn().equals(c.getColumn()))) {
-                e.setActive(true);
-            }
-        });
         p.getController().getShields().forEach(s -> {
             if (s.isAlwaysActive() ||
                     shieldsToActivate.stream().anyMatch((c) -> s.getRow().equals(c.getRow()) && s.getColumn().equals(c.getColumn()))) {
@@ -453,9 +487,6 @@ public class CombatZoneCard extends Card {
             }
         });
         incomingFire.get(shotsFired).fire(p, getGame().getLevel());
-        for (Engine e : p.getController().getEngines()) {
-            e.setActive(false);
-        }
         for (Shield s : p.getController().getShields()) {
             s.setActive(false);
         }
@@ -464,7 +495,7 @@ public class CombatZoneCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Object.class, Integer[].class);
+                registerAction(p, "throw-dice", this::throwDice, Object.class, Integer[].class);
             }
         }
         else {

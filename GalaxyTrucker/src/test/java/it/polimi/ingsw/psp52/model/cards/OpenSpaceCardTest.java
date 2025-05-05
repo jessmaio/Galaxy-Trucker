@@ -129,13 +129,9 @@ class OpenSpaceCardTest {
 
         int posIniziale2 = playerNoBattery.getPosition();
 
-
         // Avvia la carta
         game.getController().nextGamePhase();
         openSpaceCard.discover(game);
-
-
-
 
 // FAI ATTIVARE MOTORE AL PRIMO PLAYER
         playerWithBattery.getUser().getVirtualView().setUser(playerWithBattery.getUser());

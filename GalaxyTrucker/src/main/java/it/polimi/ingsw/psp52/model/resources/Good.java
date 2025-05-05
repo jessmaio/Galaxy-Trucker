@@ -78,7 +78,7 @@ public class Good extends Resource {
 
         int limit = Math.min(quantity, goods.size());
         for (int i = 0; i < limit; i++) {
-            if (!player.addRevokedResource(goods.get(i))) {
+            if (!player.addRevokedResource(goods.get(i).copy())) {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
                 break; // Interrompo se non riesco ad aggiungere al buffer
             }

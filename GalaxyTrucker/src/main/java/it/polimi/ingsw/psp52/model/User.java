@@ -45,6 +45,9 @@ public class User implements Serializable {
 
     public void setVirtualView(VirtualView virtualView) {
         this.virtualView = virtualView;
+        if (virtualView.getUser() == null) {
+            virtualView.setUser(this);
+        }
     }
 
     public String toCSV() {
