@@ -54,11 +54,13 @@ public class IncomingFire implements Serializable {
             }
             file = file - spaceship.getStartingCol(); // Normalizza
         } else if (direction == Direction.LEFT || direction == Direction.RIGHT) {
+
             if (file < spaceship.getStartingRow() || file >= spaceship.getStartingRow() + spaceship.getTiles().length) {
                 return; // Colpo fuori bordo, non colpisce nulla
             }
             file = file - spaceship.getStartingRow(); // Normalizza
         }
+
         Tile[][] tiles = player.getSpaceship().getTiles();
         Tile impactTile = null;
         int r = 0;

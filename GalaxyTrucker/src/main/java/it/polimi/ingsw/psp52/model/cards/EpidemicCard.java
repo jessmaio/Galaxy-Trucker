@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.components.Cabin;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class EpidemicCard extends Card {
@@ -30,19 +31,28 @@ public class EpidemicCard extends Card {
         super.discover(game);
         for (Player p : getGame().getActivePlayers()) {
             List<Cabin> cabins = p.getController().getCabins();
-            while(!cabins.isEmpty()) {
+            List<Cabin> toRemove = new ArrayList<>(); // cabin che devono perdere crew
+
+            while (!cabins.isEmpty()) {
                 Cabin c1 = cabins.getFirst();
-                if(!c1.getCrew().isEmpty()){
+                if (!c1.getCrew().isEmpty()) {
                     for (Cabin c2 : cabins) {
                         if (!c2.getCrew().isEmpty() && c1.isConnectedTo(c2)) {
-                            // In theory the player can choose which crew member to remove,
-                            // but it's unnecessary since if there are more crew members in a cabin they are all human
-                            c1.removeCrew(c1.getCrew().size() - 1);
-                            c2.removeCrew(c2.getCrew().size() - 1);
+                            // NON rimuovere subito
+                            // Segna che entrambi devono perdere un crew
+                            toRemove.add(c1);
+                            toRemove.add(c2);
                         }
                     }
                 }
                 cabins.remove(c1);
+            }
+
+            // Ora, dopo aver deciso chi deve perdere crew, rimuovi
+            for (Cabin cabin : toRemove) {
+                if (!cabin.getCrew().isEmpty()) {
+                    cabin.removeCrew(cabin.getCrew().size() - 1);
+                }
             }
         }
     }
