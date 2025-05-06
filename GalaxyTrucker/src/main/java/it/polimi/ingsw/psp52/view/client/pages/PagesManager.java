@@ -1,10 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.pages;
 
 import it.polimi.ingsw.psp52.view.client.pages.tui.*;
-import it.polimi.ingsw.psp52.view.client.pages.tui.game.AdventureIdlePage;
-import it.polimi.ingsw.psp52.view.client.pages.tui.game.BeforeStartPage;
-import it.polimi.ingsw.psp52.view.client.pages.tui.game.ShipBuildPage;
-import it.polimi.ingsw.psp52.view.client.pages.tui.game.ShipFixPage;
+import it.polimi.ingsw.psp52.view.client.pages.tui.game.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +30,7 @@ public class PagesManager {
         tuiPages.put("game/before_start", new BeforeStartPage());
         tuiPages.put("game/ship_build", new ShipBuildPage());
         tuiPages.put("game/ship_fix", new ShipFixPage());
+        tuiPages.put("game/ship_load", new ShipLoadPage());
         tuiPages.put("game/adventure_idle", new AdventureIdlePage());
 
         loadPage("connect", new HashMap<>());

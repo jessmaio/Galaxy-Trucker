@@ -339,8 +339,10 @@ public class ShipBuildPage extends TUIPage {
     }
 
     private void updateGameStatus(Game game) {
-        if (game.getSerial() <= currentGameSerial) {
-            return;
+        synchronized (gameLock) {
+            if (game.getSerial() <= currentGameSerial) {
+                return;
+            }
         }
         if (game.getPhase() != GamePhase.SHIP_BUILD) {
             Map<String, Object> params = new HashMap<>();

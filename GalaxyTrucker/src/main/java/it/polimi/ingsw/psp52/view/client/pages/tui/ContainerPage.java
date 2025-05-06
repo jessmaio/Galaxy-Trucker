@@ -17,7 +17,7 @@ public class ContainerPage implements Page {
 
     private final Scanner scanner = new Scanner(System.in);
 
-    private Thread commandListenerThread;
+    private final Thread commandListenerThread;
 
     public ContainerPage() {
         commandListenerThread = new Thread(this::commandListener);
@@ -74,6 +74,11 @@ public class ContainerPage implements Page {
                 synchronized (ConsoleUtils.lock) {
                     ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, 1);
                     ConsoleUtils.clearLine();
+                    ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 1);
+                    ConsoleUtils.clearLine();
+                    ConsoleUtils.printTo("> ", ConsoleUtils.getHeight() - 1, 1);
+                    ConsoleUtils.setColor(ConsoleColor.AQUA);
+                    ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 3);
                 }
                 if (line != null && !line.trim().isEmpty()) {
                     String[] lineSplit = line.trim().split(" +");
@@ -88,9 +93,6 @@ public class ContainerPage implements Page {
                         }
                         changingPage = executeCommand(command, args);
                     }
-                }
-                if (changingPage) {
-                    Thread.sleep(100);
                 }
             }
         }

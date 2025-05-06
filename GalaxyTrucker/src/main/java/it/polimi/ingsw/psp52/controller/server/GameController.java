@@ -6,9 +6,11 @@ import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -104,7 +106,9 @@ public class GameController {
             if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
                 nextGamePhase();
             }
-            game.updateSerial();
+            else {
+                game.updateSerial();
+            }
             return new Message<>(ServerMessageType.ACK, null);
         }
         return new Message<>(ServerMessageType.ERROR, "Can't place rocket", null);
@@ -155,6 +159,7 @@ public class GameController {
             virtualView.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
                     this::discardComponent, ComponentChoice.class, String.class);
         }
+        game.updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -184,6 +189,24 @@ public class GameController {
             return new Message<>(ServerMessageType.ACK, null);
         }
         return new Message<>(ServerMessageType.ERROR, "Error while discarding component", null);
+    }
+
+    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+        Player player = virtualView.getUser().getPlayer();
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
+        }
+        if (!player.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
+        }
+        virtualView.getDispatcher().clearAll();
+        if (game.getPlayers().stream().allMatch((p) -> p.getGrantedResources().isEmpty())) {
+            nextGamePhase();
+        }
+        else {
+            game.updateSerial();
+        }
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private Message<Boolean> discoverCard(VirtualView virtualView, Void body) {
@@ -241,17 +264,31 @@ public class GameController {
                 sortPlayersByPosition();
                 for (Player player : game.getPlayers().stream().filter((p) -> p.getPosition() != -1).toList()) {
                     player.setPosition(-1); // Resets after sort to place later
-                    placeRocket(player.getUser().getVirtualView(), null);
+                    game.placeRocket(player);
                 }
                 if (allPlayersOk) {
-                    game.setPhase(GamePhase.ADVENTURE_IDLE);
-                    game.startAdventure();
+                    if (game.autoLoad()) {
+                        game.setPhase(GamePhase.ADVENTURE_IDLE);
+                        game.startAdventure();
+                    }
+                    else {
+                        game.setPhase(GamePhase.SHIP_LOAD);
+                    }
                 }
                 else {
                     game.setPhase(GamePhase.SHIP_FIX);
                 }
             }
             case SHIP_FIX -> {
+                if (game.autoLoad()) {
+                    game.setPhase(GamePhase.ADVENTURE_IDLE);
+                    game.startAdventure();
+                }
+                else {
+                    game.setPhase(GamePhase.SHIP_LOAD);
+                }
+            }
+            case SHIP_LOAD -> {
                 game.setPhase(GamePhase.ADVENTURE_IDLE);
                 game.startAdventure();
             }
@@ -367,7 +404,6 @@ public class GameController {
                 for (Player player : game.getPlayers()) {
                     VirtualView view = player.getUser().getVirtualView();
                     if (player.getSpaceshipPieces().size() > 1) {
-                        //player.setSpaceshipPieces(player.getSpaceship().getSpaceshipPieces(player, game.getPhase() != GamePhase.SHIP_FIX));
                         player.getSpaceshipPieces().forEach(Spaceship::checkIntegrity);
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/spaceship/choose",
                                 this::chooseSpaceship, Integer.class, String.class);
@@ -380,6 +416,13 @@ public class GameController {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
                                 this::discardComponent, ComponentChoice.class, String.class);
                     }
+                }
+            }
+            case SHIP_LOAD -> {
+                for (Player player : game.getPlayers()) {
+                    VirtualView view = player.getUser().getVirtualView();
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/spaceship/load",
+                            this::resourcesTransaction, ResourceTransaction[].class, String.class);
                 }
             }
             case ADVENTURE_IDLE -> {

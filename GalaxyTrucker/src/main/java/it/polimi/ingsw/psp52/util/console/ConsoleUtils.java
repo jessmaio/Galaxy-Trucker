@@ -15,8 +15,11 @@ public class ConsoleUtils {
     private static int width;
     private static int height;
 
+    private static boolean cursorMem = false;
+
     private static ConsoleColor currentColor;
     private static ConsoleColor savedColor;
+    private static boolean colorMem = false;
 
     public static final Object lock = new Object();
 
@@ -70,16 +73,30 @@ public class ConsoleUtils {
         }
     }
 
+    /**
+     * Saves the current cursor position.
+     * Only one position can be saved, so before another call,
+     * the position must be restored by {@code restoreCursorPosition()}.
+     */
     public static void saveCursorPosition() {
         synchronized (lock) {
+            if (cursorMem) {
+                return;
+            }
             if (OS_NAME.contains("mac")) {
                 writer.printf("%c7", escCode);
-            } else {
+            }
+            else {
                 writer.printf("%c[s", escCode);
             }
+            cursorMem = true;
         }
     }
 
+    /**
+     * Restores the previously saved position.
+     * After this function, {@code saveCursorPosition()} can be called again to save a new position.
+     */
     public static void restoreCursorPosition() {
         synchronized (lock) {
             if (OS_NAME.contains("mac")) {
@@ -88,6 +105,7 @@ public class ConsoleUtils {
             else {
                 writer.printf("%c[u", escCode);
             }
+            cursorMem = false;
         }
     }
 
@@ -98,15 +116,29 @@ public class ConsoleUtils {
         }
     }
 
+    /**
+     * Saves the current console color.
+     * Only one color can be saved, so before another call,
+     * the color must be restored by {@code restoreColor()}.
+     */
     public static void saveColor() {
         synchronized (lock) {
+            if (colorMem) {
+                return;
+            }
+            colorMem = true;
             savedColor = currentColor;
         }
     }
 
+    /**
+     * Restores the previously saved color.
+     * After this function, {@code saveColor()} can be called again to save a new color.
+     */
     public static void restoreColor() {
         synchronized (lock) {
             setColor(savedColor);
+            colorMem = false;
         }
     }
 

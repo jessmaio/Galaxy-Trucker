@@ -12,8 +12,6 @@ public class SpaceshipDrawer implements Drawer {
 
     @Override
     public void draw(int baseRow, int baseCol) {
-        ConsoleUtils.saveCursorPosition();
-        ConsoleUtils.saveColor();
         for (int row = 0; row < spaceship.getTiles().length; row++) {
             ConsoleUtils.printToAndRestore(String.valueOf(row + spaceship.getStartingRow()), baseRow + 2 + row * 3, baseCol);
             for (int col = 0; col < spaceship.getTiles()[row].length; col++) {
@@ -24,7 +22,5 @@ public class SpaceshipDrawer implements Drawer {
                 drawer.draw(baseRow + 1 + row * 3, baseCol + 2 + col * 5);
             }
         }
-        ConsoleUtils.restoreCursorPosition();
-        ConsoleUtils.restoreColor();
     }
 }

@@ -261,6 +261,51 @@ public class Game implements Serializable {
         return false;
     }
 
+    public boolean autoLoad() {
+        boolean noPlayerIntervention = true;
+        for (Player player : activePlayers) {
+            // Places batteries automatically: no choice involved
+            List<BatteryUnit> batteryUnits = player.getController().getBatteryUnits();
+            for (BatteryUnit batteryUnit : batteryUnits) {
+                for (int i = 0; i < batteryUnit.getMaxCapacity(); i++) {
+                    batteryUnit.addBattery(new Battery(), i);
+                }
+            }
+
+            // For crew, the cabins that can hold more than one crew type are filled manually
+            List<Cabin> cabins = player.getController().getCabins();
+            EnumMap<CrewType, Integer> crewToPlace = new EnumMap<>(CrewType.class);
+            for (CrewType crewType : CrewType.values()) {
+                crewToPlace.put(crewType, 0);
+            }
+            for (Cabin cabin : cabins) {
+                if (cabin.canHouse().size() == 1) {
+                    Crew crew = new Crew(cabin.canHouse().iterator().next());
+                    for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
+                        cabin.addCrew(crew.copy(), i);
+                    }
+                }
+                else {
+                    noPlayerIntervention = false;
+                    for (CrewType crewType : cabin.canHouse()) {
+                        Crew crew = new Crew(crewType);
+                        for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
+                            crewToPlace.compute(
+                                    crewType,
+                                    (ct, quantity) -> ct == CrewType.HUMAN && quantity != null ? quantity + 1 : 1
+                            );
+                        }
+                    }
+                }
+            }
+            for (CrewType crewType : crewToPlace.keySet()) {
+                Crew crew = new Crew(crewType);
+                crew.grant(player, crewToPlace.get(crewType));
+            }
+        }
+        return noPlayerIntervention;
+    }
+
     public void startAdventure() {
         components = null;
 
@@ -283,43 +328,6 @@ public class Game implements Serializable {
         turn = activePlayers;
 
         discoveredCard = null;
-
-        for (Player player : activePlayers) {
-            List<BatteryUnit> batteryUnits = player.getController().getBatteryUnits();
-            for (BatteryUnit batteryUnit : batteryUnits) {
-                for (int i = 0; i < batteryUnit.getMaxCapacity(); i++) {
-                    batteryUnit.addBattery(new Battery(), i);
-                }
-            }
-            List<Cabin> cabins = player.getController().getCabins();
-            EnumMap<CrewType, Integer> crewToPlace = new EnumMap<>(CrewType.class);
-            for (CrewType crewType : CrewType.values()) {
-                crewToPlace.put(crewType, 0);
-            }
-            for (Cabin cabin : cabins) {
-                if (cabin.canHouse().size() == 1) {
-                    Crew crew = new Crew(cabin.canHouse().iterator().next());
-                    for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
-                        cabin.addCrew(crew.copy(), i);
-                    }
-                }
-                else {
-                    for (CrewType crewType : cabin.canHouse()) {
-                        Crew crew = new Crew(crewType);
-                        for (int i = 0; i < cabin.getHousingSpace() / crew.getHousingSpace(); i++) {
-                            crewToPlace.compute(
-                                    crewType,
-                                    (ct, quantity) -> ct == CrewType.HUMAN && quantity != null ? quantity + 2 : 1
-                            );
-                        }
-                    }
-                }
-            }
-            for (CrewType crewType : crewToPlace.keySet()) {
-                Crew crew = new Crew(crewType);
-                crew.grant(player, crewToPlace.get(crewType));
-            }
-        }
     }
 
     public void changePosition(Player player, int flightDays) {
