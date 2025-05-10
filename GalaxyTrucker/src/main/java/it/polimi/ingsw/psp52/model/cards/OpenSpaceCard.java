@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -42,12 +43,16 @@ public class OpenSpaceCard extends Card {
 
     private void newTurnStart() {
         enginesToActivate.clear();
-        if (getGame().getTurn().isEmpty()) {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
+        if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        registerAction(p, "activate-engines", this::activateEngines, ComponentChoice[].class, Void.class);
+        registerAction(p, "activate-components", this::activateEngines, ComponentChoice[].class, Void.class);
     }
 
     private Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
@@ -83,6 +88,7 @@ public class OpenSpaceCard extends Card {
             // Nothing to activate, proceed directly to next function
             return resourcesTransaction(virtualView, null);
         }
+        p.setPlayerPhase(PlayerPhase.LOADING);
         registerAction(getGame().getTurn().getFirst(),
                 "resources-transaction",
                 this::resourcesTransaction,

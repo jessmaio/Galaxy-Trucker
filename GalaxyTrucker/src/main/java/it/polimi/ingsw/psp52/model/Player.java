@@ -11,13 +11,17 @@ import java.util.List;
 public class Player implements Serializable {
     private final User user;
     private PlayerColor color;
+
+    private GamePhase gamePhase;
+    private PlayerPhase playerPhase;
+
     private boolean finishedBuilding = false;
     private boolean abandoned = false;
     private int lap = 0;
     private int position = -1;
     private int credits = 0;
     private boolean landed = false;
-    private List<Spaceship> spaceships = new ArrayList<>();
+    private final List<Spaceship> spaceships = new ArrayList<>();
     private Component hand = null;
     private final Component[] reservedComponents = new Component[2];
     private final List<Component> discardPile = new ArrayList<>();
@@ -41,6 +45,27 @@ public class Player implements Serializable {
 
     public void setColor(PlayerColor color) {
         this.color = color;
+    }
+
+    public GamePhase getGamePhase() {
+        return this.gamePhase;
+    }
+
+    public void setGamePhase(GamePhase gamePhase) {
+        this.gamePhase = gamePhase;
+    }
+
+    public PlayerPhase getPlayerPhase() {
+        return this.playerPhase;
+    }
+
+    public void setPlayerPhase(PlayerPhase playerPhase) {
+        this.playerPhase = playerPhase;
+    }
+
+    public void setPhase(GamePhase gamePhase, PlayerPhase playerPhase) {
+        this.gamePhase = gamePhase;
+        this.playerPhase = playerPhase;
     }
 
     public boolean hasFinishedBuilding() {

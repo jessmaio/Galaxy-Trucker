@@ -107,6 +107,7 @@ public class GameController {
                 nextGamePhase();
             }
             else {
+                p.setPhase(game.getPhase(), PlayerPhase.WAITING);
                 game.updateSerial();
             }
             return new Message<>(ServerMessageType.ACK, null);
@@ -209,7 +210,7 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Boolean> discoverCard(VirtualView virtualView, Void body) {
+    private Message<Boolean> drawCard(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
                 virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
             Card card = game.getPiles().getFirst().draw();
@@ -223,6 +224,7 @@ public class GameController {
     }
 
     public void nextGamePhase() {
+        game.getPlayers().forEach((p) -> p.setPlayerPhase(null));
         switch (game.getPhase()) {
             case BEFORE_START -> {
                 game.setPhase(GamePhase.SHIP_BUILD);
@@ -263,6 +265,7 @@ public class GameController {
                 }
                 sortPlayersByPosition();
                 for (Player player : game.getPlayers().stream().filter((p) -> p.getPosition() != -1).toList()) {
+                    player.setPlayerPhase(PlayerPhase.WAITING);
                     player.setPosition(-1); // Resets after sort to place later
                     game.placeRocket(player);
                 }
@@ -299,10 +302,13 @@ public class GameController {
                     card.discover(game);
                 }
                 game.resetTurn();
+                for (Player player : game.getPlayers()) {
+                    player.setPlayerPhase(PlayerPhase.WAITING);
+                }
+                game.getPlayers().getFirst().setPlayerPhase(PlayerPhase.IDLE);
             }
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
-                sortPlayersByPosition();
                 if (game.getPiles().getFirst().getCards().isEmpty()) {
                     game.setPhase(GamePhase.END_OF_GAME);
                     game.endOfGame();
@@ -312,8 +318,14 @@ public class GameController {
                 }
             }
         }
+        // TODO: handle disconnects and abandons
+        game.getPlayers().stream().filter(Player::hasAbandoned).forEach((p) -> p.setPosition(-1));
+        sortPlayersByPosition();
+        game.getPlayers().stream()
+                .filter((p) -> p.getPlayerPhase() == null)
+                .forEach((p) -> p.setPhase(game.getPhase(), PlayerPhase.IDLE));
         game.getActivePlayers().clear();
-        game.getActivePlayers().addAll(game.getPlayers());
+        game.getActivePlayers().addAll(game.getPlayers().stream().filter((p) -> !p.hasAbandoned()).toList());
         setPhaseHandlers();
         game.updateSerial();
     }
@@ -437,8 +449,8 @@ public class GameController {
                                     if (!game.getActivePlayers().isEmpty()) {
                                         game.getActivePlayers().getFirst()
                                                 .getUser().getVirtualView()
-                                                .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card",
-                                                        this::discoverCard, Void.class, Boolean.class);
+                                                .getDispatcher().registerHandler(game.getPhase().name() + "/draw-card",
+                                                        this::drawCard, Void.class, Boolean.class);
                                     }
                                     game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
@@ -449,8 +461,8 @@ public class GameController {
                 if (!game.getActivePlayers().isEmpty()) {
                     game.getActivePlayers().getFirst()
                             .getUser().getVirtualView()
-                            .getDispatcher().registerHandler(game.getPhase().name() + "/discover-card",
-                                    this::discoverCard, Void.class, Boolean.class);
+                            .getDispatcher().registerHandler(game.getPhase().name() + "/draw-card",
+                                    this::drawCard, Void.class, Boolean.class);
                 }
             }
             default -> {

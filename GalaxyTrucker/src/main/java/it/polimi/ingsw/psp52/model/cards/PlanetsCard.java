@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -59,10 +60,14 @@ public class PlanetsCard extends Card {
     }
 
     private void newTurnStart() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty() || getPlanets().stream().allMatch(Planet::isOccupied)) {
             getGame().getController().nextGamePhase();
         }
         else {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.LANDING);
             registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, Void.class);
         }
     }
@@ -78,6 +83,7 @@ public class PlanetsCard extends Card {
             for (Good goods : planets.get(choice).getGoods()){
                 goods.grant(p,1);
             }
+            p.setPlayerPhase(PlayerPhase.LOADING);
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
                     this::resourcesTransaction,

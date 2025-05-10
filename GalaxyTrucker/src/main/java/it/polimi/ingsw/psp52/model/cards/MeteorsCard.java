@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -64,6 +65,7 @@ public class MeteorsCard extends Card {
             getGame().getController().nextGamePhase();
             return;
         }
+        getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
         registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
     }
 
@@ -76,13 +78,14 @@ public class MeteorsCard extends Card {
         }
         meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
                     "activate-components",
                     this::activateComponents,
                     ComponentChoice[].class,
                     Void.class);
         }
-        return new Message<>("dice", diceValues);
+        return new Message<>(ServerMessageType.DICE, diceValues);
     }
 
     private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
@@ -119,6 +122,7 @@ public class MeteorsCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransaction(virtualView, null);
@@ -166,6 +170,7 @@ public class MeteorsCard extends Card {
         getGame().nextTurn();
         if (!getGame().getTurn().isEmpty()) {
             componentsToActivate.clear();
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
                     "activate-components",
                     this::activateComponents,

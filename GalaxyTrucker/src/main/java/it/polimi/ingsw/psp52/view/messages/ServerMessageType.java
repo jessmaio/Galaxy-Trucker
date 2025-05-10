@@ -9,5 +9,6 @@ public enum ServerMessageType {
     GAME_MODEL,
     PILE,
     HOURGLASS,
+    DICE,
     EXIT_GAME
 }

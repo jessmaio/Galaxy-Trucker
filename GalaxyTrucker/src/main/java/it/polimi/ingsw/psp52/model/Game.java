@@ -226,7 +226,6 @@ public class Game implements Serializable {
             component.discover();
             player.setHand(component);
             components[index] = null;
-            updateSerial();
             return true;
         }
         return false;
@@ -241,7 +240,6 @@ public class Game implements Serializable {
             if (firstFreeIndex < components.length) {
                 components[firstFreeIndex] = player.getHand();
                 player.setHand(null);
-                updateSerial();
                 return true;
             }
         }
@@ -254,7 +252,6 @@ public class Game implements Serializable {
             if (!board.getPath()[position].isOccupied()) {
                 player.setPosition(position);
                 board.getPath()[position].setOccupied(true);
-                updateSerial();
                 return true;
             }
         }
@@ -286,6 +283,7 @@ public class Game implements Serializable {
                     }
                 }
                 else {
+                    player.setPlayerPhase(PlayerPhase.LOADING);
                     noPlayerIntervention = false;
                     for (CrewType crewType : cabin.canHouse()) {
                         Crew crew = new Crew(crewType);
@@ -317,6 +315,10 @@ public class Game implements Serializable {
         }
         piles.getFirst().shuffle(level);
 
+        for (Player p : players) {
+            p.getSpaceship().linkConnectors();
+        }
+
         // TODO: check how many goods there are
         goods = new ArrayList<>(100);
         for (GoodType type : GoodType.values()) {
@@ -338,8 +340,6 @@ public class Game implements Serializable {
             else {
                 decreasePosition(player, -flightDays);
             }
-
-            updateSerial();
         }
     }
 

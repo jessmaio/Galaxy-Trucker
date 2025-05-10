@@ -2,18 +2,19 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.Page;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Scanner;
-import java.util.function.Function;
 
 public class ContainerPage implements Page {
     private TUIPage currentPage;
 
-    private HashMap<String, Function<String[], Boolean>> commands = new HashMap<>();
+    private Set<Command> commands = new HashSet<>();
 
     private final Scanner scanner = new Scanner(System.in);
 
@@ -24,7 +25,7 @@ public class ContainerPage implements Page {
         commandListenerThread.start();
     }
 
-    public void setCommands(HashMap<String, Function<String[], Boolean>> commands) {
+    public void setCommands(Set<Command> commands) {
         this.commands = commands;
     }
 
@@ -41,27 +42,25 @@ public class ContainerPage implements Page {
         currentPage.forwardMessage(message);
     }
 
-    public boolean executeCommand(String command, String[] args) {
+    public void executeCommand(String commandName, String[] args) {
         try {
-            if (commands.containsKey(command)) {
-                return commands.get(command).apply(args);
+            Command command = commands.stream().filter((c) -> c.command().equals(commandName)).findFirst().orElse(null);
+            if (command != null) {
+                command.executor().accept(args);
             }
             else {
-                currentPage.printCommandResult("Invalid command");
-                return false;
+                currentPage.printCommandResult("Invalid command '" + commandName + "'");
             }
         }
         catch (Exception e) {
             e.printStackTrace();
             currentPage.printCommandResult("Exception: " + e.getMessage());
-            return false;
         }
     }
 
     public void commandListener() {
         ConsoleUtils.clearScreen();
         try {
-            boolean changingPage = false;
             while (true) {
                 synchronized (ConsoleUtils.lock) {
                     ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 1, 1);
@@ -91,7 +90,7 @@ public class ContainerPage implements Page {
                         else {
                             args = new String[0];
                         }
-                        changingPage = executeCommand(command, args);
+                        executeCommand(command, args);
                     }
                 }
             }
@@ -99,10 +98,5 @@ public class ContainerPage implements Page {
         catch (Exception e) {
             // Graceful shutdown
         }
-    }
-
-    @Override
-    public void stopControllerLoop() {
-        commandListenerThread.interrupt();
     }
 }

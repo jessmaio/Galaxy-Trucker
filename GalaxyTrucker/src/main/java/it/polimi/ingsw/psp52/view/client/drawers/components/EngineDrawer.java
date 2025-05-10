@@ -66,7 +66,16 @@ public class EngineDrawer extends ComponentDrawer {
 
     @Override
     public ConsoleString[][] getMatrix() {
-        ConsoleString[][] componentMatrix = enginesRep.get(engine.getName()).get(engine.getOrientation());
+        ConsoleString[][] componentMatrix = enginesRep.get(engine.getName()).get(engine.getOrientation()).clone();
+        if (!engine.isActive()) {
+            for (ConsoleString[] row : componentMatrix) {
+                for (ConsoleString consoleString : row) {
+                    if (consoleString.color() == ConsoleColor.GREEN) {
+                        consoleString.color(ConsoleColor.GREY);
+                    }
+                }
+            }
+        }
         return combineWithConnectors(engine, componentMatrix);
     }
 }

@@ -39,7 +39,6 @@ public abstract class CardDrawer implements Drawer {
                 else if (i == 0 || i == 2 || i == cardRows - 1) {
                     print = new ConsoleString("═", ConsoleColor.WHITE);
                 }
-
                 else if (j == 0 || j == cardCols - 1) {
                     print = new ConsoleString("║", ConsoleColor.WHITE);
                 }

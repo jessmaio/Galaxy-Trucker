@@ -32,6 +32,7 @@ public class PagesManager {
         tuiPages.put("game/ship_fix", new ShipFixPage());
         tuiPages.put("game/ship_load", new ShipLoadPage());
         tuiPages.put("game/adventure_idle", new AdventureIdlePage());
+        tuiPages.put("game/card_discovered", new CardDiscoveredPage());
 
         loadPage("connect", new HashMap<>());
     }

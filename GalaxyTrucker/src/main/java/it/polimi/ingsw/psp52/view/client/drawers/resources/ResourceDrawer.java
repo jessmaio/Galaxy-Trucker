@@ -9,10 +9,6 @@ public abstract class ResourceDrawer implements Drawer {
 
     @Override
     public void draw(int baseRow, int baseCol) {
-        ConsoleUtils.saveCursorPosition();
-        ConsoleUtils.saveColor();
-        ConsoleUtils.print(getRep());
-        ConsoleUtils.restoreCursorPosition();
-        ConsoleUtils.restoreColor();
+        ConsoleUtils.printToAndRestore(getRep(), baseRow, baseCol);
     }
 }

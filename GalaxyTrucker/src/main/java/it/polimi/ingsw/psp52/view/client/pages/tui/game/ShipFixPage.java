@@ -2,9 +2,12 @@ package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.util.console.ConsoleColor;
+import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -14,7 +17,10 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public class ShipFixPage extends TUIPage {
+    private static final GamePhase gamePhase = GamePhase.SHIP_FIX;
+
     private enum PageView {
+        COMMANDS,
         SPACESHIP,
         CHOOSE,
         BOARD,
@@ -31,7 +37,7 @@ public class ShipFixPage extends TUIPage {
 
     private Player player;
 
-    private PlayerColor watchedPlayer;
+    private PlayerColor watchedPlayer = null;
 
     private final Object gameLock = new Object();
 
@@ -39,25 +45,27 @@ public class ShipFixPage extends TUIPage {
 
     private int spaceshipPieceIndex = 0;
 
+    private boolean changingPage = false;
+
     public ShipFixPage() {
         super();
-        commands.put("choose", this::choose);
-        commands.put("spaceship", this::changeSpaceshipPage);
-        commands.put("discard", this::discardComponent);
-        commands.put("place-rocket", this::placeRocket);
+        commands.add(new Command("choose", "Chooses the currently displayed spaceship", this::choose));
+        commands.add(new Command("spaceship", "Displays the spaceship at the specified index", this::changeSpaceshipPage));
+        commands.add(new Command("discard", "Discards the specified component", this::discardComponent));
+        commands.add(new Command("place-rocket", "Places rocket on the board, only if the spaceship is valid", this::placeRocket));
 
-        commands.put("switch", this::switchPage);
+        commands.add(new Command("switch", "Switches to the specified page", this::switchPage));
 
+        pageViewRenderersMap.put(PageView.COMMANDS, this::renderHelp);
         pageViewRenderersMap.put(PageView.SPACESHIP, this::renderSpaceship);
         pageViewRenderersMap.put(PageView.CHOOSE, this::renderSpaceshipChoices);
         pageViewRenderersMap.put(PageView.BOARD, this::renderBoard);
         pageViewRenderersMap.put(PageView.PLAYER, this::renderPlayers);
-
-        watchedPlayer = null;
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        changingPage = false;
         if (params.containsKey("game")) {
             try {
                 Game game = (Game) params.get("game");
@@ -82,10 +90,15 @@ public class ShipFixPage extends TUIPage {
         }
     }
 
-    private boolean switchPage(String[] args) {
+    @Override
+    protected void help(String[] args) {
+        changePageView(PageView.COMMANDS, null);
+    }
+
+    private void switchPage(String[] args) {
         if (args.length < 1 || args.length > 2) {
             printCommandResult("SYNTAX: switch [ spaceship | choices | player <color> | board ]");
-            return false;
+            return;
         }
         String pageString = args[0];
         PageView pageView;
@@ -93,44 +106,54 @@ public class ShipFixPage extends TUIPage {
             pageView = PageView.valueOf(pageString.toUpperCase());
         } catch (IllegalArgumentException e) {
             printCommandResult("Invalid page. Options: spaceship, choices, player, board");
-            return false;
+            return;
         }
         synchronized (gameLock) {
             if (pageView != PageView.CHOOSE && this.player.getSpaceshipPieces().size() > 1) {
                 printCommandResult("Choose a spaceship first");
-                return false;
+                return;
             }
             else if (pageView == PageView.CHOOSE && this.player.getSpaceshipPieces().size() == 1) {
                 printCommandResult("Can't choose another spaceship");
-                return false;
+                return;
             }
         }
         PlayerColor playerColor = null;
+        Set<PlayerColor> availableColors = new HashSet<>(3);
+        synchronized (gameLock) {
+            availableColors.addAll(game.getPlayers().stream()
+                    .map(Player::getColor)
+                    .filter(color -> color != player.getColor())
+                    .toList());
+        }
         if (args.length == 2) { // Only for player
             String arg = args[1];
             try {
                 playerColor = PlayerColor.valueOf(arg.toUpperCase());
-            }
-            catch (IllegalArgumentException e) {
+                if (!availableColors.contains(playerColor)) {
+                    printCommandResult("Invalid player color. Options: " + String.join(", ",
+                            availableColors.stream().map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
+                    return;
+                }
+            } catch (IllegalArgumentException e) {
                 printCommandResult("Invalid player color. Options: " + String.join(", ",
-                        Arrays.stream(PlayerColor.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
-                return false;
+                        availableColors.stream().map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
+                return;
             }
             this.watchedPlayer = playerColor;
         }
         changePageView(pageView, playerColor);
-        return false;
     }
 
-    private boolean choose(String[] args) {
+    private void choose(String[] args) {
         synchronized (gameLock) {
             if (player == null || player.getSpaceshipPieces().size() == 1) {
                 printCommandResult("Can't choose another spaceship");
-                return false;
+                return;
             }
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(GamePhase.SHIP_FIX.name() + "/spaceship/choose", spaceshipPieceIndex)
+                new Message<>(gamePhase.name() + "/spaceship/choose", spaceshipPieceIndex)
         );
         if (response.getType().equals(ServerMessageType.ACK.name())) {
             changePageView(PageView.SPACESHIP, null);
@@ -138,18 +161,17 @@ public class ShipFixPage extends TUIPage {
         else {
             printCommandResult(response.getDescription());
         }
-        return false;
     }
 
-    private boolean discardComponent(String[] args) {
+    private void discardComponent(String[] args) {
         if (args.length != 2) {
             printCommandResult("SYNTAX: discard <row> <column>");
-            return false;
+            return;
         }
         synchronized (gameLock) {
             if (player != null && player.getSpaceshipPieces().size() > 1) {
                 printCommandResult("Choose a spaceship first");
-                return false;
+                return;
             }
         }
         String selectedRow = args[0];
@@ -176,34 +198,35 @@ public class ShipFixPage extends TUIPage {
                         " and " +
                         spaceship.getStartingCol() + spaceship.getTiles()[0].length);
             }
-            return false;
+            return;
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(GamePhase.SHIP_FIX.name() + "/components/discard", position)
+                new Message<>(gamePhase.name() + "/components/discard", position)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
         }
-        return false;
     }
 
-    private boolean placeRocket(String[] args) {
+    private void placeRocket(String[] args) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(GamePhase.SHIP_FIX.name() + "/board/place-rocket", null)
+                new Message<>(gamePhase.name() + "/board/place-rocket", null)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
         }
-        return false;
     }
 
     private void updateGameStatus(Game game) {
         synchronized (gameLock) {
-            if (game.getSerial() <= currentGameSerial) {
+            if (changingPage || game.getSerial() <= currentGameSerial) {
                 return;
             }
         }
-        if (game.getPhase() != GamePhase.SHIP_FIX) {
+        if (game.getPhase() != gamePhase) {
+            synchronized (gameLock) {
+                changingPage = true;
+            }
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -247,6 +270,36 @@ public class ShipFixPage extends TUIPage {
             TUIPage.printUser();
             this.pageView = pageView;
             pageViewRenderersMap.get(pageView).accept(argument);
+            printPlayerPhase();
+        }
+    }
+
+    private void printPlayerPhase() {
+        PlayerPhase playerPhase;
+        synchronized (gameLock) {
+            playerPhase = player.getPlayerPhase();
+        }
+        if (playerPhase == null) {
+            return;
+        }
+        switch (playerPhase) {
+            case IDLE -> ConsoleUtils.printToAndRestore("Fix your spaceship!", 1, 1);
+            case WAITING -> ConsoleUtils.printToAndRestore("Wait here! Other players are fixing their spaceship", 1, 1);
+            default -> {
+                // Prints nothing
+            }
+        }
+    }
+
+    private void renderHelp(Object argument) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        for (Command c : commands) {
+            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
+            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
+                    startIndex, 1);
+            startIndex++;
         }
     }
 
@@ -263,15 +316,15 @@ public class ShipFixPage extends TUIPage {
         }
     }
 
-    private boolean changeSpaceshipPage(String[] args) {
+    private void changeSpaceshipPage(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: spaceship <spaceship_index>");
-            return false;
+            return;
         }
         synchronized (gameLock) {
             if (player == null || player.getSpaceshipPieces().size() == 1) {
                 printCommandResult("Can't choose another spaceship");
-                return false;
+                return;
             }
         }
         String indexString = args[0];
@@ -288,15 +341,14 @@ public class ShipFixPage extends TUIPage {
         }
         catch (NumberFormatException e) {
             printCommandResult("Index must be a number between 1 and " + pieces.size());
-            return false;
+            return;
         }
         if (pageIndex < 1 || pageIndex > pieces.size()) {
             printCommandResult("Index must be a number between 1 and " + pieces.size());
-            return false;
+            return;
         }
         spaceshipPieceIndex = pageIndex - 1;
         changePageView(PageView.CHOOSE, null);
-        return false;
     }
 
     private void renderSpaceshipChoices(Object argument) {
@@ -334,7 +386,10 @@ public class ShipFixPage extends TUIPage {
             int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
             ConsoleUtils.printToAndRestore(
-                    player.getUser().getUsername(),
+                    new ConsoleString(
+                            player.getUser().getUsername(),
+                            ConsoleColor.valueOf(player.getColor().name())
+                    ),
                     baseRow > 3 ? 2 : 1,
                     (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
             );
@@ -346,8 +401,8 @@ public class ShipFixPage extends TUIPage {
     private void renderBoard(Object argument) {
         BoardDrawer drawer = new BoardDrawer(game.getBoard(), game.getPlayers());
         Integer[] dimensions = drawer.getDimensions();
-        int baseRow = (ConsoleUtils.getHeight() - 4 - dimensions[1]) / 2;
-        int baseCol = (ConsoleUtils.getWidth() - dimensions[0] * 2) / 2;
+        int baseRow = (ConsoleUtils.getHeight() - 4 - dimensions[0]) / 2;
+        int baseCol = (ConsoleUtils.getWidth() - dimensions[1] * 2) / 2;
         drawer.draw(baseRow, baseCol);
     }
 }

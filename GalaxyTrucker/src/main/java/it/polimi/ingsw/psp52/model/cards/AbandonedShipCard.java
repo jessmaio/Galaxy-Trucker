@@ -56,7 +56,11 @@ public class AbandonedShipCard extends Card {
     }
 
     private void newTurnStart() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.CHOOSING);
             registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
         }
         else {
@@ -73,6 +77,7 @@ public class AbandonedShipCard extends Card {
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         if (response && crew.count(p) > crewLost) {
             crew.revoke(p, crewLost);
+            p.setPlayerPhase(PlayerPhase.LOADING);
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
                     this::resourcesTransaction,

@@ -41,7 +41,15 @@ public class Shield extends Component {
     }
 
     public boolean isShielded(Direction direction) {
-        return shieldedDirections.contains(direction) && (isAlwaysActive() || active);
+        return isActive() && shieldedDirections.contains(direction);
+    }
+
+    public boolean isActive() {
+        return active || isAlwaysActive();
+    }
+
+    public boolean isAlwaysActive() {
+        return requiredCharge == 0;
     }
 
     public void setActive(boolean active) {
@@ -62,10 +70,6 @@ public class Shield extends Component {
         }
         this.shieldedDirections.clear();
         this.shieldedDirections.addAll(newShieldedDirections);
-    }
-
-    public boolean isAlwaysActive() {
-        return requiredCharge == 0;
     }
 
     @Override

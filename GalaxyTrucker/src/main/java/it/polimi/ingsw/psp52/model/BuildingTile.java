@@ -24,6 +24,10 @@ public class BuildingTile extends Tile {
         this.component.connect(getRow(), getColumn());
         setPlaceable(false);
 
+        if (forced) {
+            return true;
+        }
+
         // tiles "doesn't exist"
         if (tiles != null && tiles.length != 0 && tiles[0].length != 0) {
             // Tile is in tiles: can access neighbor tiles

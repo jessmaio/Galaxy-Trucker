@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.components.Engine;
@@ -89,12 +90,16 @@ public class PiratesCard extends Card {
         shotsFired = 0;
         cannonsToActivate.clear();
         shieldsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Void.class);
+        p.setPlayerPhase(PlayerPhase.CHOOSING);
+        registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -125,6 +130,7 @@ public class PiratesCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);
@@ -171,6 +177,7 @@ public class PiratesCard extends Card {
             if (totalFirepower < requiredFirepower) {
                 shotsFired = 0;
                 if (!getGame().getTurn().isEmpty()) {
+                    getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
                     registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
                 }
                 return new Message<>(ServerMessageType.ACK, null);
@@ -190,13 +197,14 @@ public class PiratesCard extends Card {
         }
         incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
-                    "activate-shields",
+                    "activate-components",
                     this::activateShields,
                     ComponentChoice[].class,
                     Void.class);
         }
-        return new Message<>("dice", diceValues);
+        return new Message<>(ServerMessageType.DICE, diceValues);
     }
 
     private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
@@ -228,6 +236,7 @@ public class PiratesCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionShields(virtualView, null);
@@ -275,6 +284,7 @@ public class PiratesCard extends Card {
         virtualView.getDispatcher().clear(getCardActionBaseName());
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
                 registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
             }
         }

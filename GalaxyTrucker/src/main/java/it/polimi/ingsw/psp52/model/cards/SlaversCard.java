@@ -74,12 +74,16 @@ public class SlaversCard extends Card {
 
     private void newTurnStart() {
         cannonsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Void.class);
+        p.setPlayerPhase(PlayerPhase.CHOOSING);
+        registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -110,6 +114,7 @@ public class SlaversCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);

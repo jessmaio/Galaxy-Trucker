@@ -10,9 +10,15 @@ import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFacto
 
 public class TileDrawer implements Drawer {
     private final Tile tile;
+    private final boolean highlight;
 
     public TileDrawer(Tile tile) {
+        this(tile, false);
+    }
+
+    public TileDrawer(Tile tile, boolean highlight) {
         this.tile = tile;
+        this.highlight = highlight;
     }
 
     @Override
