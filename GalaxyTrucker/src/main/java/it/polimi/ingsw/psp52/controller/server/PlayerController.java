@@ -37,7 +37,7 @@ public class PlayerController {
         List<Resource> grantedResources = new ArrayList<>(player.getGrantedResources());
         List<Resource> revokedResources = new ArrayList<>(player.getRevokedResources());
         // Checks if player has done only permitted actions (non-destructive: done on copies)
-        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) {
+        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) { //se non e vero entra nel if
             return false;
         }
         // Actually removes resources
@@ -54,7 +54,7 @@ public class PlayerController {
         for (ResourceTransaction transaction : resourceTransaction) {
             if (transaction.row() < 0 || transaction.row() >= tiles.length ||
                     transaction.col() < 0 || transaction.col() >= tiles[transaction.row()].length ||
-                    transaction.index() < 0) {
+                    transaction.index() < 0) {// questo if controlla se la riga e la colonna sono valide
                 return false;
             }
             switch (transaction.from()) {
@@ -114,8 +114,14 @@ public class PlayerController {
                 }
             }
         }
-        if (!actuallyRevokedResources.containsAll(revokedResources)) {
-            return false;
+
+        for(Resource resource : revokedResources) {
+            if (actuallyRevokedResources.contains(resource)) {
+                actuallyRevokedResources.remove(resource);
+            }
+            else{
+                return false;
+            }
         }
         grantedResources.clear();
         revokedResources.clear();

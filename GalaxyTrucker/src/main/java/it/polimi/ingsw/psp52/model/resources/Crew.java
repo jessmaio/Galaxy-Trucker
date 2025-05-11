@@ -37,7 +37,7 @@ public class Crew extends Resource {
         if (!(super.equals(obj) && obj instanceof Crew c)) {
             return false;
         }
-        return c.getCrewType() == CrewType.ANY || c.getCrewType() == crewType;
+        return crewType == CrewType.ANY || c.getCrewType() == CrewType.ANY || c.getCrewType() == crewType;
     }
 
     @Override

@@ -1,9 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.Tile;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.ConnectorType;
 
 import java.io.Serializable;
@@ -49,6 +46,21 @@ public class IncomingFire implements Serializable {
         if (file == null) {
             return;
         }
+        Spaceship spaceship = player.getSpaceship();
+
+        if (direction == Direction.UP || direction == Direction.DOWN) {
+            if (file < spaceship.getStartingCol() || file >= spaceship.getStartingCol() + spaceship.getTiles()[0].length) {
+                return; // Colpo fuori bordo, non colpisce nulla
+            }
+            file = file - spaceship.getStartingCol(); // Normalizza
+        } else if (direction == Direction.LEFT || direction == Direction.RIGHT) {
+
+            if (file < spaceship.getStartingRow() || file >= spaceship.getStartingRow() + spaceship.getTiles().length) {
+                return; // Colpo fuori bordo, non colpisce nulla
+            }
+            file = file - spaceship.getStartingRow(); // Normalizza
+        }
+
         Tile[][] tiles = player.getSpaceship().getTiles();
         Tile impactTile = null;
         int r = 0;

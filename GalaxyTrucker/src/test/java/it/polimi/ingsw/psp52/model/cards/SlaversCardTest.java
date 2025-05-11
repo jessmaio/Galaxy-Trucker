@@ -5,7 +5,6 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
@@ -116,7 +115,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(3, game.getActivePlayers().getFirst().getPosition()),
@@ -130,7 +129,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -144,7 +143,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondNegative() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -158,7 +157,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstDrawAndSecondPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -172,7 +171,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondDraw() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),

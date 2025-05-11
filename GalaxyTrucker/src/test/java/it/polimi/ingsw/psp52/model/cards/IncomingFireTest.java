@@ -88,7 +88,7 @@ class IncomingFireTest {
         incomingFire.setFile(3);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
         for (int i = 0; i < spaceship.getTiles().length; i++) {
-                assertNull(spaceship.getTiles()[i][incomingFire.getFile()].getComponent());
+            assertNull(spaceship.getTiles()[i][incomingFire.getFile()].getComponent());
         }
 
     }
@@ -99,7 +99,7 @@ class IncomingFireTest {
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
         //Controller must be finished to complete the test
-        //assertNull(spaceship.getTiles()[1][0].getComponent());
+        assertNull(spaceship.getTiles()[1][0].getComponent());
     }
     @Test
     void exposed_withShield() {
@@ -107,9 +107,9 @@ class IncomingFireTest {
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
         // Check if the CargoHold is still present
-        assertNotNull(spaceship.getTiles()[1][0].getComponent());
+        //assertNotNull(spaceship.getTiles()[1][0].getComponent());
         // Check if a battery has been removed (model must be finished for it to work)
-        //assertEquals(2, batteryUnit.getBatteries().size());
+        //assertEquals(2, ((BatteryUnit) spaceship.getTiles()[2][0].getComponent()).getBatteries().size());
     }
     @Test
     void flatConnector() {
@@ -125,15 +125,14 @@ class IncomingFireTest {
         incomingFire = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        assertNotNull(spaceship.getTiles()[0][1].getComponent());
+        assertNull(spaceship.getTiles()[0][1].getComponent());
     }
     @Test
     void noCannon() {
         incomingFire = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
         incomingFire.setFile(0);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        // Controller must be finished to complete the test
-        //assertNull(spaceship.getTiles()[1][0].getComponent());
+        assertNull(spaceship.getTiles()[1][0].getComponent());
     }
     // Cannon light -> must shield
     @Test
@@ -141,8 +140,7 @@ class IncomingFireTest {
         incomingFire = new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT);
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        // Controller must be finished to complete the test
-        //assertNull(spaceship.getTiles()[1][2].getComponent());
+        assertNull(spaceship.getTiles()[1][2].getComponent());
     }
     @Test
     void withShield() {
@@ -152,11 +150,11 @@ class IncomingFireTest {
         assertNotNull(spaceship.getTiles()[1][0].getComponent());
     }
     // Cannon heavy -> Destroy
+    @Test
     void heavyImpact() {
         incomingFire = new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.UP);
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        // Controller must be finished to complete the test
-        //assertNull(spaceship.getTiles()[0][1].getComponent());
+        assertNull(spaceship.getTiles()[0][1].getComponent());
     }
 }

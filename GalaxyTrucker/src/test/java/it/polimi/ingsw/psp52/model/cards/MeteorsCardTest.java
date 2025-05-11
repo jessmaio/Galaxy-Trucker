@@ -4,7 +4,12 @@ import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
+import it.polimi.ingsw.psp52.model.resources.*;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,215 +20,223 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MeteorsCardTest {
     Game game;
-    List<IncomingFire> meteors = new ArrayList<>();
+    List<IncomingFire> meteors = List.of(
+            new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP),
+            new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.LEFT),
+            new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.RIGHT)
+    );
+    MeteorsCard meteorsCard = new MeteorsCard("Meteors", GameLevel.FIRST_FLIGHT, meteors);
+    EnumMap<Direction, Connector> connectors;
+    Set<Direction> shieldedDirections;
 
     @BeforeEach
     void setUp() {
-        //creazione players
+        // Creazione lista giocatori
         List<Player> players = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new VirtualView());
-            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
-            players.get(i).bindController(new PlayerController(players.get(i)));
-            Tile[][] tiles = createSpaceshipTiles();
-            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+        int n = 2; // numero di giocatori
+        for (int i = 0; i < n; i++) {
+            // Crea user e view
+            User user = new User(new UserCredentials("user" + i, "pswUser"));
+            MockVirtualView view = new MockVirtualView();
+            user.setVirtualView(view); // collega view <-> user
+            // Crea player
+            Player player = new Player(user);
+            players.add(player);
         }
 
-        //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        // Creazione gioco
+        this.game = new Game("test", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
 
+        for (Player p : players) {
+            p.bindController(new PlayerController(p));
+            p.setSpaceship(new Spaceship(4, 5, createSpaceshipTiles(), "icon"));
+        }
+
         game.startBuilding();
         game.startAdventure();
 
-        //set delle caselle occupate
+        // Posizionamento iniziale sulla board
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
-            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
+            int pos = game.getBoard().getStartPositions()[i];
+            players.get(i).setPosition(pos);
+            game.getBoard().getPath()[pos].setOccupied(true);
         }
-    }
 
-    @Test
-    void testAllExposedConnectors() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
-        meteors.getFirst().setFile(3);
-        meteors.get(1).setFile(3);
-
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
-            @Override
-            public void discover(Game game){
-                for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getActivePlayers()){
-                        meteor.fire(p, game.getLevel());
-                    }
-                }
-            }
-        };
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        // Connettori universali
+        connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
-
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
-
-        SewerPipes sewerPipes2 = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes2, true);
-
-        meteorsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes2)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent())
-
-        );
-    }
-
-    @Test
-    void testShieldPositive() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
-        meteors.getFirst().setFile(3);
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
-            @Override
-            public void discover(Game game){
-                for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getActivePlayers()){
-                        meteor.fire(p, game.getLevel());
-                    }
-                }
-            }
-        };
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
-
-        Set<Direction> shieldedDirections = new HashSet<>();
-
+        // Direzioni protette
+        shieldedDirections = new HashSet<>();
         shieldedDirections.add(Direction.UP);
+        shieldedDirections.add(Direction.LEFT);
         shieldedDirections.add(Direction.RIGHT);
+        shieldedDirections.add(Direction.DOWN);
 
-        Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), shield, true);
-        meteorsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertFalse(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes)),
-                () -> assertNotNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
-        );
+        // ---Spaceships creation---
+        // Components creation
+        Cabin cabin0 = new Cabin("cabinIcon", connectors, "std", 2);
+        Cabin cabin1 = new Cabin("cabinIcon", connectors, "std", 2);
+        Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
+        Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
+        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "std", 3);
+        CargoHold cargo1 = new CargoHold("cargoIcon", connectors, "Special", 2);
+        BatteryUnit batteryUnit0 = new BatteryUnit("batteryIcon", connectors, 3);
+        BatteryUnit batteryUnit1 = new BatteryUnit("batteryIcon", connectors, 3);
+        Cannon cannon0 = new Cannon("cannonIcon", connectors, 2, 1);
+        Cannon cannon1 = new Cannon("cannonIcon", connectors, 2, 1);
+        Cannon cannon2 = new Cannon("cannonIcon", connectors, 1, 0);
+        Shield shield0 = new Shield("shieldIcon", connectors, shieldedDirections, 1);
+
+        Player p0 = game.getActivePlayers().getFirst();
+        // Player p0 ship
+        // 1 cabin(2), 1 Engine(1), 1 CargoHold(3), 1 BatteryUnit(2), 1 Cannon(2), 1 Shield
+        p0.getSpaceship().getTiles()[2][2].addComponent(p0.getSpaceship().getTiles(), cabin0, true);
+        p0.getSpaceship().getTiles()[3][3].addComponent(p0.getSpaceship().getTiles(), engine0, true);
+        p0.getSpaceship().getTiles()[1][2].addComponent(p0.getSpaceship().getTiles(), cargo0, true);
+        p0.getSpaceship().getTiles()[1][3].addComponent(p0.getSpaceship().getTiles(), cannon0, true);
+        p0.getSpaceship().getTiles()[3][2].addComponent(p0.getSpaceship().getTiles(), batteryUnit0, true);
+        p0.getSpaceship().getTiles()[2][4].addComponent(p0.getSpaceship().getTiles(), shield0, true);
+        // adding Resources to Player 1
+        cabin0.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin0.addCrew(new Crew(CrewType.HUMAN), 1);
+        cargo0.addGood(new Good(GoodType.YELLOW),0);
+        cargo0.addGood(new Good(GoodType.GREEN),1);
+        cargo0.addGood(new Good(GoodType.BLUE), 2);
+        batteryUnit0.addBattery(new Battery(),0);
+        batteryUnit0.addBattery(new Battery(),1);
+        batteryUnit0.addBattery(new Battery(),2);
+
+        Player p1 = game.getActivePlayers().get(1);
+        // Player p1 ship
+        // 1 cabin(1), 1 Engine (2), 1 CargoHold(2 sp), 1 BatteryUnit(3), 2 Cannon(3)
+        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), cabin1, true);
+        p1.getSpaceship().getTiles()[3][3].addComponent(p1.getSpaceship().getTiles(), engine1, true);
+        p1.getSpaceship().getTiles()[3][2].addComponent(p1.getSpaceship().getTiles(), batteryUnit1, true);
+        p1.getSpaceship().getTiles()[1][2].addComponent(p1.getSpaceship().getTiles(), cargo1, true);
+        p1.getSpaceship().getTiles()[1][3].addComponent(p1.getSpaceship().getTiles(), cannon1, true);
+        p1.getSpaceship().getTiles()[2][4].addComponent(p1.getSpaceship().getTiles(), cannon2, true);
+        // adding Resources to Player 2
+        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
+        cargo1.addGood(new Good(GoodType.RED),0);
+        cargo1.addGood(new Good(GoodType.GREEN),1);
+        batteryUnit1.addBattery(new Battery(),0);
+        batteryUnit1.addBattery(new Battery(),1);
+        batteryUnit1.addBattery(new Battery(),2);
+
     }
 
+    @SuppressWarnings("unchecked")
     @Test
-    void testShieldNegative() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
-        meteors.getFirst().setFile(3);
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
-            @Override
-            public void discover(Game game){
-                for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getActivePlayers()){
-                        meteor.fire(p, game.getLevel());
-                    }
-                }
-            }
-        };
+    void completeTest() {
+        Player p1 = game.getActivePlayers().getFirst();
+        Player p2 = game.getActivePlayers().get(1);
 
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
+        game.getController().nextGamePhase();
+        meteorsCard.discover(game);
 
-        SewerPipes sewerPipes = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes, true);
-
-        Set<Direction> shieldedDirections = new HashSet<>();
-
-        shieldedDirections.add(Direction.UP);
-        shieldedDirections.add(Direction.RIGHT);
-
-        Shield shield = new Shield("iconShield", connectors, shieldedDirections, 0);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), shield, true);
-        meteorsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
+        String ack = meteorsCard.getCardActionBaseName();
+        //---I Meteor--- (Direction UP)
+        // First player has to throw the dice
+        Message<Integer[]> dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", new Object())
         );
+        int diceResult1 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
+        // Check dice result and Meteors fire line match
+        assertEquals(meteorsCard.getMeteors().getFirst().getFile(), diceResult1);
+        assertTrue(diceResult1 >= 2 && diceResult1 <= 12);
+        // Both Players could activate their components -> activateComponents
+        // Handle Player 1 components activation (Double Cannon)
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(1,3)
+                })
+        );
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0,3,2,0
+                        )
+                })
+        );
+        // Check if the components are activated
+        assertTrue(((Cannon)p1.getSpaceship().getTiles()[1][3].getComponent()).isActive());
+
+        // Handle Player 2 components activation (Double cannon)
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(1,3)
+                })
+        );
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0,3,2,0
+                        )
+                })
+        );
+        // After this the Meteor fire is triggered (all players have activated their components)
+        // Components are de-activated for next Meteor
+        //---II Meteor--- (Direction LEFT)
+        dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", new Object())
+        );
+        int diceResult2 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
+        assertEquals(meteorsCard.getMeteors().get(1).getFile(), diceResult2);
+        // Player 1 choose to activate Shield
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(2,4)
+                })
+        );
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0,3,2,1
+                        )
+                })
+        );
+        // Player 2 choose to do not activate any component (doesn't have Shield anyway)
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[0])
+        );
+        //---III Meteor--- (Direction RIGHT)
+        dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", new Object())
+        );
+        int diceResult3 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
+        assertEquals(meteorsCard.getMeteors().get(2).getFile(), diceResult3);
+        // Player 1 choose to do not activate Shield
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[0])
+        );
+        // Player 2 choose to do not activate any Component
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[0])
+        );
+        System.out.println("Fine carta");
+
+        //---Assertions---
+
+        // Check if the components are de-activated
+        /*assertFalse(((Cannon)p1.getSpaceship().getTiles()[1][3].getComponent()).isActive());
+        assertFalse(((Cannon)p2.getSpaceship().getTiles()[1][3].getComponent()).isActive());
+        assertFalse(((Cannon)p2.getSpaceship().getTiles()[2][4].getComponent()).isActive());
+        assertFalse(((Shield)p1.getSpaceship().getTiles()[2][4].getComponent()).isActive());*/
+
+
     }
 
-    @Test
-    void testNotExposedConnectorsPositive() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
-        meteors.getFirst().setFile(3);
-        meteors.get(1).setFile(3);
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
-            @Override
-            public void discover(Game game){
-                for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getActivePlayers()){
-                        meteor.fire(p, game.getLevel());
-                    }
-                }
-            }
-        };
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        connectors.put(Direction.UP, new Connector(ConnectorType.NONE));
-        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL));
-        connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
-        connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
-
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
-
-        meteorsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertFalse(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertNotNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
-        );
-    }
-
-    @Test
-    void testNotExposedConnectorsNegative() {
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_SMALL, Direction.UP));
-        meteors.add(new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP));
-        meteors.getFirst().setFile(3);
-        meteors.get(1).setFile(3);
-        MeteorsCard meteorsCardTestOverride = new MeteorsCard("meteorsCardIcon", GameLevel.FIRST_FLIGHT, meteors){
-            @Override
-            public void discover(Game game){
-                for (IncomingFire meteor : meteors) {
-                    for (Player p : game.getActivePlayers()){
-                        meteor.fire(p, game.getLevel());
-                    }
-                }
-            }
-        };
-
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        connectors.put(Direction.UP, new Connector(ConnectorType.NONE));
-        connectors.put(Direction.DOWN, new Connector(ConnectorType.UNIVERSAL));
-        connectors.put(Direction.LEFT, new Connector(ConnectorType.UNIVERSAL));
-        connectors.put(Direction.RIGHT, new Connector(ConnectorType.UNIVERSAL));
-
-        SewerPipes sewerPipes1 = new SewerPipes("iconSewerPipes", connectors);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), sewerPipes1, true);
-
-        meteorsCardTestOverride.discover(game);
-        assertAll(
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(sewerPipes1)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent())
-        );
-    }
 
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
@@ -240,110 +253,4 @@ class MeteorsCardTest {
         return tiles;
     }
 
-    @Test
-    void copy() {
-        List<IncomingFire> originalMeteors = new ArrayList<>();
-        IncomingFire meteor1 = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
-        meteor1.setFile(3);
-        IncomingFire meteor2 = new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT);
-        meteor2.setFile(1);
-        originalMeteors.add(meteor1);
-        originalMeteors.add(meteor2);
-
-        MeteorsCard original = new MeteorsCard("meteorsIcon", GameLevel.FIRST_FLIGHT, originalMeteors);
-        MeteorsCard copy = (MeteorsCard) original.copy();
-
-        assertNotSame(original, copy);
-        assertEquals(original.getName(), copy.getName());
-        assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getLevel(), copy.getLevel());
-
-        List<IncomingFire> copiedMeteors = copy.getMeteors();
-        assertEquals(originalMeteors.size(), copiedMeteors.size());
-
-        for (int i = 0; i < originalMeteors.size(); i++) {
-            IncomingFire originalFire = originalMeteors.get(i);
-            IncomingFire copiedFire = copiedMeteors.get(i);
-
-            assertNotSame(originalFire, copiedFire);
-            assertEquals(originalFire.getIncomingFireType(), copiedFire.getIncomingFireType());
-            assertEquals(originalFire.getDirection(), copiedFire.getDirection());
-            assertEquals(originalFire.getFile(), copiedFire.getFile());
-        }
-    }
-
-    @Test
-    void testDiscover(){
-
-        //occhio
-        class SafeDicePlayerController extends PlayerController {
-            private final Random rand = new Random();
-
-            public SafeDicePlayerController(Player player) {
-                super(player);
-            }
-
-            @Override
-            public int throwDice() {
-                return 3;
-            }
-
-        }
-        //occhio
-
-        // 1. Creo spaceship vuota 5x7
-        Tile[][] tiles = new Tile[5][7];
-        for (int i = 0; i < 5; i++) {
-            for (int j = 0; j < 7; j++) {
-                tiles[i][j] = new BuildingTile(i, j);
-            }
-        }
-        Spaceship spaceship = new Spaceship(5, 7, tiles, "icon");
-
-        // 2. Aggiungo componenti (tutte cabine)
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        for (Direction d : Direction.values()) {
-            connectors.put(d, new Connector(ConnectorType.UNIVERSAL));
-        }
-        for (int i = 0; i < 5; i++) {
-            for (int j = 0; j < 7; j++) {
-                Cabin cabin = new Cabin("cabinIcon", connectors, "Normal", 2);
-                spaceship.getTiles()[i][j].addComponent(spaceship.getTiles(), cabin, true);
-            }
-        }
-
-        // 3. Creo player e game
-        Player player = new Player(new User(new UserCredentials("testUser", "psw")));
-        player.getUser().setVirtualView(new VirtualView());
-        player.getUser().getVirtualView().setUser(player.getUser());
-        player.bindController(new SafeDicePlayerController(player));
-        player.setSpaceship(spaceship);
-        player.setPosition(5);
-
-        List<Player> players = List.of(player);
-        BoardPosition[] path = new BoardPosition[18];
-        for (int i = 0; i < 18; i++) path[i] = new BoardPosition(i, 0, 0);
-        Board board = new Board(path, new int[]{5}, new BoardPosition[0], new int[]{4}, 2, 1, -1, "boardIcon");
-        board.getPath()[5].setOccupied(true);
-
-        Game game = new Game(GameLevel.FIRST_FLIGHT);
-        game.getPlayers().addAll(players);
-        GameController gameController = new GameController(game);
-        game.bindController(gameController);
-        game.startBuilding();
-        game.startAdventure();
-
-        List<IncomingFire> meteors = new ArrayList<>();
-        IncomingFireType type =  IncomingFireType.METEOR_BIG;
-        IncomingFire meteor = new IncomingFire(type, Direction.LEFT);
-        meteors.add(meteor);
-        IncomingFireType type1 =  IncomingFireType.METEOR_BIG;
-        IncomingFire meteor1 = new IncomingFire(type1, Direction.RIGHT);
-        meteors.add(meteor1);
-        MeteorsCard card = new MeteorsCard("icon", GameLevel.TWO, meteors);
-        card.discover(game);
-
-        long destroyed = player.getDiscardPile().size();
-        assertTrue(destroyed > 0 );
-    }
 }

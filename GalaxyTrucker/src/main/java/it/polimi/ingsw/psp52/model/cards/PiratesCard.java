@@ -188,7 +188,7 @@ public class PiratesCard extends Card {
         }
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Void body) {
+    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Integer[] diceValues = new Integer[2];
@@ -260,12 +260,7 @@ public class PiratesCard extends Card {
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getEngines().forEach(e -> {
-            if (e.isAlwaysActive() ||
-                    shieldsToActivate.stream().anyMatch((c) -> e.getRow().equals(c.getRow()) && e.getColumn().equals(c.getColumn()))) {
-                e.setActive(true);
-            }
-        });
+
         p.getController().getShields().forEach(s -> {
             if (s.isAlwaysActive() ||
                     shieldsToActivate.stream().anyMatch((c) -> s.getRow().equals(c.getRow()) && s.getColumn().equals(c.getColumn()))) {
@@ -273,9 +268,6 @@ public class PiratesCard extends Card {
             }
         });
         incomingFire.get(shotsFired).fire(p, getGame().getLevel());
-        for (Engine e : p.getController().getEngines()) {
-            e.setActive(false);
-        }
         for (Shield s : p.getController().getShields()) {
             s.setActive(false);
         }

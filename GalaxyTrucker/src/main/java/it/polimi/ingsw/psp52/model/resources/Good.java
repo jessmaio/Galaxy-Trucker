@@ -73,12 +73,12 @@ public class Good extends Resource {
 
         List<Good> goods = player.getController().getCargoHolds().stream()
                 .flatMap(ch -> ch.getGoods().stream())
-                .sorted(Comparator.comparingInt(g -> g.getGoodType().getValue()))
+                .sorted((g1, g2) -> Integer.compare(g2.getGoodType().getValue(), g1.getGoodType().getValue()))
                 .toList();
 
         int limit = Math.min(quantity, goods.size());
         for (int i = 0; i < limit; i++) {
-            if (!player.addRevokedResource(goods.get(i))) {
+            if (!player.addRevokedResource(goods.get(i).copy())) {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
                 break; // Interrompo se non riesco ad aggiungere al buffer
             }

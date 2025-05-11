@@ -69,9 +69,8 @@ public class MeteorsCard extends Card {
         registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Void body) {
+    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Integer[] diceValues = new Integer[2];
         for (int i = 0; i < diceValues.length; i++) {
             diceValues[i] = p.getController().throwDice();
@@ -89,6 +88,34 @@ public class MeteorsCard extends Card {
     }
 
     private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
+        if (meteorsThrown >= meteors.size()) {
+            // No more meteors to throw Exception
+            getGame().getController().nextGamePhase();
+            return new Message<>(ServerMessageType.ERROR, "No more meteors!", null);
+        }
+        meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+
+        getGame().resetTurn();
+        startActivation();
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private void startActivation() {
+        if (getGame().getTurn().isEmpty()) {
+            fireMeteor();
+            return;
+        }
+        Player current = getGame().getTurn().getFirst();
+        current.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
+        registerAction(current,
+                "activate-components",
+                this::activateComponents,
+                ComponentChoice[].class,
+                String.class);
+
+    }
+
+    private Message<String> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (componentsChosen == null) {
@@ -106,9 +133,6 @@ public class MeteorsCard extends Card {
             }
             ComponentVisitor cv = new CannonVisitor();
             ComponentVisitor sv = new ShieldVisitor();
-            if (!(cv.visit(component) || sv.visit(component))) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield", null);
-            }
             componentsToActivate.add(component);
             if (cv.visit(component)) {
                 totalCharge += ((Cannon) component).getRequiredCharge();
@@ -116,6 +140,15 @@ public class MeteorsCard extends Card {
             else if (sv.visit(component)) {
                 totalCharge += ((Shield) component).getRequiredCharge();
             }
+            else{
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield");
+            }
+        }
+        if (totalCharge == 0) {
+            // Nothing to activate -> proceed
+            getGame().nextTurn();
+            startActivation();
+            return new Message<>(ServerMessageType.ACK, null);
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
@@ -127,7 +160,7 @@ public class MeteorsCard extends Card {
             // Nothing to activate, proceed directly to next function
             return resourcesTransaction(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
@@ -146,10 +179,10 @@ public class MeteorsCard extends Card {
         if (meteorsThrown < 0 || meteorsThrown >= meteors.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getEngines().forEach(e -> {
-            if (e.isAlwaysActive() ||
-                    componentsToActivate.stream().anyMatch((c) -> e.getRow().equals(c.getRow()) && e.getColumn().equals(c.getColumn()))) {
-                e.setActive(true);
+        p.getController().getCannons().forEach(c -> {
+            if (c.isAlwaysActive() ||
+                    componentsToActivate.stream().anyMatch((x) -> c.getRow().equals(x.getRow()) && c.getColumn().equals(x.getColumn()))) {
+                c.setActive(true);
             }
         });
         p.getController().getShields().forEach(s -> {
@@ -158,29 +191,29 @@ public class MeteorsCard extends Card {
                 s.setActive(true);
             }
         });
-        meteors.get(meteorsThrown).fire(p, getGame().getLevel());
-        for (Engine e : p.getController().getEngines()) {
-            e.setActive(false);
+
+        getGame().nextTurn();
+        startActivation();
+
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private void fireMeteor() {
+        if (meteorsThrown >= meteors.size()) {
+            getGame().getController().nextGamePhase();
+            return;
         }
-        for (Shield s : p.getController().getShields()) {
-            s.setActive(false);
+        for (Player p : getGame().getActivePlayers()) {
+            meteors.get(meteorsThrown).fire(p, getGame().getLevel());
+            for (Cannon c : p.getController().getCannons()) {
+                c.setActive(false);
+            }
+            for (Shield s : p.getController().getShields()) {
+                s.setActive(false);
+            }
         }
         meteorsThrown++;
-        virtualView.getDispatcher().clear(getCardActionBaseName());
-        getGame().nextTurn();
-        if (!getGame().getTurn().isEmpty()) {
-            componentsToActivate.clear();
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-components",
-                    this::activateComponents,
-                    ComponentChoice[].class,
-                    Void.class);
-        }
-        else {
-            getGame().resetTurn();
-            newTurnStart();
-        }
-        return new Message<>(ServerMessageType.ACK, null);
+        getGame().resetTurn();
+        newTurnStart();
     }
 }

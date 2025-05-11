@@ -77,8 +77,14 @@ public class PlanetsCard extends Card {
             choice = -1;
         }
         Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        if (choice != -1 && !planets.get(choice).isOccupied()) {
+        if (choice < -1 || choice >= planets.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid planet choice");
+        }
+        if (choice != -1) {
+            if(planets.get(choice).isOccupied()){
+                return new Message<>(ServerMessageType.ERROR, "Planet already occupied");
+            }
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             planets.get(choice).setOccupied(true);
             for (Good goods : planets.get(choice).getGoods()){
                 goods.grant(p,1);
@@ -92,6 +98,7 @@ public class PlanetsCard extends Card {
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             getGame().nextTurn();
             newTurnStart();
             return new Message<>(ServerMessageType.ACK, null);

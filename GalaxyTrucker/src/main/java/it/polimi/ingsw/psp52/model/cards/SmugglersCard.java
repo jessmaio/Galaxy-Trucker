@@ -77,6 +77,7 @@ public class SmugglersCard extends Card {
         newTurnStart();
     }
 
+
     private void newTurnStart() {
         cannonsToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {

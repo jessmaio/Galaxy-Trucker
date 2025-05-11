@@ -23,7 +23,7 @@ public class Game implements Serializable {
     private List<Good> goods;
     private List<Deck> piles;
     private Board board;
-    private List<Player> turn;
+    private Deque<Player> turn;
     private Card discoveredCard;
 
     private long serial;
@@ -101,7 +101,7 @@ public class Game implements Serializable {
         return board;
     }
 
-    public List<Player> getTurn() {
+    public Deque<Player> getTurn() {
         return turn;
     }
 
@@ -113,6 +113,7 @@ public class Game implements Serializable {
     }
 
     public void resetTurn() {
+        turn.clear();
         turn.addAll(activePlayers);
         updateSerial();
     }

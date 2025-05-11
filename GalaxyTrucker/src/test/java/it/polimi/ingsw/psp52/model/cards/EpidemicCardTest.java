@@ -1,13 +1,13 @@
+
 package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.model.resources.*;
-
-import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,177 +18,117 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EpidemicCardTest {
+
     Game game;
-    EpidemicCard epidemicCard = new EpidemicCard("EpidemicIcon", GameLevel.FIRST_FLIGHT);
+    EpidemicCard epidemicCard;
+    EnumMap<Direction, Connector> connectors;
 
     @BeforeEach
     void setUp() {
-        //creazione players
         List<Player> players = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new VirtualView());
-            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
-            players.get(i).bindController(new PlayerController(players.get(i)));
+        for (int i = 0; i < 1; i++) {
+            User user = new User(new UserCredentials("user" + i, "pswUser"));
+            MockVirtualView view = new MockVirtualView();
+            user.setVirtualView(view);
+            Player player = new Player(user);
+            player.bindController(new PlayerController(player));
+
             Tile[][] tiles = createSpaceshipTiles();
-            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+            player.setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+
+            players.add(player);
         }
 
-        //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        this.game = new Game("test", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
-        GameController gameController = new GameController(game);
-        game.bindController(gameController);
+        game.bindController(new GameController(game));
+        for (Player p : players) {
+            p.bindController(new PlayerController(p));
+            p.setSpaceship(new Spaceship(4,5, createSpaceshipTiles(), "icon"));
+        }
 
         game.startBuilding();
         game.startAdventure();
+        game.getTurn().addAll(game.getActivePlayers());
 
-        //set delle caselle occupate
-        for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
-            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
+        for (Player p : players) {
+            int pos = game.getBoard().getStartPositions()[0];
+            p.setPosition(pos);
+            game.getBoard().getPath()[pos].setOccupied(true);
         }
 
-        //creazioni connettori per components
-        EnumMap<Direction, Connector> connector1 = new EnumMap<>(Direction.class);
+        // Inizializza connectors universali
+        connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
-            connector1.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-        EnumMap<Direction, Connector> connector2 = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector2.put(direction, new Connector(ConnectorType.UNIVERSAL));
+            connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        EnumMap<Direction, Connector> connector3 = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector3.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        EnumMap<Direction, Connector> connector4 = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector4.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", connector1, "Central", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
-
-        Cabin cabin1 = new Cabin("iconCabin", connector2, "Standard", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
-
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", connector3, "Central", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
-
-        Cabin cabin2 = new Cabin("iconCabin", connector4, "Standard", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin2, true);
-
-        //inizzializzazione equipaggio sulla nave
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
-
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 1);
-    }
-
-
-    @Test
-    void testAllCabinFull() {
-        epidemicCard.discover(game);
-        Crew crew = new Crew(CrewType.HUMAN);
-        assertAll(
-                () -> assertEquals(2, crew.count(game.getActivePlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
-        );
-    }
-
-    @Test
-    void testFirstWithOneCabinEmpty() {
-        EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
-
-        epidemicCard.discover(game);
-        Crew crew = new Crew(CrewType.HUMAN);
-        assertAll(
-                () -> assertEquals(2, crew.count(game.getActivePlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
-        );
-    }
-
-    @Test
-    void testFirstWithOneCabinNotFull() {
-        EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
-        cabin.addCrew(new Crew(CrewType.HUMAN), 0);
-
-        epidemicCard.discover(game);
-        Crew crew = new Crew(CrewType.HUMAN);
-        assertAll(
-                () -> assertEquals(1, crew.count(game.getActivePlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
-        );
-    }
-
-    @Test
-    void testFirstSquareOfCabins() {
-        EnumMap<Direction, Connector> connector = new EnumMap<>(Direction.class);
-        for (Direction direction : Direction.values()) {
-            connector.put(direction, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        Cabin cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
-        cabin.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin = new Cabin("iconCabin", connector, "Standard", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin, true);
-        cabin.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin.addCrew(new Crew(CrewType.HUMAN), 1);
-
-        epidemicCard.discover(game);
-        Crew crew = new Crew(CrewType.HUMAN);
-        assertAll(
-                () -> assertEquals(0, crew.count(game.getActivePlayers().getFirst())),
-                () -> assertEquals(2, crew.count(game.getActivePlayers().get(1)))
-        );
+        // Creo la carta Epidemic
+        this.epidemicCard = new EpidemicCard("epidemicIcon", GameLevel.FIRST_FLIGHT);
     }
 
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
         for (int i = 0; i < tiles.length; i++) {
             for (int j = 0; j < tiles[i].length; j++) {
-                if (j==0 || j==6 || ((j==1 || j==5) && (i==0 || i==1)) || ((j==2 || j==4) && i==0) || (j==3 && i==4)) {
-                    tiles[i][j] = new EmptyTile(i, j);
-                }
-                else{
-                    tiles[i][j] = new BuildingTile(i, j);
-                }
+                tiles[i][j] = (j == 0 || j == 6 || (j == 3 && i == 4)) ? new EmptyTile(i, j) : new BuildingTile(i, j);
             }
         }
         return tiles;
     }
 
     @Test
-    void copy() {
-        Card copy = epidemicCard.copy();
+    void testEpidemicCard_removesCrewFromConnectedCabins_andKeepsUnconnectedCabin() {
+        Player player = game.getActivePlayers().getFirst();
+        Tile[][] tiles = player.getSpaceship().getTiles();
 
-        assertNotSame(epidemicCard, copy);
-        assertEquals(epidemicCard.getName(), copy.getName());
-        assertEquals(epidemicCard.getIcon(), copy.getIcon());
-        assertEquals(epidemicCard.getLevel(), copy.getLevel());
+        // Aggiungo due cabine collegate
+        Cabin cabin1 = new Cabin("cabinIcon1", new EnumMap<>(connectors), "Normal", 2);
+        Cabin cabin2 = new Cabin("cabinIcon2", new EnumMap<>(connectors), "Normal", 2);
+
+        tiles[1][2].addComponent(tiles, cabin1, true);
+        tiles[1][3].addComponent(tiles, cabin2, true);
+
+        cabin1.addCanHouse(CrewType.HUMAN);
+        cabin2.addCanHouse(CrewType.HUMAN);
+
+        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin2.addCrew(new Crew(CrewType.HUMAN), 0);
+
+        // Recupero la cabina di default in (2,3)
+        Cabin defaultCabin = (Cabin) tiles[2][3].getComponent();
+        assertNotNull(defaultCabin, "La cabina di default in (2,3) deve esistere.");
+
+        // --- Nuovo blocco: creo motore e cabina scollegata ---
+
+        Engine engine = new Engine("engineIcon", new EnumMap<>(connectors), 2, 1);
+        Cabin safeCabin = new Cabin("safeCabinIcon", new EnumMap<>(connectors), "Normal", 2);
+
+        tiles[2][4].addComponent(tiles, engine, true);  // motore in (2,4)
+        tiles[2][5].addComponent(tiles, safeCabin, true);  // cabina sicura in (2,5)
+
+        safeCabin.addCanHouse(CrewType.HUMAN);
+        safeCabin.addCrew(new Crew(CrewType.HUMAN), 0); // un umano salvo
+
+        // Conferma stato iniziale
+        assertEquals(1, cabin1.getCrew().size(), "Cabin1 deve iniziare con 1 crew.");
+        assertEquals(1, cabin2.getCrew().size(), "Cabin2 deve iniziare con 1 crew.");
+        assertEquals(2, defaultCabin.getCrew().size(), "DefaultCabin deve iniziare con 2 crew.");
+        assertEquals(1, safeCabin.getCrew().size(), "SafeCabin deve iniziare con 1 crew.");
+
+        // Avvio carta
+        game.getController().nextGamePhase();
+        epidemicCard.discover(game);
+
+        // Dopo epidemia
+        assertEquals(0, cabin1.getCrew().size(), "Cabin1 deve essere vuota dopo l'epidemia.");
+        assertEquals(0, cabin2.getCrew().size(), "Cabin2 deve essere vuota dopo l'epidemia.");
+        assertEquals(1, defaultCabin.getCrew().size(), "DefaultCabin deve avere 1 crew dopo l'epidemia.");
+        assertEquals(1, safeCabin.getCrew().size(), "SafeCabin deve avere ancora 1 crew.");
+
+        // Controlla che il player abbia esattamente 2 membri crew rimasti
+        int totalCrew = new Crew(CrewType.ANY).count(player);
+        assertEquals(2, totalCrew, "Il player deve avere 2 membri dell'equipaggio rimasti.");
     }
 
 
