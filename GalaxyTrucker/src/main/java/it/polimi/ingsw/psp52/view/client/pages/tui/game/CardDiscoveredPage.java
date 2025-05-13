@@ -318,7 +318,10 @@ public class CardDiscoveredPage extends TUIPage {
         else {
             return false;
         }
-        componentChoices.add(choice);
+        synchronized (gameLock) {
+            updateGameStatus(game, true);
+            componentChoices.add(choice);
+        }
         return true;
     }
 

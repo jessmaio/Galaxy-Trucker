@@ -194,8 +194,10 @@ public class CombatZoneCard extends Card {
         }
     }
 
-    private void startEngineActivation(){
-        // Check if all Players have been checked
+    private void startEngineActivation() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()){
             enginePowerCriterion();
             return;
@@ -206,7 +208,10 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
-    private void startCannonActivation(){
+    private void startCannonActivation() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()){
             firepowerCriterion();
             return;
