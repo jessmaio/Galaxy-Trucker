@@ -3,7 +3,11 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.Cabin;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +60,16 @@ public class EpidemicCard extends Card {
                 }
             }
         }
-        game.getController().nextGamePhase();
+
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.IDLE);
+            registerAction(p, "continue", this::continueGame, Void.class, Void.class);
+        }
+        getGame().updateSerial();
+    }
+
+    private Message<Void> continueGame(VirtualView virtualView, Void body) {
+        getGame().getController().nextGamePhase();
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

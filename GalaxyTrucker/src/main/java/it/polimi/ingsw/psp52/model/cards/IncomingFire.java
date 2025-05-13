@@ -114,7 +114,6 @@ public class IncomingFire implements Serializable {
         }
 
         //ora facciamo il conto del danno
-        boolean shielded = false;
         switch (incomingFireType) { // non ha senso mettere il caso in cui non colpisce nulla giusto?
             case METEOR_SMALL -> {
                 //se il meteorite è piccolo non rimuovi il componente se è un lato liscio

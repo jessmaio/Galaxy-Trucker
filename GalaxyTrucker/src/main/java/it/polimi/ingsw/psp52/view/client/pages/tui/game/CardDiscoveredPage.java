@@ -67,8 +67,15 @@ public class CardDiscoveredPage extends TUIPage {
 
     private final List<Resource> actuallyRevokedResources = new ArrayList<>();
 
+    private Integer[] diceValues = null;
+
     public CardDiscoveredPage() {
         super();
+
+        commandsPerPhase.put(PlayerPhase.IDLE, new ArrayList<>());
+        commandsPerPhase.get(PlayerPhase.IDLE)
+                .add(new Command("continue", "Goes to next turn after a card has resolved its effect", this::continueGame));
+
         commandsPerPhase.put(PlayerPhase.CHOOSING, new ArrayList<>());
         commandsPerPhase.get(PlayerPhase.CHOOSING)
                 .add(new Command("take", "Chooses to take the opportunity", this::takeCard));
@@ -182,6 +189,15 @@ public class CardDiscoveredPage extends TUIPage {
         changePageView(pageView, playerColor);
     }
 
+    private void continueGame(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(cardActionBaseName + "continue", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+    }
+
     private void takeCard(String[] args) {
         chooseCard(true);
     }
@@ -234,7 +250,10 @@ public class CardDiscoveredPage extends TUIPage {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(cardActionBaseName + "throw-dice", null)
         );
-        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+        if (response.getType().equals(ServerMessageType.ACK.name())) {
+            this.diceValues = (Integer[]) response.getBody();
+        }
+        else {
             printCommandResult(response.getDescription());
         }
     }
@@ -473,6 +492,7 @@ public class CardDiscoveredPage extends TUIPage {
             synchronized (gameLock) {
                 changingPage = true;
             }
+            diceValues = null;
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -542,6 +562,7 @@ public class CardDiscoveredPage extends TUIPage {
             commands.addAll(commandsPerPhase.get(playerPhase));
         }
         switch (playerPhase) {
+            case IDLE -> ConsoleUtils.printToAndRestore("Type 'continue' to proceed", 1, 1);
             case CHOOSING -> ConsoleUtils.printToAndRestore("Do you want to take this opportunity?", 1, 1);
             case THROWING -> ConsoleUtils.printToAndRestore("Throw the dice!", 1, 1);
             case ACTIVATING -> ConsoleUtils.printToAndRestore("Choose which components to activate", 1, 1);
@@ -579,32 +600,22 @@ public class CardDiscoveredPage extends TUIPage {
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
                 CardDrawer cardDrawer = CardDrawerFactory.factory(game.getDiscoveredCard());
                 cardDrawer.draw(baseRow, baseCol);
-                baseRow = (ConsoleUtils.getHeight() - 5 - dimensions[1]) / 2;
+                baseRow = ConsoleUtils.getHeight() - 5;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
                 boardDrawer.draw(baseRow, baseCol);
+                baseRow -= (dimensions[1] + 5);
+                ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
+                baseRow -= 5;
+                if (diceValues != null && diceValues.length > 0) {
+                    String dicePrint = "Dice: " + String.join(" + ",
+                            Arrays.stream(diceValues).map(String::valueOf).toList()) + " = " +
+                            Arrays.stream(diceValues).mapToInt((d) -> d).sum();
+                    ConsoleUtils.printToAndRestore(dicePrint, baseRow, baseCol);
+                }
             }
         }
     }
-
-    /*
-    private void renderDice(Object argument) {
-
-    }
-
-    private void renderActivation(Object argument) {
-        Player player;
-        synchronized (gameLock) {
-            player = this.player;
-        }
-        if (player != null && player.getSpaceship() != null) {
-            int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
-            int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
-            SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
-            spaceshipDrawer.draw(baseRow, baseCol);
-        }
-    }
-     */
 
     private void renderLoading(Object argument) {
         synchronized (gameLock) {
