@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -22,6 +23,11 @@ public class GuiAccessPageController extends GuiPageControllers {
     private TextField password_field;
     @FXML
     private Label status_label;
+
+    @FXML
+    public void initialize() {
+        super.setContentRoot(this.contentRoot);
+    }
 
     private void rmiConnection() {
         GuiConnectPage connectPage = new GuiConnectPage();
@@ -39,7 +45,7 @@ public class GuiAccessPageController extends GuiPageControllers {
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.login(loginCredentials)){
-            switchPage("play_page");
+            switchPage("BuildPage_level2");
         }else{
             status_label.setText("Wrong nickname or password");
         }
@@ -55,7 +61,7 @@ public class GuiAccessPageController extends GuiPageControllers {
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.signup(loginCredentials)){
-            switchPage("play_page");
+            switchPage("BuildPage_level2");
         }else{
             status_label.setText("Signup Failed");
         }

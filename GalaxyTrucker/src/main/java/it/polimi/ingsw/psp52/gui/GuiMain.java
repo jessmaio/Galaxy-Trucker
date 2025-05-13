@@ -20,8 +20,6 @@ public class GuiMain extends Application {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Galaxy Trucker");
-            stage.setWidth(1920);
-            stage.setHeight(1080);
             stage.setFullScreen(true);
             stage.setFullScreenExitHint("");
             stage.show();

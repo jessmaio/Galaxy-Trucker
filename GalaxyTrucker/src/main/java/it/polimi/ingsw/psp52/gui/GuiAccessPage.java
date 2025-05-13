@@ -31,7 +31,7 @@ public class GuiAccessPage {
         if (response.getType().equals(ServerMessageType.USER.name())) {
             User user = (User) response.getBody();
             ClientController.getInstance().setUser(user);
-            ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
+            //ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
             return true;
         }
         else {
@@ -47,7 +47,7 @@ public class GuiAccessPage {
         if (response.getType().equals(ServerMessageType.USER.name())) {
             User user = (User) response.getBody();
             ClientController.getInstance().setUser(user);
-            ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
+            //ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
             return true;
         }
         else {
