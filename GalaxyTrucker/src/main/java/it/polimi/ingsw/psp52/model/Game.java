@@ -23,7 +23,7 @@ public class Game implements Serializable {
     private List<Good> goods;
     private List<Deck> piles;
     private Board board;
-    private Deque<Player> turn;
+    private List<Player> turn;
     private Card discoveredCard;
 
     private long serial;
@@ -37,6 +37,8 @@ public class Game implements Serializable {
         this.level = level;
         this.players = new ArrayList<>();
         this.activePlayers = new ArrayList<>();
+        this.abandonedPlayers = new ArrayList<>();
+        this.turn = new ArrayList<>();
 
         this.serial = 0;
     }
@@ -101,21 +103,19 @@ public class Game implements Serializable {
         return board;
     }
 
-    public Deque<Player> getTurn() {
+    public List<Player> getTurn() {
         return turn;
     }
 
     public void nextTurn() {
         if (!turn.isEmpty()) {
             turn.removeFirst();
-            updateSerial();
         }
     }
 
     public void resetTurn() {
         turn.clear();
         turn.addAll(activePlayers);
-        updateSerial();
     }
 
     public Card getDiscoveredCard() {
@@ -124,7 +124,6 @@ public class Game implements Serializable {
 
     public void setDiscoveredCard(Card discoveredCard) {
         this.discoveredCard = discoveredCard;
-        updateSerial();
     }
 
     public GameController getController() {
@@ -328,7 +327,10 @@ public class Game implements Serializable {
             }
         }
 
-        turn = activePlayers;
+        turn = new ArrayList<>();
+        turn.addAll(activePlayers);
+
+        turn.getFirst().setPlayerPhase(PlayerPhase.IDLE);
 
         discoveredCard = null;
     }

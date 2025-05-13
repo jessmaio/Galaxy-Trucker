@@ -224,7 +224,11 @@ public class GameController {
     }
 
     public void nextGamePhase() {
-        game.getPlayers().forEach((p) -> p.setPlayerPhase(null));
+        game.getPlayers().forEach((p) -> {
+            p.setPlayerPhase(null);
+            VirtualView view = p.getUser().getVirtualView();
+            view.getDispatcher().clearAll();
+        });
         switch (game.getPhase()) {
             case BEFORE_START -> {
                 game.setPhase(GamePhase.SHIP_BUILD);
@@ -297,15 +301,15 @@ public class GameController {
             }
             case ADVENTURE_IDLE -> {
                 game.setPhase(GamePhase.CARD_DISCOVERED);
-                Card card = game.getDiscoveredCard();
-                if (card != null) {
-                    card.discover(game);
-                }
                 game.resetTurn();
                 for (Player player : game.getPlayers()) {
                     player.setPlayerPhase(PlayerPhase.WAITING);
                 }
                 game.getPlayers().getFirst().setPlayerPhase(PlayerPhase.IDLE);
+                Card card = game.getDiscoveredCard();
+                if (card != null) {
+                    card.discover(game);
+                }
             }
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
@@ -337,11 +341,6 @@ public class GameController {
     }
 
     private void setPhaseHandlers() {
-        for (Player player : game.getPlayers()) {
-            VirtualView view = player.getUser().getVirtualView();
-            view.getDispatcher().clearAll();
-        }
-
         switch (game.getPhase()) {
             case SHIP_BUILD -> {
                 for (Player player : game.getPlayers()) {
@@ -351,7 +350,7 @@ public class GameController {
                                 if (index > 0 && index < game.getPiles().size()) {
                                     return new Message<>(ServerMessageType.PILE, game.getPiles().get(index).getCards().toArray(Card[]::new));
                                 }
-                                return null;
+                                return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
                             }, Integer.class, Card[].class);
 
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",

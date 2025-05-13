@@ -5,8 +5,9 @@ import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.components.Cabin;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class EpidemicCard extends Card {
     public EpidemicCard(String icon, GameLevel level) {
@@ -31,7 +32,7 @@ public class EpidemicCard extends Card {
         super.discover(game);
         for (Player p : getGame().getActivePlayers()) {
             List<Cabin> cabins = p.getController().getCabins();
-            List<Cabin> toRemove = new ArrayList<>(); // cabin che devono perdere crew
+            Set<Cabin> toRemove = new HashSet<>(); // cabin che devono perdere crew
 
             while (!cabins.isEmpty()) {
                 Cabin c1 = cabins.getFirst();
@@ -55,5 +56,6 @@ public class EpidemicCard extends Card {
                 }
             }
         }
+        game.getController().nextGamePhase();
     }
 }

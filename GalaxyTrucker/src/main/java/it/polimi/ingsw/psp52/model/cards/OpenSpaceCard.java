@@ -48,13 +48,14 @@ public class OpenSpaceCard extends Card {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
-        if (!getGame().getTurn().isEmpty()) {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
+        if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(p, "activate-components", this::activateEngines, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
@@ -96,6 +97,7 @@ public class OpenSpaceCard extends Card {
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 

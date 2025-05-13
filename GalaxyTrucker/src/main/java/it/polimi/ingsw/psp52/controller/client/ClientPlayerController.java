@@ -101,8 +101,13 @@ public class ClientPlayerController extends PlayerController {
                 }
             }
         }
-        if (actuallyRevokedResources.containsAll(revokedResources)) {
-            revokedResources.clear();
+        for (int i = 0; i < revokedResources.size(); i++) {
+            Resource resource = revokedResources.get(i);
+            if (actuallyRevokedResources.contains(resource)) {
+                actuallyRevokedResources.remove(resource);
+                revokedResources.remove(resource);
+                i--;
+            }
         }
         return true;
     }

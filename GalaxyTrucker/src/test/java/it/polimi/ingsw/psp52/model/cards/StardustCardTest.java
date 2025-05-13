@@ -4,10 +4,8 @@ import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.model.resources.Crew;
-import it.polimi.ingsw.psp52.model.resources.CrewType;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +48,6 @@ class StardustCardTest {
         }
 
         game.startBuilding();
-        game.startAdventure();
-        game.getTurn().addAll(game.getActivePlayers());
-
 
         // Posizionamento iniziale sulla board
         for (int i = 0; i < players.size(); i++) {
@@ -67,16 +62,20 @@ class StardustCardTest {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
         Player firstPlayer = game.getActivePlayers().getFirst();
-        Cabin cabin1 = new Cabin("iconCabin", connectors, "Standard", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
         //firstPlayer.getController().getCabins().add(cabin1);
         Player secondPlayer = game.getActivePlayers().get(1);
-        Cabin cabin2 = new Cabin("iconCabin", connectors, "Standard", 2);
+        Cabin cabin2 = new Cabin("iconCabin", connectors, 2);
         firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cabin2, true);
         //firstPlayer.getController().getCabins().add(cabin2);
-        Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin3 = new Cabin("iconCabin", connectors, 2);
         secondPlayer.getSpaceship().getTiles()[2][2].addComponent(secondPlayer.getSpaceship().getTiles(), cabin3, true);
         //secondPlayer.getController().getCabins().add(cabin3);
+
+        game.startAdventure();
+        game.getController().nextGamePhase();
+        game.getTurn().addAll(game.getActivePlayers());
     }
     @Test
     void testFunctionality() {
@@ -93,8 +92,8 @@ class StardustCardTest {
         stardustCard.discover(game);
         //TODO: adesso conta tutti i connettori come exposed anche quelli saldati insieme
         // dopo checkIntegrity cambierà i connettori collegati in exposed=false
-        int expected1 = 9;
-        int expected2 = 12; // salta 1 in più poiché passa da una cella in cui c'è Player2
+        int expected1 = 13;
+        int expected2 = 14; // salta 1 in più poiché passa da una cella in cui c'è Player2
         assertEquals( expected1, player1.getPosition());
         assertEquals( expected2, player2.getPosition());
 

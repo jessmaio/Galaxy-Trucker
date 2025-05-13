@@ -6,10 +6,10 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
-import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,7 +75,7 @@ class AbandonedShipCardTest {
        Player firstPlayer = game.getActivePlayers().getFirst();
        // ---Creazione Nave firstPlayer---
        // firstPlayer 2 cabine totali (1 centrale), 4 Human
-       Cabin cabin1 = new Cabin("iconCabin", connectors, "Standard", 2);
+       Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
        cabin1.addCrew(new Crew(CrewType.HUMAN),0);
        cabin1.addCrew(new Crew(CrewType.HUMAN),1);
        firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
@@ -139,7 +139,7 @@ class AbandonedShipCardTest {
         Player firstPlayer = game.getActivePlayers().getFirst();
         Player secondPlayer = game.getActivePlayers().get(1);
         // ---Creazione Nave secondPlayer--- (come prima x firstPlayer)
-        Cabin cabin1 = new Cabin("iconCabin", connectors, "Standard", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         cabin1.addCrew(new Crew(CrewType.HUMAN),0);
         cabin1.addCrew(new Crew(CrewType.HUMAN),1);
         secondPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);

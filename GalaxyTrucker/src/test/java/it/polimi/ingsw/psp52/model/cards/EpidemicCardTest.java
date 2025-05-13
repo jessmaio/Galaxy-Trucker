@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class EpidemicCardTest {
             user.setVirtualView(view);
             Player player = new Player(user);
             player.bindController(new PlayerController(player));
-
+            player.setPosition(i);
             Tile[][] tiles = createSpaceshipTiles();
             player.setSpaceship(new Spaceship(4, 5, tiles, "icon"));
 
@@ -48,6 +49,7 @@ class EpidemicCardTest {
         }
 
         game.startBuilding();
+        game.getController().nextGamePhase();
         game.startAdventure();
         game.getTurn().addAll(game.getActivePlayers());
 
@@ -83,8 +85,8 @@ class EpidemicCardTest {
         Tile[][] tiles = player.getSpaceship().getTiles();
 
         // Aggiungo due cabine collegate
-        Cabin cabin1 = new Cabin("cabinIcon1", new EnumMap<>(connectors), "Normal", 2);
-        Cabin cabin2 = new Cabin("cabinIcon2", new EnumMap<>(connectors), "Normal", 2);
+        Cabin cabin1 = new Cabin("cabinIcon1", new EnumMap<>(connectors), 2);
+        Cabin cabin2 = new Cabin("cabinIcon2", new EnumMap<>(connectors), 2);
 
         tiles[1][2].addComponent(tiles, cabin1, true);
         tiles[1][3].addComponent(tiles, cabin2, true);
@@ -102,7 +104,7 @@ class EpidemicCardTest {
         // --- Nuovo blocco: creo motore e cabina scollegata ---
 
         Engine engine = new Engine("engineIcon", new EnumMap<>(connectors), 2, 1);
-        Cabin safeCabin = new Cabin("safeCabinIcon", new EnumMap<>(connectors), "Normal", 2);
+        Cabin safeCabin = new Cabin("safeCabinIcon", new EnumMap<>(connectors), 2);
 
         tiles[2][4].addComponent(tiles, engine, true);  // motore in (2,4)
         tiles[2][5].addComponent(tiles, safeCabin, true);  // cabina sicura in (2,5)

@@ -37,8 +37,8 @@ class CrewTest {
         Spaceship spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
-        cabin1 = new Cabin("", null, "", 2);
-        cabin2 = new Cabin("", null, "", 2);
+        cabin1 = new Cabin("", null, 2);
+        cabin2 = new Cabin("", null, 2);
         boolean check1 = spaceship.getTiles()[0][0].addComponent(spaceship.getTiles(), cabin1, true);
         boolean check2 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cabin2, true);
         assertTrue(check1 && check2, "Cabins correctly added to the spaceship");

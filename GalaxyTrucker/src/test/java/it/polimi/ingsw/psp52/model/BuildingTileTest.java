@@ -61,10 +61,10 @@ class BuildingTileTest {
         assertTrue(tiles[1][1].addComponent(tiles, testComponent, true));
         assertAll(
                 () -> assertFalse(tiles[1][1].isPlaceable()),
-                () -> assertTrue(tiles[0][1].isPlaceable()),
-                () -> assertTrue(tiles[2][1].isPlaceable()),
-                () -> assertTrue(tiles[1][0].isPlaceable()),
-                () -> assertTrue(tiles[1][2].isPlaceable()),
+                () -> assertFalse(tiles[0][1].isPlaceable()),
+                () -> assertFalse(tiles[2][1].isPlaceable()),
+                () -> assertFalse(tiles[1][0].isPlaceable()),
+                () -> assertFalse(tiles[1][2].isPlaceable()),
                 () -> assertFalse(tiles[0][0].isPlaceable()),
                 () -> assertFalse(tiles[0][2].isPlaceable()),
                 () -> assertFalse(tiles[2][0].isPlaceable()),
@@ -77,8 +77,8 @@ class BuildingTileTest {
         assertTrue(tiles[0][0].addComponent(tiles, testComponent, true));
         assertAll(
                 () -> assertFalse(tiles[0][0].isPlaceable()),
-                () -> assertTrue(tiles[0][1].isPlaceable()),
-                () -> assertTrue(tiles[1][0].isPlaceable()),
+                () -> assertFalse(tiles[0][1].isPlaceable()),
+                () -> assertFalse(tiles[1][0].isPlaceable()),
                 () -> assertFalse(tiles[0][2].isPlaceable()),
                 () -> assertFalse(tiles[1][1].isPlaceable()),
                 () -> assertFalse(tiles[1][2].isPlaceable()),
@@ -92,8 +92,8 @@ class BuildingTileTest {
     void testAddComponentAfterAdd() {
         assertTrue(tiles[1][1].addComponent(tiles, testComponent, true));
         assertFalse(tiles[1][1].isPlaceable());
-        assertTrue(tiles[0][1].isPlaceable());
-        assertTrue(tiles[0][1].addComponent(tiles, testComponent2, false));
+        assertFalse(tiles[0][1].isPlaceable());
+        assertFalse(tiles[0][1].addComponent(tiles, testComponent2, false));
     }
 
     @Test
@@ -110,7 +110,7 @@ class BuildingTileTest {
     @Test
     void testCheckIntegrity() {
         assertTrue(tiles[1][1].addComponent(tiles, testComponent, true));
-        assertTrue(tiles[0][1].addComponent(tiles, testComponent2, false));
+        assertTrue(tiles[0][1].addComponent(tiles, testComponent2, true));
         tiles[1][1].checkIntegrity(tiles);
         tiles[0][1].checkIntegrity(tiles);
         assertFalse(tiles[1][1].isValid());

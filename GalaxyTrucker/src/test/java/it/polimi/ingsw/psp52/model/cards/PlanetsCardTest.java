@@ -11,6 +11,7 @@ import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,9 +82,6 @@ class PlanetsCardTest {
         planets.add(planet1);
 
         this.planetsCard = new PlanetsCard("planetsIcon", GameLevel.FIRST_FLIGHT, 2, planets);
-
-
-
     }
 
     private Tile[][] createSpaceshipTiles() {
@@ -106,12 +104,12 @@ class PlanetsCardTest {
 
         // Aggiungi CargoHold per entrambi i giocatori
         CargoHold cargo1 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
-        player1.getSpaceship().getTiles()[1][2].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
-        player1.getController().getCargoHolds().add(cargo1);
+        player1.getSpaceship().getTiles()[1][3].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
+        //player1.getController().getCargoHolds().add(cargo1);
 
         CargoHold cargo2 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
-        player2.getSpaceship().getTiles()[1][2].addComponent(player2.getSpaceship().getTiles(), cargo2, true);
-        player2.getController().getCargoHolds().add(cargo2);
+        player2.getSpaceship().getTiles()[1][3].addComponent(player2.getSpaceship().getTiles(), cargo2, true);
+        //player2.getController().getCargoHolds().add(cargo2);
 
         // Avvio carta
         game.getController().nextGamePhase();
@@ -120,17 +118,17 @@ class PlanetsCardTest {
         
         // Fai atterrare Player1 su planet0
         player1.getUser().getVirtualView().setUser(player1.getUser());
-        player1.getUser().getVirtualView().handleMessage(
+        Message<?> message = player1.getUser().getVirtualView().handleMessage(
                 new Message<>("card/planets/land", 0)
         );
         // Fai depositare la merce guadagnata nel CargoHold di Player1
-        player1.getUser().getVirtualView().handleMessage(
+        message = player1.getUser().getVirtualView().handleMessage(
                 new Message<>("card/planets/resources-transaction", new ResourceTransaction[]{
                         new ResourceTransaction(
                                 ResourcePlacement.GRANTED_BUFFER,
                                 ResourcePlacement.COMPONENT,
                                 0,     // Prima risorsa nel granted buffer
-                                1, 2,  // Coordinate CargoHold: row 1, col 2
+                                1, 3,  // Coordinate CargoHold: row 1, col 2
                                 0      // Slot 0 del CargoHold
                         )
                 })
@@ -139,23 +137,23 @@ class PlanetsCardTest {
 
         // Fai tentare a Player2 di atterrare su planet0 (che è già occupato)
         player2.getUser().getVirtualView().setUser(player2.getUser());
-        player2.getUser().getVirtualView().handleMessage(
+        message = player2.getUser().getVirtualView().handleMessage(
                 new Message<>("card/planets/land", 0)
         );
 
 
         // Fai atterrare Player2 su planet1
-        player2.getUser().getVirtualView().handleMessage(
+        message = player2.getUser().getVirtualView().handleMessage(
                 new Message<>("card/planets/land", 1)
         );
         // Fai depositare la merce guadagnata nel CargoHold di Player2
-        player2.getUser().getVirtualView().handleMessage(
+        message = player2.getUser().getVirtualView().handleMessage(
                 new Message<>("card/planets/resources-transaction", new ResourceTransaction[]{
                         new ResourceTransaction(
                                 ResourcePlacement.GRANTED_BUFFER,
                                 ResourcePlacement.COMPONENT,
                                 0,     // Prima risorsa nel granted buffer
-                                1, 2,  // Coordinate CargoHold: row 1, col 2
+                                1, 3,  // Coordinate CargoHold: row 1, col 2
                                 0      // Slot 0 del CargoHold
                         )
                 })
@@ -165,7 +163,9 @@ class PlanetsCardTest {
         // Asserzioni
 
         assertNotEquals(initialPosition1, player1.getPosition(), "Player1 deve essersi mosso (cambiato posizione).");
+        assertEquals(1, player1.getPosition(), "Player1 deve essersi mosso (cambiato posizione).");
         assertNotEquals(initialPosition2, player2.getPosition(), "Player2 deve essersi mosso (cambiato posizione).");
+        assertEquals(17, player2.getPosition(), "Player2 deve essersi mosso (cambiato posizione).");
 
         assertTrue(player1.getPosition() < initialPosition1 || player1.getPosition() > initialPosition1,
                 "Player1 deve essersi mosso indietro oppure aver fatto wrap-around.");

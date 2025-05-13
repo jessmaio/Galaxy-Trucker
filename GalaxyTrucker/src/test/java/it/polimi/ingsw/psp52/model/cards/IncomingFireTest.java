@@ -48,14 +48,14 @@ class IncomingFireTest {
         }
 
         Cannon cannon = new Cannon("", null, 1f, 0);
-        Cabin cabin1 = new Cabin("", null, "",2);
-        Cabin cabin2 = new Cabin("", null, "",2);
+        Cabin cabin1 = new Cabin("", null, 2);
+        Cabin cabin2 = new Cabin("", null, 2);
         BatteryUnit batteryUnit = new BatteryUnit("", null, 3);
         Set<Direction> shieldDirections = new HashSet<>();
         shieldDirections.add(Direction.UP);
         shieldDirections.add(Direction.LEFT);
         Shield shield = new Shield("", null, shieldDirections, 1);
-        CargoHold cargoHold = new CargoHold("", connectors, "", 3);
+        CargoHold cargoHold = new CargoHold("", connectors, "Standard", 3);
         Engine engine = new Engine("", null, 2,0);
         boolean check1 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cannon, true);
         boolean check2 = spaceship.getTiles()[1][1].addComponent(spaceship.getTiles(), cabin1, true);
@@ -125,7 +125,7 @@ class IncomingFireTest {
         incomingFire = new IncomingFire(IncomingFireType.METEOR_BIG, Direction.UP);
         incomingFire.setFile(1);
         incomingFire.fire(player, GameLevel.FIRST_FLIGHT);
-        assertNull(spaceship.getTiles()[0][1].getComponent());
+        assertNotNull(spaceship.getTiles()[0][1].getComponent());
     }
     @Test
     void noCannon() {

@@ -14,6 +14,7 @@ import it.polimi.ingsw.psp52.model.resources.GoodType;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -103,9 +104,9 @@ class AbandonedStationCardTest {
         int initialPosition3 = player3.getPosition();
 
         // CargoHold per tutti
-        CargoHold cargo1 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 3);
-        CargoHold cargo2 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 3);
-        CargoHold cargo3 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 3);
+        CargoHold cargo1 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Standard", 3);
+        CargoHold cargo2 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Standard", 3);
+        CargoHold cargo3 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Standard", 3);
 
         player1.getSpaceship().getTiles()[1][2].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
         player1.getController().getCargoHolds().add(cargo1);
@@ -118,7 +119,7 @@ class AbandonedStationCardTest {
 
         // Aggiunta cabine:
         //Player1: 4 membri equipaggio
-        Cabin cabin1 = new Cabin("cabinIcon", new EnumMap<>(connectors), "Normal", 2);
+        Cabin cabin1 = new Cabin("cabinIcon", new EnumMap<>(connectors), 2);
         cabin1.addCanHouse(CrewType.HUMAN);
         cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
         cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
@@ -127,7 +128,7 @@ class AbandonedStationCardTest {
 
 
         // Player3: 4 membri equipaggio
-        Cabin cabin4 = new Cabin("cabinIcon", new EnumMap<>(connectors), "Normal", 2);
+        Cabin cabin4 = new Cabin("cabinIcon", new EnumMap<>(connectors), 2);
         cabin4.addCanHouse(CrewType.HUMAN);
         cabin4.addCrew(new Crew(CrewType.HUMAN), 0);
         cabin4.addCrew(new Crew(CrewType.HUMAN), 1);

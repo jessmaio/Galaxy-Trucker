@@ -88,8 +88,9 @@ public class SmugglersCard extends Card {
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        p.setPlayerPhase(PlayerPhase.CHOOSING);
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -130,6 +131,7 @@ public class SmugglersCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -167,6 +169,7 @@ public class SmugglersCard extends Card {
                     this::resourcesTransactionGoods,
                     ResourceTransaction[].class,
                     Void.class);
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {
@@ -178,6 +181,7 @@ public class SmugglersCard extends Card {
                         this::resourcesTransactionGoods,
                         ResourceTransaction[].class,
                         Void.class);
+                getGame().updateSerial();
                 return new Message<>(ServerMessageType.ACK, null);
             }
             getGame().nextTurn();

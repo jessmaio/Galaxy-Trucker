@@ -28,7 +28,7 @@ public class TileDrawer implements Drawer {
         }
         switch (tile) {
             case BuildingTile b -> {
-                if (b.isPlaceable()) {
+                if (b.isPlaceable() && highlight) {
                     ConsoleUtils.saveCursorPosition();
                     ConsoleUtils.saveColor();
                     for (int i = 0; i < 3; i++) {
@@ -39,7 +39,7 @@ public class TileDrawer implements Drawer {
                     ConsoleUtils.restoreCursorPosition();
                     ConsoleUtils.restoreColor();
                 }
-                else if (b.getComponent() == null) {
+                else if (b.getComponent() == null && highlight) {
                     ConsoleUtils.saveCursorPosition();
                     ConsoleUtils.saveColor();
                     for (int i = 0; i < 3; i++) {
@@ -50,7 +50,7 @@ public class TileDrawer implements Drawer {
                     ConsoleUtils.restoreCursorPosition();
                     ConsoleUtils.restoreColor();
                 }
-                else {
+                else if (b.getComponent() != null) {
                     ComponentDrawer drawer = ComponentDrawerFactory.factory(b.getComponent());
                     if (b.isValid()) {
                         drawer.draw(baseRow, baseCol);

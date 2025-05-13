@@ -25,11 +25,11 @@ public class Connector implements Serializable {
     }
 
     public boolean isExposed() {
-        return exposed;
+        return exposed || type == ConnectorType.NONE;
     }
 
     public void setExposed(boolean exposed) {
-        this.exposed = exposed;
+        this.exposed = exposed || type == ConnectorType.NONE;
     }
 
     public boolean matches(Connector other) {

@@ -69,6 +69,7 @@ public class PlanetsCard extends Card {
         else {
             getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.LANDING);
             registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, Void.class);
+            getGame().updateSerial();
         }
     }
 
@@ -78,11 +79,11 @@ public class PlanetsCard extends Card {
         }
         Player p = virtualView.getUser().getPlayer();
         if (choice < -1 || choice >= planets.size()) {
-            return new Message<>(ServerMessageType.ERROR, "Invalid planet choice");
+            return new Message<>(ServerMessageType.ERROR, "Invalid planet choice", null);
         }
         if (choice != -1) {
             if(planets.get(choice).isOccupied()){
-                return new Message<>(ServerMessageType.ERROR, "Planet already occupied");
+                return new Message<>(ServerMessageType.ERROR, "Planet already occupied", null);
             }
             p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             planets.get(choice).setOccupied(true);
@@ -95,6 +96,7 @@ public class PlanetsCard extends Card {
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class);
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {

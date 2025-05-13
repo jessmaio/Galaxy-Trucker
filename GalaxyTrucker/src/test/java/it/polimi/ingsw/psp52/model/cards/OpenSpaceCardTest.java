@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
@@ -77,7 +78,7 @@ class OpenSpaceCardTest {
 
         // Aggiunta cabina iniziale con alieno marrone per ogni spaceship
         for (Player p : game.getActivePlayers()) {
-            Cabin cabin = new Cabin("iconCabin", connectors, "Normal", 2);
+            Cabin cabin = new Cabin("iconCabin", connectors, 2);
             p.getSpaceship().getTiles()[1][3].addComponent(p.getSpaceship().getTiles(), cabin, true);
             cabin.addCanHouse(CrewType.BROWN_ALIEN);
             cabin.addCrew(new Crew(CrewType.BROWN_ALIEN), 0);
@@ -135,12 +136,12 @@ class OpenSpaceCardTest {
 
 // FAI ATTIVARE MOTORE AL PRIMO PLAYER
         playerWithBattery.getUser().getVirtualView().setUser(playerWithBattery.getUser());
-        playerWithBattery.getUser().getVirtualView().handleMessage(
-                new Message<>("card/open-space/activate-engines", new ComponentChoice[]{new ComponentChoice(2, 3)})
+        Message<?> response = playerWithBattery.getUser().getVirtualView().handleMessage(
+                new Message<>("card/open-space/activate-components", new ComponentChoice[]{new ComponentChoice(2, 3)})
         );
 
 // FAI FARE LA RESOURCE TRANSACTION DEL PRIMO PLAYER (prima sposta batteria dalla BatteryUnit al revoked buffer)
-        playerWithBattery.getUser().getVirtualView().handleMessage(
+        response = playerWithBattery.getUser().getVirtualView().handleMessage(
                 new Message<>("card/open-space/resources-transaction", new ResourceTransaction[]{
                         new ResourceTransaction(
                                 ResourcePlacement.COMPONENT,         // FROM: da COMPONENT
@@ -156,13 +157,13 @@ class OpenSpaceCardTest {
 
 // FAI ATTIVARE MOTORE AL SECONDO PLAYER
         playerNoBattery.getUser().getVirtualView().setUser(playerNoBattery.getUser());
-        playerNoBattery.getUser().getVirtualView().handleMessage(
-                new Message<>("card/open-space/activate-engines", new ComponentChoice[]{new ComponentChoice(2, 3)})
+        response = playerNoBattery.getUser().getVirtualView().handleMessage(
+                new Message<>("card/open-space/activate-components", new ComponentChoice[]{new ComponentChoice(2, 3)})
         );
 
         // FAI FARE UNA NUOVA ATTIVAZIONE (null) AL PLAYER 1
-        playerNoBattery.getUser().getVirtualView().handleMessage(
-                new Message<>("card/open-space/activate-engines", new ComponentChoice[0])
+        response = playerNoBattery.getUser().getVirtualView().handleMessage(
+                new Message<>("card/open-space/activate-components", new ComponentChoice[0])
         );
 
         // --- Asserzioni finali ---

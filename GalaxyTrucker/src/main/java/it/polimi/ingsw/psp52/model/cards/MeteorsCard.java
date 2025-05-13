@@ -67,6 +67,7 @@ public class MeteorsCard extends Card {
         }
         getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
         registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().updateSerial();
     }
 
     private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
@@ -75,19 +76,6 @@ public class MeteorsCard extends Card {
         for (int i = 0; i < diceValues.length; i++) {
             diceValues[i] = p.getController().throwDice();
         }
-        meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
-        if (!getGame().getTurn().isEmpty()) {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-components",
-                    this::activateComponents,
-                    ComponentChoice[].class,
-                    Void.class);
-        }
-        return new Message<>(ServerMessageType.DICE, diceValues);
-    }
-
-    private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         if (meteorsThrown >= meteors.size()) {
             // No more meteors to throw Exception
             getGame().getController().nextGamePhase();
@@ -97,7 +85,7 @@ public class MeteorsCard extends Card {
 
         getGame().resetTurn();
         startActivation();
-        return new Message<>(ServerMessageType.ACK, null);
+        return new Message<>(ServerMessageType.ACK, diceValues);
     }
 
     private void startActivation() {
@@ -107,15 +95,16 @@ public class MeteorsCard extends Card {
         }
         Player current = getGame().getTurn().getFirst();
         current.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
+        current.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(current,
                 "activate-components",
                 this::activateComponents,
                 ComponentChoice[].class,
-                String.class);
-
+                Void.class);
+        getGame().updateSerial();
     }
 
-    private Message<String> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
+    private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (componentsChosen == null) {
@@ -141,7 +130,7 @@ public class MeteorsCard extends Card {
                 totalCharge += ((Shield) component).getRequiredCharge();
             }
             else{
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield");
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield", null);
             }
         }
         if (totalCharge == 0) {
@@ -165,6 +154,7 @@ public class MeteorsCard extends Card {
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 

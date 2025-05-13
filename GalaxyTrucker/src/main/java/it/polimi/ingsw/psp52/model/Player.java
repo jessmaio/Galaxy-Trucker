@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.resources.Resource;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 public class Player implements Serializable {
     private final User user;
@@ -117,7 +118,12 @@ public class Player implements Serializable {
     }
 
     public Spaceship getSpaceship() {
-        return spaceships.getFirst();
+        try {
+            return spaceships.getFirst();
+        }
+        catch (NoSuchElementException e) {
+            return null;
+        }
     }
 
     public List<Spaceship> getSpaceshipPieces() {

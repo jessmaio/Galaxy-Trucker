@@ -12,8 +12,8 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,6 @@ class CombatZoneCardTest {
             new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
     );
     CombatZoneCard combatZoneCard1 = new CombatZoneCard("CombatZoneIcon", GameLevel.FIRST_FLIGHT, 1, 2, fires1);
-    CombatZoneCard combatZoneCard2 = new CombatZoneCard("CombatZoneIcon", GameLevel.TWO, 4, 3, fires2);
     EnumMap<Direction, Connector> connectors;
     Set<Direction> shieldedDirections;
 
@@ -88,11 +87,11 @@ class CombatZoneCardTest {
 
         // ---Spaceships creation---
         // Components creation
-        Cabin cabin0 = new Cabin("cabinIcon", connectors, "std", 2);
-        Cabin cabin1 = new Cabin("cabinIcon", connectors, "std", 2);
+        Cabin cabin0 = new Cabin("cabinIcon", connectors, 2);
+        Cabin cabin1 = new Cabin("cabinIcon", connectors, 2);
         Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
         Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
-        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "std", 3);
+        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "Standard", 3);
         CargoHold cargo1 = new CargoHold("cargoIcon", connectors, "Special", 2);
         BatteryUnit batteryUnit0 = new BatteryUnit("batteryIcon", connectors, 3);
         BatteryUnit batteryUnit1 = new BatteryUnit("batteryIcon", connectors, 3);
@@ -201,7 +200,7 @@ class CombatZoneCardTest {
         // Handle Player 2 Engines activation choice:
         String ack = combatZoneCard1.getCardActionBaseName();
         p2.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-engines", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(3,3)
                 })
         );
@@ -260,7 +259,7 @@ class CombatZoneCardTest {
         // Handle Player 2 Engines activation choice:
         String ack = combatZoneCard1.getCardActionBaseName();
         p2.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-engines", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(3,3)
                 })
         );
@@ -290,7 +289,7 @@ class CombatZoneCardTest {
         // FirePower Criterion -> Both Players activate Double Cannons
         // Handle Player 1 Cannons activation choice:
         p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-cannons", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(1,3)
                 })
         );
@@ -304,7 +303,7 @@ class CombatZoneCardTest {
         );
         // Handle Player 2 Cannons activation choice:
         p2.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-cannons", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(1,3)
                 })
         );
@@ -320,7 +319,7 @@ class CombatZoneCardTest {
         // ---I incomingFire---
         // Handle Player 1 throw dice:
         Message<?> dice1 = p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "throw-dice", new Object())
+                new Message<>(ack + "throw-dice", null)
         );
         int file1 = Arrays.stream((Integer[]) dice1.getBody()).mapToInt(Integer::intValue).sum();
         int recordedFile1 = combatZoneCard1.getIncomingFire().getFirst().getFile();
@@ -328,7 +327,7 @@ class CombatZoneCardTest {
 
         // Handle Player 1 Shield activation choice I incomingFire:
         p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-shields", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(2,4)
                 })
         );
@@ -349,7 +348,7 @@ class CombatZoneCardTest {
 
         // Handle Player 1 Shield activation choice for II incomingFire::
         p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-shields", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(2,4)
                 })
         );

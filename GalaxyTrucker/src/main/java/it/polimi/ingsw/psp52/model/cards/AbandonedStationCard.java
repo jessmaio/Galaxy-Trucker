@@ -63,6 +63,7 @@ public class AbandonedStationCard extends Card {
         if (!getGame().getTurn().isEmpty()) {
             getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.CHOOSING);
             registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
+            getGame().updateSerial();
         }
         else {
             getGame().getController().nextGamePhase();
@@ -91,6 +92,7 @@ public class AbandonedStationCard extends Card {
                     ResourceTransaction[].class,
                     Void.class
             );
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {

@@ -11,6 +11,7 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -95,11 +96,12 @@ class SmugglersCardTest {
             BatteryUnit batteryUnit = new BatteryUnit("batteryIcon", new EnumMap<>(connectors), 2);
             batteryUnit.addBattery(new Battery(), 0);
             batteryUnit.addBattery(new Battery(), 1);
-            tiles[1][2].addComponent(tiles, batteryUnit, true);
+            tiles[3][2].addComponent(tiles, batteryUnit, true);
 
             // CargoHold Special per tutti
             CargoHold cargoHold = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Special", 4);
-            tiles[1][3].addComponent(tiles, cargoHold, true);
+            tiles[3][3].addComponent(tiles, cargoHold, true);
+            tiles[3][4].addComponent(tiles, new Cabin("", connectors, 2), true);
 
             if (i == 0) {
                 // Primo player: 2 rossi + 1 blu
@@ -149,23 +151,23 @@ class SmugglersCardTest {
 
 
         player1.getUser().getVirtualView().setUser(player1.getUser());
-        player1.getUser().getVirtualView().handleMessage(
-                new Message<>("card/smugglers/activate-cannons", new ComponentChoice[0])
+        Message<?> response = player1.getUser().getVirtualView().handleMessage(
+                new Message<>("card/smugglers/activate-components", new ComponentChoice[0])
         );
 
-        player1.getUser().getVirtualView().handleMessage(
+        response = player1.getUser().getVirtualView().handleMessage(
                 new Message<>("card/smugglers/resources-transaction", new ResourceTransaction[]{
                         new ResourceTransaction(
                                 ResourcePlacement.COMPONENT,         // FROM: da COMPONENT
                                 ResourcePlacement.REVOKED_BUFFER,    // TO: a REVOKED_BUFFER
                                 0,
-                                1, 3, 0                              // Coordinate CargoHold (row=1, col=3)
+                                3, 3, 0                              // Coordinate CargoHold (row=1, col=3)
                         ),
                         new ResourceTransaction(
                                 ResourcePlacement.COMPONENT,
                                 ResourcePlacement.REVOKED_BUFFER,
                                 0,
-                                1, 3, 1
+                                3, 3, 1
                         )
                 })
         );
@@ -173,24 +175,24 @@ class SmugglersCardTest {
 
         //Player2: non attiva cannoni
         player2.getUser().getVirtualView().setUser(player2.getUser());
-        player2.getUser().getVirtualView().handleMessage(
-                new Message<>("card/smugglers/activate-cannons", new ComponentChoice[0])
+        response = player2.getUser().getVirtualView().handleMessage(
+                new Message<>("card/smugglers/activate-components", new ComponentChoice[0])
         );
 
 
-        player2.getUser().getVirtualView().handleMessage(
+        response = player2.getUser().getVirtualView().handleMessage(
                 new Message<>("card/smugglers/resources-transaction", new ResourceTransaction[]{
                         new ResourceTransaction(
                                 ResourcePlacement.COMPONENT,
                                 ResourcePlacement.REVOKED_BUFFER,
                                 0,
-                                1, 3, 0
+                                3, 3, 0
                         ),
                         new ResourceTransaction(
                                 ResourcePlacement.COMPONENT,
                                 ResourcePlacement.REVOKED_BUFFER,
                                 0,
-                                1, 3, 1
+                                3, 3, 1
                         )
                 })
         );
@@ -198,41 +200,41 @@ class SmugglersCardTest {
 
         // Player3: attiva cannoncino da 2.0
         player3.getUser().getVirtualView().setUser(player3.getUser());
-        player3.getUser().getVirtualView().handleMessage(
-                new Message<>("card/smugglers/activate-cannons", new ComponentChoice[]{new ComponentChoice(2, 3)})
+        response = player3.getUser().getVirtualView().handleMessage(
+                new Message<>("card/smugglers/activate-components", new ComponentChoice[]{new ComponentChoice(2, 3)})
         );
-        player3.getUser().getVirtualView().handleMessage(
+        response = player3.getUser().getVirtualView().handleMessage(
                 new Message<>("card/smugglers/resources-transaction", new ResourceTransaction[]{
-                        new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.REVOKED_BUFFER, 0, 1, 2, 0)
+                        new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.REVOKED_BUFFER, 0, 3, 2, 0)
                 })
         );
 
         // Player4: attiva cannon 2.0 + cannon 1.0
         player4.getUser().getVirtualView().setUser(player4.getUser());
-        player4.getUser().getVirtualView().handleMessage(
-                new Message<>("card/smugglers/activate-cannons", new ComponentChoice[]{
+        response = player4.getUser().getVirtualView().handleMessage(
+                new Message<>("card/smugglers/activate-components", new ComponentChoice[]{
                         new ComponentChoice(2, 2),
                         new ComponentChoice(2, 3)
                 })
         );
-        player4.getUser().getVirtualView().handleMessage(
+        response = player4.getUser().getVirtualView().handleMessage(
                 new Message<>("card/smugglers/resources-transaction", new ResourceTransaction[]{
-                        new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.REVOKED_BUFFER, 0, 1, 2, 0)
+                        new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.REVOKED_BUFFER, 0, 3, 2, 0)
                 })
         );
 
-        player4.getUser().getVirtualView().handleMessage(
+        response = player4.getUser().getVirtualView().handleMessage(
                 new Message<>("card/smugglers/resources-transaction", new ResourceTransaction[]{
-                        new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT, 0, 1, 3, 0)
+                        new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT, 0, 3, 3, 0)
                 })
         );
 
 
         // --- Asserzioni finali ---
-        CargoHold cargo1 = (CargoHold) player1.getSpaceship().getTiles()[1][3].getComponent();
-        CargoHold cargo2 = (CargoHold) player2.getSpaceship().getTiles()[1][3].getComponent();
-        CargoHold cargo3 = (CargoHold) player3.getSpaceship().getTiles()[1][3].getComponent();
-        CargoHold cargo4 = (CargoHold) player4.getSpaceship().getTiles()[1][3].getComponent();
+        CargoHold cargo1 = (CargoHold) player1.getSpaceship().getTiles()[3][3].getComponent();
+        CargoHold cargo2 = (CargoHold) player2.getSpaceship().getTiles()[3][3].getComponent();
+        CargoHold cargo3 = (CargoHold) player3.getSpaceship().getTiles()[3][3].getComponent();
+        CargoHold cargo4 = (CargoHold) player4.getSpaceship().getTiles()[3][3].getComponent();
 
         // Player1 deve avere solo 1 merce (perde le 2 rosse)
         assertEquals(1, cargo1.getGoods().size(), "Player1 deve avere 1 merce rimasta.");

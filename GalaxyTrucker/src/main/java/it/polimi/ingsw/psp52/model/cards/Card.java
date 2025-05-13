@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.util.function.BiFunction;
 
 public abstract class Card implements Serializable {
-    private transient String cardActionBaseName;
+    private String cardActionBaseName;
 
     private final String name;
     private final String icon;

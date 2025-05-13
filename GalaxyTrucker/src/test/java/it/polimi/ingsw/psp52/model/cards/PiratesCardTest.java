@@ -9,6 +9,7 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -89,8 +90,8 @@ class PiratesCardTest {
             BatteryUnit batteryUnit = new BatteryUnit("batteryIcon", new EnumMap<>(connectors), 2);
             batteryUnit.addBattery(new Battery(), 0);
             batteryUnit.addBattery(new Battery(), 1);
-            tiles[1][2].addComponent(tiles, batteryUnit, true);
-
+            tiles[1][4].addComponent(tiles, batteryUnit, true);
+            tiles[2][4].addComponent(tiles, new Cabin("", connectors, 2), true);
             if (i == 0) {
                 // Primo player: cannoni da 1.0
                 Cannon cannon = new Cannon("cannon1Icon", new EnumMap<>(connectors), 1.0f, 0);
@@ -136,18 +137,18 @@ class PiratesCardTest {
         // Player1 combatte con cannon da 1 che non basta
         player1.getUser().getVirtualView().setUser(player1.getUser());
         player1.getUser().getVirtualView().handleMessage(
-                new Message<>("card/pirates/activate-cannons", new ComponentChoice[]{new ComponentChoice(2, 3)})
+                new Message<>("card/pirates/activate-components", new ComponentChoice[]{new ComponentChoice(2, 3)})
         );
 
         // Player1 tira i dadi per subire l'attacco
-        Message<?>response = player1.getUser().getVirtualView().handleMessage(
-                new Message<>("card/pirates/throw-dice", new Object())
+        Message<?> response = player1.getUser().getVirtualView().handleMessage(
+                new Message<>("card/pirates/throw-dice", null)
         );
 
 
         // Player1 decide di non attivare scudi
         player1.getUser().getVirtualView().handleMessage(
-                new Message<>("card/pirates/activate-shields", new ComponentChoice[0]) // Nessun scudo attivato
+                new Message<>("card/pirates/activate-components", new ComponentChoice[0]) // Nessun scudo attivato
         );
 
 
@@ -160,30 +161,30 @@ class PiratesCardTest {
         Tile[][] tilesPlayer1 = spaceship.getTiles();
         Direction direction = Direction.UP;
 
-        boolean colpoDentroLaNave = true;
+        boolean shipHit = true;
         if (direction == Direction.UP || direction == Direction.DOWN) {
             if (file < 5 || file > 9) {
-                colpoDentroLaNave = false;
+                shipHit = false;
             } else {
                 file = file - spaceship.getStartingCol();
             }
         } else if (direction == Direction.LEFT || direction == Direction.RIGHT) {
             if (file < 5 || file > 9) {
-                colpoDentroLaNave = false;
+                shipHit = false;
             } else {
                 file = file - spaceship.getStartingRow();
             }
         }
 
-        long componentiRimasti = Arrays.stream(tilesPlayer1)
+        long remainingComponents = Arrays.stream(tilesPlayer1)
                 .flatMap(Arrays::stream)
                 .filter(tile -> tile.getComponent() != null)
                 .count();
 
-        if (colpoDentroLaNave) {
-            assertEquals(6, componentiRimasti, "Doveva essere distrutto un componente");
+        if (shipHit) {
+            assertEquals(7, remainingComponents, "Doveva essere distrutto un componente");
         } else {
-            assertEquals(7, componentiRimasti, "Non doveva essere distrutto nessun componente");
+            assertEquals(8, remainingComponents, "Non doveva essere distrutto nessun componente");
         }
 
 
@@ -192,7 +193,7 @@ class PiratesCardTest {
         // Player2 combatte con cannon da 2.0 (vittoria)
         player2.getUser().getVirtualView().setUser(player2.getUser());
         player2.getUser().getVirtualView().handleMessage(
-                new Message<>("card/pirates/activate-cannons", new ComponentChoice[]{new ComponentChoice(2, 3)})
+                new Message<>("card/pirates/activate-components", new ComponentChoice[]{new ComponentChoice(2, 3)})
         );
         player2.getUser().getVirtualView().handleMessage(
                 new Message<>("card/pirates/resources-transaction", new ResourceTransaction[]{

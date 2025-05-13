@@ -110,7 +110,6 @@ public class CombatZoneCard extends Card {
                 }
             }
             case 2 -> startEngineActivation();
-
             case 3 -> {
                 switch (getLevel()) {
                     case FIRST_FLIGHT, ONE -> startCannonActivation();
@@ -118,6 +117,7 @@ public class CombatZoneCard extends Card {
                 }
             }
         }
+        getGame().updateSerial();
     }
 
     private void crewCriterion() {
@@ -140,9 +140,7 @@ public class CombatZoneCard extends Card {
                     getGame().resetTurn();
                     newTurnStart();
                 }
-                case TWO -> {
-                    fireShots(target);
-                }
+                case TWO -> fireShots(target);
             }
         }
     }
@@ -203,8 +201,9 @@ public class CombatZoneCard extends Card {
             return;
         }
         Player current = getGame().getTurn().getFirst();
-        p.setPlayerPhase(PlayerPhase.ACTIVATING);
-        registerAction(current, "activate-components", this::activateEngines, ComponentChoice[].class, String.class);
+        current.setPlayerPhase(PlayerPhase.ACTIVATING);
+        registerAction(current, "activate-components", this::activateEngines, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private void startCannonActivation(){
@@ -214,7 +213,8 @@ public class CombatZoneCard extends Card {
         }
         Player current = getGame().getTurn().getFirst();
         current.setPlayerPhase(PlayerPhase.ACTIVATING);
-        registerAction(current, "activate-components", this::activateCannons, ComponentChoice[].class, String.class);
+        registerAction(current, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private void removeFlightDays(Game game, Player p) {
@@ -236,6 +236,7 @@ public class CombatZoneCard extends Card {
                     this::resourcesTransactionRevoked,
                     ResourceTransaction[].class,
                     Void.class);
+            getGame().updateSerial();
         }
     }
 
@@ -295,6 +296,7 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -358,6 +360,7 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionEngines,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -386,6 +389,7 @@ public class CombatZoneCard extends Card {
         shotsFired = 0;
         p.setPlayerPhase(PlayerPhase.THROWING);
         registerAction(p, "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().updateSerial();
     }
 
     private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
@@ -404,6 +408,7 @@ public class CombatZoneCard extends Card {
                     ComponentChoice[].class,
                     Void.class);
         }
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.DICE, diceValues);
     }
 
@@ -446,10 +451,11 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionShields,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<String> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = getGame().getTurn().getFirst();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -477,6 +483,7 @@ public class CombatZoneCard extends Card {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
                 registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().updateSerial();
             }
         }
         else {

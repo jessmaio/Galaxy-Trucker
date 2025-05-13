@@ -26,10 +26,12 @@ public class StardustCard extends Card {
 
     @Override
     public void discover(Game game) {
+        super.discover(game);
         for (int i = game.getActivePlayers().size() - 1; i >= 0; i--) {
             Player p = game.getActivePlayers().get(i);
             int flightDays = p.getController().countExposedConnectors();
             game.changePosition(p, -flightDays);
         }
+        game.getController().nextGamePhase();
     }
 }

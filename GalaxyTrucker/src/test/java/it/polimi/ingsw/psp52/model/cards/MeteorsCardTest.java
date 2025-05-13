@@ -9,8 +9,8 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -79,11 +79,11 @@ class MeteorsCardTest {
 
         // ---Spaceships creation---
         // Components creation
-        Cabin cabin0 = new Cabin("cabinIcon", connectors, "std", 2);
-        Cabin cabin1 = new Cabin("cabinIcon", connectors, "std", 2);
+        Cabin cabin0 = new Cabin("cabinIcon", connectors, 2);
+        Cabin cabin1 = new Cabin("cabinIcon", connectors, 2);
         Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
         Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
-        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "std", 3);
+        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "Standard", 3);
         CargoHold cargo1 = new CargoHold("cargoIcon", connectors, "Special", 2);
         BatteryUnit batteryUnit0 = new BatteryUnit("batteryIcon", connectors, 3);
         BatteryUnit batteryUnit1 = new BatteryUnit("batteryIcon", connectors, 3);
@@ -143,7 +143,7 @@ class MeteorsCardTest {
         //---I Meteor--- (Direction UP)
         // First player has to throw the dice
         Message<Integer[]> dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "throw-dice", new Object())
+                new Message<>(ack + "throw-dice", null)
         );
         int diceResult1 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
         // Check dice result and Meteors fire line match
@@ -187,7 +187,7 @@ class MeteorsCardTest {
         // Components are de-activated for next Meteor
         //---II Meteor--- (Direction LEFT)
         dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "throw-dice", new Object())
+                new Message<>(ack + "throw-dice", null)
         );
         int diceResult2 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
         assertEquals(meteorsCard.getMeteors().get(1).getFile(), diceResult2);
@@ -212,7 +212,7 @@ class MeteorsCardTest {
         );
         //---III Meteor--- (Direction RIGHT)
         dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "throw-dice", new Object())
+                new Message<>(ack + "throw-dice", null)
         );
         int diceResult3 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
         assertEquals(meteorsCard.getMeteors().get(2).getFile(), diceResult3);

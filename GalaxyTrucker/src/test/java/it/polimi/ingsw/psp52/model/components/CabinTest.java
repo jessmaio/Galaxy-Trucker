@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.model.components;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CabinVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.model.Direction;
+import it.polimi.ingsw.psp52.model.PlayerColor;
 import it.polimi.ingsw.psp52.model.resources.Crew;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 import org.junit.jupiter.api.Test;
@@ -16,45 +17,45 @@ class CabinTest {
 
     @Test
     void testGetHousingSpace() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertEquals(2, cabin.getHousingSpace());
     }
 
     @Test
     void testIsCentral_True() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Central", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), PlayerColor.BLUE, 2);
         assertTrue(cabin.isCentral());
     }
 
     @Test
     void testIsCentral_False() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertFalse(cabin.isCentral());
     }
 
     @Test
     void testCanHouse_Human() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertTrue(cabin.canHouse().contains(CrewType.HUMAN));
     }
 
     @Test
     void testAddCanHouse_SuccessNotCentral() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertTrue(cabin.addCanHouse(CrewType.PURPLE_ALIEN));
         assertTrue(cabin.canHouse().contains(CrewType.PURPLE_ALIEN));
     }
 
     @Test
     void testAddCanHouse_FailsCentralCabin() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Central", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), PlayerColor.BLUE, 2);
         assertFalse(cabin.addCanHouse(CrewType.BROWN_ALIEN));
         assertFalse(cabin.canHouse().contains(CrewType.BROWN_ALIEN));
     }
 
     @Test
     void testAddCrew_Success() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         Crew crew = new Crew(CrewType.HUMAN);
         assertTrue(cabin.addCrew(crew, 0));
         List<Crew> crewList = cabin.getCrew();
@@ -64,7 +65,7 @@ class CabinTest {
 
     @Test
     void testAddCrew_OccupiedIndex() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 1);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 1);
         cabin.addCrew(new Crew(CrewType.HUMAN), 0);
         assertFalse(cabin.addCrew(new Crew(CrewType.HUMAN), 0));
     }
@@ -72,14 +73,14 @@ class CabinTest {
 
     @Test
     void testAddCrew_NotAllowedType() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         Crew crew = new Crew(CrewType.PURPLE_ALIEN);
         assertFalse(cabin.addCrew(crew, 0));
     }
 
     @Test
     void testRemoveCrew_ValidIndex() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         Crew crew = new Crew(CrewType.HUMAN);
         cabin.addCrew(crew, 0);
 
@@ -90,27 +91,27 @@ class CabinTest {
 
     @Test
     void testRemoveCrew_InvalidIndex() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertNull(cabin.removeCrew(-1));
         assertNull(cabin.removeCrew(2));
     }
 
     @Test
     void testRemoveCrew_EmptySlot() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         assertNull(cabin.removeCrew(0));
     }
 
     @Test
     void testTestTypeWithCorrectVisitor() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         CabinVisitor visitor = new CabinVisitor();
         assertTrue(cabin.testType(visitor));
     }
 
     @Test
     void testTestTypeWithWrongVisitor() {
-        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), "Standard", 2);
+        Cabin cabin = new Cabin("C", new EnumMap<>(Direction.class), 2);
         CannonVisitor visitor = new CannonVisitor();
         assertFalse(visitor.visit(cabin));
     }
@@ -122,7 +123,7 @@ class CabinTest {
             connectors.put(dir, new Connector(ConnectorType.SINGLE));
         }
 
-        Cabin original = new Cabin("C", connectors, "Standard", 2);
+        Cabin original = new Cabin("C", connectors, 2);
         original.addCanHouse(CrewType.BROWN_ALIEN); // aggiungiamo un tipo extra
         original.addCrew(new Crew(CrewType.HUMAN), 0);
 

@@ -19,5 +19,8 @@ public class MockVirtualView extends VirtualView {
         return receivedMessages;
     }
 
+    @Override
+    public void reset() {
 
+    }
 }

@@ -97,7 +97,7 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
+        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
@@ -117,13 +117,13 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
+        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Central", 2), true);
+        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, player.getColor(), 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, singleConnector);
@@ -208,7 +208,7 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, singleConnector);
         connectors.put(Direction.LEFT, doubleConnector);
         connectors.put(Direction.RIGHT, doubleConnector);
-        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
+        spaceship.getTiles()[1][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, singleConnector);
@@ -226,13 +226,13 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, singleConnector);
-        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
+        spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, universalConnector);
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Central", 2), true);
+        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, player.getColor(), 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, singleConnector);
@@ -289,7 +289,7 @@ class SpaceshipTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[4][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 1), true);
+        spaceship.getTiles()[4][2].addComponent(spaceship.getTiles(), new Cabin("", connectors, 1), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, singleConnector);
         connectors.put(Direction.DOWN, noneConnector);

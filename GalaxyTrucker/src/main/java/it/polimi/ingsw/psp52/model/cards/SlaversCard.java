@@ -82,8 +82,9 @@ public class SlaversCard extends Card {
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        p.setPlayerPhase(PlayerPhase.CHOOSING);
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -124,6 +125,7 @@ public class SlaversCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -166,6 +168,7 @@ public class SlaversCard extends Card {
                         this::resourcesTransactionCrew,
                         ResourceTransaction[].class,
                         Void.class);
+                getGame().updateSerial();
                 return new Message<>(ServerMessageType.ACK, null);
             }
             getGame().nextTurn();

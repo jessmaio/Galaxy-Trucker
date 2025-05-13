@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
@@ -13,8 +14,9 @@ import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.DeckDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
+import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawer;
+import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawerFactory;
 import it.polimi.ingsw.psp52.view.client.drawers.resources.ResourceDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.resources.ResourceDrawerFactory;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
@@ -30,11 +32,11 @@ import java.util.function.Consumer;
 public class CardDiscoveredPage extends TUIPage {
     private static final GamePhase gamePhase = GamePhase.CARD_DISCOVERED;
 
+    private String cardActionBaseName;
+
     private enum PageView {
         COMMANDS,
         MAIN,
-        DICE,
-        ACTIVATION,
         LOADING,
         PLAYER
     }
@@ -63,6 +65,8 @@ public class CardDiscoveredPage extends TUIPage {
 
     private final List<ResourceTransaction> transactions = new ArrayList<>();
 
+    private final List<Resource> actuallyRevokedResources = new ArrayList<>();
+
     public CardDiscoveredPage() {
         super();
         commandsPerPhase.put(PlayerPhase.CHOOSING, new ArrayList<>());
@@ -73,7 +77,9 @@ public class CardDiscoveredPage extends TUIPage {
 
         commandsPerPhase.put(PlayerPhase.LANDING, new ArrayList<>());
         commandsPerPhase.get(PlayerPhase.LANDING)
-                .add(new Command("land", "Chooses to take the opportunity", this::land));
+                .add(new Command("land", "Chooses to land on the specified planet", this::land));
+        commandsPerPhase.get(PlayerPhase.LANDING)
+                .add(new Command("pass", "Chooses to pass the opportunity", this::passPlanet));
 
         commandsPerPhase.put(PlayerPhase.THROWING, new ArrayList<>());
         commandsPerPhase.get(PlayerPhase.THROWING)
@@ -99,8 +105,6 @@ public class CardDiscoveredPage extends TUIPage {
 
         pageViewRenderersMap.put(PageView.COMMANDS, this::renderHelp);
         pageViewRenderersMap.put(PageView.MAIN, this::renderMain);
-        pageViewRenderersMap.put(PageView.DICE, this::renderDice);
-        pageViewRenderersMap.put(PageView.ACTIVATION, this::renderActivation);
         pageViewRenderersMap.put(PageView.LOADING, this::renderLoading);
         pageViewRenderersMap.put(PageView.PLAYER, this::renderPlayers);
     }
@@ -188,7 +192,7 @@ public class CardDiscoveredPage extends TUIPage {
 
     private void chooseCard(boolean accepted) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/take", accepted)
+                new Message<>(cardActionBaseName + "take", accepted)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
@@ -204,14 +208,22 @@ public class CardDiscoveredPage extends TUIPage {
         String selectedIndex = args[0];
         int index;
         try {
-            index = Integer.parseInt(selectedIndex);
+            index = Integer.parseInt(selectedIndex) - 1;
         }
         catch (NumberFormatException e) {
             printCommandResult("Index must be a valid number");
             return;
         }
+        landAction(index);
+    }
+
+    private void passPlanet(String[] args) {
+        landAction(0);
+    }
+
+    private void landAction(int index) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/land", index)
+                new Message<>(cardActionBaseName + "land", index)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
@@ -220,7 +232,7 @@ public class CardDiscoveredPage extends TUIPage {
 
     private void throwDice(String[] args) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/throw-dice", null)
+                new Message<>(cardActionBaseName + "throw-dice", null)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
@@ -237,9 +249,11 @@ public class CardDiscoveredPage extends TUIPage {
         String selectedCol = args[1];
         ComponentChoice choice;
         try {
-            int row = Integer.parseInt(selectedRow);
-            int col = Integer.parseInt(selectedCol);
-            choice = new ComponentChoice(row, col);
+            synchronized (gameLock) {
+                int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+                int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
+                choice = new ComponentChoice(row, col);
+            }
         }
         catch (NumberFormatException e) {
             Player player;
@@ -268,7 +282,7 @@ public class CardDiscoveredPage extends TUIPage {
         Component component;
         synchronized (gameLock) {
             component = player.getSpaceship()
-                    .getTiles()[choice.row() - player.getSpaceship().getStartingRow()][choice.col() - player.getSpaceship().getStartingCol()].getComponent();
+                    .getTiles()[choice.row()][choice.col()].getComponent();
         }
         if (component == null) {
             return false;
@@ -295,10 +309,13 @@ public class CardDiscoveredPage extends TUIPage {
             componentChoices = this.componentChoices.toArray(ComponentChoice[]::new);
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/activate-components", componentChoices)
+                new Message<>(cardActionBaseName + "activate-components", componentChoices)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
+        }
+        synchronized (gameLock) {
+            this.componentChoices.clear();
         }
     }
 
@@ -435,10 +452,14 @@ public class CardDiscoveredPage extends TUIPage {
             resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/resources-transaction", resourceTransactions)
+                new Message<>(cardActionBaseName + "resources-transaction", resourceTransactions)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
+        }
+        synchronized (gameLock) {
+            transactions.clear();
+            actuallyRevokedResources.clear();
         }
     }
 
@@ -457,16 +478,30 @@ public class CardDiscoveredPage extends TUIPage {
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             return;
         }
+        Player player;
         synchronized (gameLock) {
-            commandsPerPhase.get(this.player.getPlayerPhase()).forEach(commands::remove);
+            if (this.player != null && commandsPerPhase.containsKey(this.player.getPlayerPhase())) {
+                commandsPerPhase.get(this.player.getPlayerPhase()).forEach(commands::remove);
+            }
             this.game = game;
             game.getPlayers().stream()
                     .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
                     .findFirst().ifPresent((p) -> this.player = p);
+            new ClientPlayerController(this.player);
+            this.componentChoices.forEach(this::validateChoice);
+            this.player.getController().storeResources(transactions);
+            player = this.player;
+            this.cardActionBaseName = game.getDiscoveredCard().getCardActionBaseName();
             currentGameSerial = game.getSerial();
         }
         Object argument = null;
         synchronized (changingPageLock) {
+            if (player.getPlayerPhase() != null) {
+                switch (player.getPlayerPhase()) {
+                    case CHOOSING, LANDING, ACTIVATING -> pageView = PageView.MAIN;
+                    case LOADING -> pageView = PageView.LOADING;
+                }
+            }
             if (pageView == PageView.PLAYER) {
                 argument = watchedPlayer;
             }
@@ -503,15 +538,17 @@ public class CardDiscoveredPage extends TUIPage {
         if (playerPhase == null) {
             return;
         }
-        commands.addAll(commandsPerPhase.get(playerPhase));
+        if (commandsPerPhase.containsKey(playerPhase)) {
+            commands.addAll(commandsPerPhase.get(playerPhase));
+        }
         switch (playerPhase) {
             case CHOOSING -> ConsoleUtils.printToAndRestore("Do you want to take this opportunity?", 1, 1);
             case THROWING -> ConsoleUtils.printToAndRestore("Throw the dice!", 1, 1);
             case ACTIVATING -> ConsoleUtils.printToAndRestore("Choose which components to activate", 1, 1);
-            case LOADING -> ConsoleUtils.printToAndRestore("Load your resources onto the spaceship", 1, 1);
+            case LOADING -> ConsoleUtils.printToAndRestore("Transfer the resources", 1, 1);
             case WAITING -> ConsoleUtils.printToAndRestore("Wait for your turn", 1, 1);
             default -> {
-                // Prints nothing
+
             }
         }
     }
@@ -540,8 +577,8 @@ public class CardDiscoveredPage extends TUIPage {
                 spaceshipDrawer.draw(baseRow, baseCol);
                 baseRow = (ConsoleUtils.getHeight() - 5 - 16) / 2;
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
-                DeckDrawer deckDrawer = new DeckDrawer(game.getPiles().getFirst());
-                deckDrawer.draw(baseRow, baseCol);
+                CardDrawer cardDrawer = CardDrawerFactory.factory(game.getDiscoveredCard());
+                cardDrawer.draw(baseRow, baseCol);
                 baseRow = (ConsoleUtils.getHeight() - 5 - dimensions[1]) / 2;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
@@ -550,6 +587,7 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
+    /*
     private void renderDice(Object argument) {
 
     }
@@ -566,6 +604,7 @@ public class CardDiscoveredPage extends TUIPage {
             spaceshipDrawer.draw(baseRow, baseCol);
         }
     }
+     */
 
     private void renderLoading(Object argument) {
         synchronized (gameLock) {
@@ -590,14 +629,14 @@ public class CardDiscoveredPage extends TUIPage {
                         }
                     }
                 }
-                baseRow += player.getGrantedResources().size() / resourcesPerRow + 2;
+                baseRow += player.getRevokedResources().size() / resourcesPerRow + 2;
                 ConsoleUtils.printToAndRestore("Resources to revoke:", baseRow, baseColAfterSpaceship);
-                for (int i = 0; i <= player.getGrantedResources().size() / resourcesPerRow; i++) {
+                for (int i = 0; i <= player.getRevokedResources().size() / resourcesPerRow; i++) {
                     for (int j = 0; j < resourcesPerRow; j++) {
-                        if (i * resourcesPerRow + j < player.getGrantedResources().size()) {
+                        if (i * resourcesPerRow + j < player.getRevokedResources().size()) {
                             ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
                                     baseRow + i + 1, baseColAfterSpaceship + j * 3);
-                            Resource resource = player.getGrantedResources().get(i * resourcesPerRow + j);
+                            Resource resource = player.getRevokedResources().get(i * resourcesPerRow + j);
                             ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
                             if (drawer != null) {
                                 drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);
@@ -605,14 +644,14 @@ public class CardDiscoveredPage extends TUIPage {
                         }
                     }
                 }
-                baseRow += player.getGrantedResources().size() / resourcesPerRow + 2;
+                baseRow += actuallyRevokedResources.size() / resourcesPerRow + 2;
                 ConsoleUtils.printToAndRestore("Revoked resources:", baseRow, baseColAfterSpaceship);
-                for (int i = 0; i <= player.getGrantedResources().size() / resourcesPerRow; i++) {
+                for (int i = 0; i <= actuallyRevokedResources.size() / resourcesPerRow; i++) {
                     for (int j = 0; j < resourcesPerRow; j++) {
-                        if (i * resourcesPerRow + j < player.getGrantedResources().size()) {
+                        if (i * resourcesPerRow + j < actuallyRevokedResources.size()) {
                             ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
                                     baseRow + i + 1, baseColAfterSpaceship + j * 3);
-                            Resource resource = player.getGrantedResources().get(i * resourcesPerRow + j);
+                            Resource resource = actuallyRevokedResources.get(i * resourcesPerRow + j);
                             ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
                             if (drawer != null) {
                                 drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);
