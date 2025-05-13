@@ -600,13 +600,13 @@ public class CardDiscoveredPage extends TUIPage {
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
                 CardDrawer cardDrawer = CardDrawerFactory.factory(game.getDiscoveredCard());
                 cardDrawer.draw(baseRow, baseCol);
-                baseRow = ConsoleUtils.getHeight() - 5;
+                baseRow = 5;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
                 boardDrawer.draw(baseRow, baseCol);
-                baseRow -= (dimensions[1] + 5);
+                baseRow += (dimensions[0] + 5);
                 ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
-                baseRow -= 5;
+                baseRow += 5;
                 if (diceValues != null && diceValues.length > 0) {
                     String dicePrint = "Dice: " + String.join(" + ",
                             Arrays.stream(diceValues).map(String::valueOf).toList()) + " = " +

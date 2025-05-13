@@ -30,7 +30,7 @@ public class BoardDrawer implements Drawer {
             }
             case 24 -> { // Two
                 rows = 6;
-                cols = 10;
+                cols = 19;
             }
         }
         return new Integer[]{rows, cols};

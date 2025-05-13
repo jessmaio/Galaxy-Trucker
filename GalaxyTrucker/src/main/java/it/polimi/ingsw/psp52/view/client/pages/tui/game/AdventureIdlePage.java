@@ -239,10 +239,12 @@ public class AdventureIdlePage extends TUIPage {
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
                 DeckDrawer deckDrawer = new DeckDrawer(game.getPiles().getFirst());
                 deckDrawer.draw(baseRow, baseCol);
-                baseRow = (ConsoleUtils.getHeight() - 5 - dimensions[1]) / 2;
+                baseRow = 5;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
                 boardDrawer.draw(baseRow, baseCol);
+                baseRow += (dimensions[0] + 5);
+                ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
             }
         }
     }
