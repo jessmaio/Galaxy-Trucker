@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.gui;
 
-import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
@@ -8,6 +7,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
 
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class GuiLobbyController extends GuiPageController {
@@ -33,7 +34,7 @@ public class GuiLobbyController extends GuiPageController {
         StringConverter<GameLevel> levelConverter = new StringConverter<>() {
             @Override
             public String toString(GameLevel level) {
-                return (level == null) ? "Tutti" : level.getLabel();
+                return (level == null) ? "TUTTI" : level.getLabel();
             }
 
             @Override
@@ -73,7 +74,7 @@ public class GuiLobbyController extends GuiPageController {
                 .addListener((obs, oldV, newV) -> {
                     model.applyFilter(newV);
                     status_label.setText("Filtro applicato: " +
-                            (newV == null ? "tutti" : newV.getLabel()));
+                            (newV == null ? "TUTTI" : newV.getLabel()));
                 });
 
         model.updateGames();
@@ -88,7 +89,7 @@ public class GuiLobbyController extends GuiPageController {
             return;
         }
         try {
-            Game game = model.create(new String[]{name, lvl.toString()});
+            model.create(name, lvl);
             switchPage("waitingRoom");
         } catch (Exception e) {
             e.printStackTrace();
@@ -104,13 +105,11 @@ public class GuiLobbyController extends GuiPageController {
             return;
         }
         try {
-            Game game = model.join(selected.getGameId());
+            model.join(selected.getGameId());
             switchPage("waitingRoom");
         } catch (Exception e) {
             status_label.setText("Errore join: " + e.getMessage());
         }
     }
-
-
 }
 

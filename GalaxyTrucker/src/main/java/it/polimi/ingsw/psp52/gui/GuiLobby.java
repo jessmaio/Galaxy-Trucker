@@ -18,40 +18,33 @@ public class GuiLobby {
 
     private final ObservableList<GameInfo> games = FXCollections.observableArrayList();
     private GameLevel filterLevel = null;
-    private final List<Game> gameList = new ArrayList<>();
 
     public ObservableList<GameInfo> getGames() {
         return games;
     }
 
-    public Game create(String[] args) {
-        String name = args[0];
-        String lvl = args[1];
-        GameLevel level;
-        try{
-            level = GameLevel.valueOf(lvl.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid game level: " + lvl);
-        }
+    public void create(String name, GameLevel level) {
         GameInfo info = new GameInfo(name, level);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>("games/new", info));
-        if (response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
-            return (Game) response.getBody();
-        } else {
+        if (!response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             throw new IllegalStateException("Create failed: " + response.getDescription());
         }
+        Game game = (Game) response.getBody();
+        ClientController.getInstance().setCurrentGame(game);
     }
 
-    public Game join(long gameId) {
-        Message<?> resp = ClientController.getInstance().getClientView().sendMessage(
+    public void join(long gameId) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>("games/join", gameId));
-        if (resp.getType().equals(ServerMessageType.GAME_MODEL.name())) {
-            return (Game) resp.getBody();
+        if (!response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
+            throw new IllegalStateException("Join failed: " + response.getDescription());
         }
-        throw new IllegalStateException("Join failed: " + resp.getDescription());
+        Game game = (Game) response.getBody();
+        ClientController.getInstance().setCurrentGame(game);
     }
-
+    // TODO: implement auto update of games list
+    // When changing with filters it updates the list of games present
     public void updateGames() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>("games/list", filterLevel));
