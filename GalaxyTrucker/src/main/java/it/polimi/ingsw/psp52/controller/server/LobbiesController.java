@@ -74,6 +74,7 @@ public class LobbiesController {
                             .anyMatch(p -> p.getUser().equals(virtualView.getUser()))
                     )
             ) {
+                System.out.println("[LobbiesController] newGame → ERROR: User already in game");
                 return new Message<>(ServerMessageType.ERROR, "User already in game", null);
             }
         }

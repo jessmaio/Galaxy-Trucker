@@ -18,4 +18,6 @@ module it.polimi.ingsw.psp52 {
     exports it.polimi.ingsw.psp52.view.client.network to java.rmi;
     exports it.polimi.ingsw.psp52.view.messages to java.rmi;
     exports it.polimi.ingsw.psp52.view.messages.dto to java.rmi;
+    exports it.polimi.ingsw.psp52.gui;
+    opens it.polimi.ingsw.psp52.gui to javafx.fxml;
 }
