@@ -3,6 +3,8 @@ package it.polimi.ingsw.psp52.controller.server;
 import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
+import it.polimi.ingsw.psp52.model.components.*;
+import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
 import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
@@ -10,10 +12,7 @@ import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.*;
 
 public class GameController {
     // General handlers valid for all players
@@ -96,6 +95,83 @@ public class GameController {
         }
         return new Message<>(ServerMessageType.ERROR, "Can't exit from game", null);
     }
+
+
+
+
+
+    private Message<String> fastship(VirtualView virtualView, Void body) {
+        Player p = virtualView.getUser().getPlayer();
+        Spaceship spaceship = p.getSpaceship();
+        Tile[][] tiles = spaceship.getTiles();
+
+        EnumMap<Direction, Connector> universalConnectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            universalConnectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
+        }
+
+        // Componenti fittizi con connettori universali
+        Engine engine1 = new Engine("engine1", new EnumMap<>(universalConnectors), 1, 0);
+        Engine engine2 = new Engine("engine2", new EnumMap<>(universalConnectors), 1, 0);
+        Engine engine3 = new Engine("engine3", new EnumMap<>(universalConnectors), 2, 1);
+        CargoHold cargo1 = new CargoHold("cargo1", new EnumMap<>(universalConnectors), "Standard", 2);
+        CargoHold cargo2 = new CargoHold("cargo2", new EnumMap<>(universalConnectors), "Standard", 2);
+        BatteryUnit battery = new BatteryUnit("battery", new EnumMap<>(universalConnectors), 2);
+        BatteryUnit battery1 = new BatteryUnit("battery1", new EnumMap<>(universalConnectors), 2);
+        BatteryUnit battery2 = new BatteryUnit("battery1", new EnumMap<>(universalConnectors), 2);
+        Cannon cannon1 = new Cannon("cannon1", new EnumMap<>(universalConnectors), 1f, 0);
+        Cannon cannon2 = new Cannon("cannon2", new EnumMap<>(universalConnectors), 1f, 0);
+        Cannon cannon3 = new Cannon("cannon3", new EnumMap<>(universalConnectors), 2f, 1);
+        Cannon cannon4 = new Cannon("cannon4", new EnumMap<>(universalConnectors), 2f, 1);
+        Cabin cabin1 = new Cabin( "cabin1", new EnumMap<>(universalConnectors), 2);
+        Cabin cabin2 = new Cabin( "cabin2", new EnumMap<>(universalConnectors), 2);
+        Shield shield = new Shield("shield", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP)), 1);
+        Shield shield1 = new Shield("shield1", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.DOWN)), 1);
+
+        // Discover per visualizzarli
+        engine1.discover();
+        engine2.discover();
+        cargo1.discover();
+        cargo2.discover();
+        battery.discover();
+        cannon1.discover();
+        cannon2.discover();
+        cannon3.discover();
+        cannon4.discover();
+        shield.discover();
+        cabin1.discover();
+        cabin2.discover();
+        battery1.discover();
+        battery2.discover();
+        shield1.discover();
+        engine3.discover();
+
+
+        // Posizionamento
+        tiles[3][3].addComponent(tiles, engine1, true);
+        tiles[3][2].addComponent(tiles, engine2, true);
+        tiles[2][2].addComponent(tiles, battery, true);
+        tiles[2][4].addComponent(tiles, cargo1, true);
+        tiles[3][4].addComponent(tiles, cargo2, true);
+        tiles[1][3].addComponent(tiles, cannon1, true);
+        tiles[1][2].addComponent(tiles, cannon2, true);
+        tiles[2][1].addComponent(tiles, cannon3, true);
+        tiles[2][5].addComponent(tiles, cannon4, true);
+        tiles[1][4].addComponent(tiles, shield, true);
+        tiles[3][1].addComponent(tiles, cabin1, true);
+        tiles[3][5].addComponent(tiles, cabin2, true);
+        tiles[4][1].addComponent(tiles, battery1, true);
+        tiles[4][4].addComponent(tiles, battery2, true);
+        tiles[3][0].addComponent(tiles, shield1, true);
+        tiles[4][5].addComponent(tiles, engine3, true);
+
+        game.updateSerial();
+        return new Message<>(ServerMessageType.ACK, "Fastship built");
+    }
+
+
+
+
 
     private Message<String> placeRocket(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
@@ -411,6 +487,10 @@ public class GameController {
 
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
                             this::placeRocket, Void.class, String.class);
+
+                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/fastship",
+                            this::fastship, Void.class, String.class);
+
                     if (game.getBoard().getHourglassSlots() != null && game.getBoard().getHourglassSlots().length > 0) {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/hourglass/rotate",
                                 this::rotateHourglass, Void.class, String.class);
