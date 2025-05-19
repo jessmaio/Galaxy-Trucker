@@ -293,6 +293,9 @@ public class CardDiscoveredPage extends TUIPage {
             return;
         }
         if (!validateChoice(choice)) {
+            updateGameStatus(game, true);
+        }
+        else {
             printCommandResult("Invalid choice. The component is not present or cannot be activated.");
         }
     }
@@ -319,7 +322,6 @@ public class CardDiscoveredPage extends TUIPage {
             return false;
         }
         synchronized (gameLock) {
-            updateGameStatus(game, true);
             componentChoices.add(choice);
         }
         return true;
@@ -329,15 +331,13 @@ public class CardDiscoveredPage extends TUIPage {
         ComponentChoice[] componentChoices;
         synchronized (gameLock) {
             componentChoices = this.componentChoices.toArray(ComponentChoice[]::new);
+            this.componentChoices.clear();
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(cardActionBaseName + "activate-components", componentChoices)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
-        }
-        synchronized (gameLock) {
-            this.componentChoices.clear();
         }
     }
 
