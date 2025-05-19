@@ -1,18 +1,13 @@
 package it.polimi.ingsw.psp52.gui;
 
-import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
-import java.util.HashMap;
-import java.util.Map;
 
 
 public class GuiLobbyController extends GuiPageController {
@@ -29,38 +24,58 @@ public class GuiLobbyController extends GuiPageController {
 
     @FXML
     public void initialize() {
-        // Popolo i ChoiceBox
+        super.setContentRoot(this.contentRoot);
+        // ChoiceBox fulfillment
         newGameLevel.getItems().setAll(GameLevel.values());
         filterGameList.getItems().setAll((GameLevel[]) GameLevel.values());
         filterGameList.getItems().add(0, null); // opzione “All”
 
-        // ListView: usa una cella personalizzata per mostrare ID, nome, livello, giocatori
+        StringConverter<GameLevel> levelConverter = new StringConverter<>() {
+            @Override
+            public String toString(GameLevel level) {
+                return (level == null) ? "Tutti" : level.getLabel();
+            }
+
+            @Override
+            public GameLevel fromString(String string) {
+                for (GameLevel level : GameLevel.values()) {
+                    if (level.getLabel().equals(string)) {
+                        return level;
+                    }
+                }
+                return null;
+            }
+        };
+
+        newGameLevel.setConverter(levelConverter);
+        filterGameList.setConverter(levelConverter);
+
+        // ListView set up: ID, name, level, players
         gameListView.setItems(model.getGames());
-        gameListView.setCellFactory(lv -> new ListCell<>() {
+        gameListView.setCellFactory(lv -> new ListCell<>(){
             @Override
             protected void updateItem(GameInfo gi, boolean empty) {
                 super.updateItem(gi, empty);
                 if (empty || gi == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%08d  %s  [%s]  %d/4",
+                    setText(String.format("%08d  %s  %s  %d/4",
                             gi.getGameId(),
                             gi.getGameName(),
-                            gi.getLevel().name().toLowerCase(),
+                            gi.getLevel().getLabel(),
                             gi.getPlayerCount()));
                 }
             }
         });
 
-        // Sincronizzo filtro al cambio selection
+        // Synch filters
         filterGameList.getSelectionModel().selectedItemProperty()
                 .addListener((obs, oldV, newV) -> {
                     model.applyFilter(newV);
                     status_label.setText("Filtro applicato: " +
-                            (newV == null ? "tutti" : newV.name().toLowerCase()));
+                            (newV == null ? "tutti" : newV.getLabel()));
                 });
 
-        // Carico inizialmente i giochi
         model.updateGames();
     }
 
@@ -74,9 +89,6 @@ public class GuiLobbyController extends GuiPageController {
         }
         try {
             Game game = model.create(new String[]{name, lvl.toString()});
-            Map<String, Object> params = new HashMap<>();
-            params.put("game", game);
-            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             switchPage("waitingRoom");
         } catch (Exception e) {
             e.printStackTrace();

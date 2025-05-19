@@ -39,7 +39,7 @@ public class PagesManager {
     }
 
     public Page getCurrentPage() {
-        return cli ? containerPage : null;
+        return cli ? containerPage : currentPage;
     }
 
     public void loadPage(String pageName, Map<String, Object> params) {
@@ -53,7 +53,6 @@ public class PagesManager {
         }
         else {
             // GUI: no action needed -> Switch in GuiPageController
-            System.out.println("Action not allowed in GUI mode");
         }
     }
 }

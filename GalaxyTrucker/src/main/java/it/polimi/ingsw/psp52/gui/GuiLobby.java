@@ -18,28 +18,10 @@ public class GuiLobby {
 
     private final ObservableList<GameInfo> games = FXCollections.observableArrayList();
     private GameLevel filterLevel = null;
-    private int currentUpdate = -1;
     private final List<Game> gameList = new ArrayList<>();
-
 
     public ObservableList<GameInfo> getGames() {
         return games;
-    }
-
-    public void updateGames() {
-        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>("games/list", filterLevel));
-        if (response.getType().equals(ServerMessageType.GAMES.name())) {
-            GameInfo[] arr = (GameInfo[]) response.getBody();
-            games.setAll(arr);
-        } else {
-            throw new IllegalStateException("Update failed: " + response.getDescription());
-        }
-    }
-
-    public void applyFilter(GameLevel level) {
-        this.filterLevel = level;
-        updateGames();
     }
 
     public Game create(String[] args) {
@@ -52,7 +34,6 @@ public class GuiLobby {
             throw new IllegalArgumentException("Invalid game level: " + lvl);
         }
         GameInfo info = new GameInfo(name, level);
-
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>("games/new", info));
         if (response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
@@ -69,5 +50,21 @@ public class GuiLobby {
             return (Game) resp.getBody();
         }
         throw new IllegalStateException("Join failed: " + resp.getDescription());
+    }
+
+    public void updateGames() {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>("games/list", filterLevel));
+        if (response.getType().equals(ServerMessageType.GAMES.name())) {
+            GameInfo[] arg = (GameInfo[]) response.getBody();
+            games.setAll(arg);
+        } else {
+            throw new IllegalStateException("Update failed: " + response.getDescription());
+        }
+    }
+
+    public void applyFilter(GameLevel level) {
+        this.filterLevel = level;
+        updateGames();
     }
 }
