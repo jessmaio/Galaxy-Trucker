@@ -9,7 +9,6 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.model.resources.Crew;
@@ -120,7 +119,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon", null);
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
@@ -181,6 +180,7 @@ public class PiratesCard extends Card {
                 if (!getGame().getTurn().isEmpty()) {
                     getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
                     registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                    getGame().updateSerial();
                 }
                 return new Message<>(ServerMessageType.ACK, null);
             }
@@ -228,7 +228,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new ShieldVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not an engine", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
@@ -282,6 +282,7 @@ public class PiratesCard extends Card {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
                 registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().updateSerial();
             }
         }
         else {

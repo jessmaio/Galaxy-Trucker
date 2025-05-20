@@ -305,6 +305,8 @@ public class Game implements Serializable {
     }
 
     public void startAdventure() {
+        controller.sortPlayersByPosition();
+
         components = null;
 
         abandonedPlayers = new ArrayList<>();

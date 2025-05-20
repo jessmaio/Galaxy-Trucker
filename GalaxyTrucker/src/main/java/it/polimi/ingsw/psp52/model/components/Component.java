@@ -26,7 +26,15 @@ public abstract class Component implements Serializable {
         this.orientation = Direction.UP;
         this.discovered = false;
         this.connected = false;
-        this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
+        this.connectors = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            if (connectors.containsKey(direction) && connectors.get(direction) != null) {
+                this.connectors.put(direction, connectors.get(direction).copy());
+            }
+            else {
+                this.connectors.put(direction, new Connector(ConnectorType.NONE));
+            }
+        }
     }
 
     protected Component(Component component) {

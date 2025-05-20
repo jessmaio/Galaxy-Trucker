@@ -65,8 +65,6 @@ public class CardDiscoveredPage extends TUIPage {
 
     private final List<ResourceTransaction> transactions = new ArrayList<>();
 
-    private final List<Resource> actuallyRevokedResources = new ArrayList<>();
-
     private Integer[] diceValues = null;
 
     public CardDiscoveredPage() {
@@ -292,7 +290,8 @@ public class CardDiscoveredPage extends TUIPage {
             }
             return;
         }
-        if (!validateChoice(choice)) {
+        if (validateChoice(choice)) {
+            componentChoices.add(choice);
             updateGameStatus(game, true);
         }
         else {
@@ -320,9 +319,6 @@ public class CardDiscoveredPage extends TUIPage {
         }
         else {
             return false;
-        }
-        synchronized (gameLock) {
-            componentChoices.add(choice);
         }
         return true;
     }
@@ -450,7 +446,7 @@ public class CardDiscoveredPage extends TUIPage {
                 row = Integer.parseInt(selectedTargetRow) - player.getSpaceship().getStartingRow();
                 col = Integer.parseInt(selectedTargetCol) - player.getSpaceship().getStartingCol();
                 slot = Integer.parseInt(selectedTargetSlot) - 1;
-                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size() - 1, row, col, slot));
+                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size(), row, col, slot));
             }
         }
         catch (NumberFormatException e) {
@@ -481,7 +477,6 @@ public class CardDiscoveredPage extends TUIPage {
         }
         synchronized (gameLock) {
             transactions.clear();
-            actuallyRevokedResources.clear();
         }
     }
 
@@ -567,6 +562,7 @@ public class CardDiscoveredPage extends TUIPage {
         switch (playerPhase) {
             case IDLE -> ConsoleUtils.printToAndRestore("Type 'continue' to proceed", 1, 1);
             case CHOOSING -> ConsoleUtils.printToAndRestore("Do you want to take this opportunity?", 1, 1);
+            case LANDING -> ConsoleUtils.printToAndRestore("Choose where to land", 1, 1);
             case THROWING -> ConsoleUtils.printToAndRestore("Throw the dice!", 1, 1);
             case ACTIVATING -> ConsoleUtils.printToAndRestore("Choose which components to activate", 1, 1);
             case LOADING -> ConsoleUtils.printToAndRestore("Transfer the resources", 1, 1);
@@ -651,21 +647,6 @@ public class CardDiscoveredPage extends TUIPage {
                             ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
                                     baseRow + i + 1, baseColAfterSpaceship + j * 3);
                             Resource resource = player.getRevokedResources().get(i * resourcesPerRow + j);
-                            ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
-                            if (drawer != null) {
-                                drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);
-                            }
-                        }
-                    }
-                }
-                baseRow += actuallyRevokedResources.size() / resourcesPerRow + 2;
-                ConsoleUtils.printToAndRestore("Revoked resources:", baseRow, baseColAfterSpaceship);
-                for (int i = 0; i <= actuallyRevokedResources.size() / resourcesPerRow; i++) {
-                    for (int j = 0; j < resourcesPerRow; j++) {
-                        if (i * resourcesPerRow + j < actuallyRevokedResources.size()) {
-                            ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
-                                    baseRow + i + 1, baseColAfterSpaceship + j * 3);
-                            Resource resource = actuallyRevokedResources.get(i * resourcesPerRow + j);
                             ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
                             if (drawer != null) {
                                 drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);

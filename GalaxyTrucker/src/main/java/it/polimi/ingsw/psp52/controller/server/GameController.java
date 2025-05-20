@@ -4,7 +4,6 @@ import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
 import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
@@ -98,8 +97,7 @@ public class GameController {
 
 
 
-
-
+    // TODO: remove in final version
     private Message<String> fastship(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
         Spaceship spaceship = p.getSpaceship();
@@ -488,6 +486,7 @@ public class GameController {
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
                             this::placeRocket, Void.class, String.class);
 
+                    // TODO: remove in final version
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/board/fastship",
                             this::fastship, Void.class, String.class);
 
@@ -556,7 +555,7 @@ public class GameController {
         }
     }
 
-    private void sortPlayersByPosition() {
+    public void sortPlayersByPosition() {
         game.getPlayers().sort((player1, player2) -> {
             int compareResult = Integer.compare(player2.getLap(), player1.getLap());
             if (compareResult == 0) {

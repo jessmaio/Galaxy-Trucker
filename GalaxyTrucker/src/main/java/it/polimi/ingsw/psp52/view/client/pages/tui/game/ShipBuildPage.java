@@ -72,6 +72,8 @@ public class ShipBuildPage extends TUIPage {
         commands.add(new Command("place", "Connects the component in hand to the spaceship", this::placeComponent));
         commands.add(new Command("place-rocket", "Places rocket on the board, terminating build phase", this::placeRocket));
         commands.add(new Command("rotate-hourglass", "Rotates the hourglass", this::rotateHourglass));
+
+        // TODO: remove in final version
         commands.add(new Command("fastship", "Instantly build a spaceship", this::fastship));
 
 
@@ -367,6 +369,7 @@ public class ShipBuildPage extends TUIPage {
         }
     }
 
+    // TODO: remove in final version
     private void fastship(String[] args) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(gamePhase.name() + "/board/fastship", null)

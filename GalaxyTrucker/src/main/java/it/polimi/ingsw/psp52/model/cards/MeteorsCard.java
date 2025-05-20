@@ -182,6 +182,7 @@ public class MeteorsCard extends Card {
             }
         });
 
+        p.setPlayerPhase(PlayerPhase.WAITING);
         getGame().nextTurn();
         startActivation();
 
