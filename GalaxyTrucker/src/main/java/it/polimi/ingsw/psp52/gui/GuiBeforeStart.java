@@ -8,8 +8,6 @@ import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
-import java.awt.*;
-
 public class GuiBeforeStart {
     private final ObservableList<GameInfo> games = FXCollections.observableArrayList();
     private final ObservableList<String> players = FXCollections.observableArrayList();

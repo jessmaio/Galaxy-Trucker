@@ -10,6 +10,8 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import java.util.Scanner;
 
 public class ClientController {
+    private boolean cli = false;
+
     private final static ClientController instance = new ClientController();
 
     private ClientView clientView;
@@ -61,7 +63,9 @@ public class ClientController {
     }
 
     public void pushMessage(Message<?> message) {
-        pagesManager.getCurrentPage().forwardMessage(message);
+        if (cli) {
+            pagesManager.getCurrentPage().forwardMessage(message);
+        }
     }
 
     //Necessario: GUIPagesManager non implementato

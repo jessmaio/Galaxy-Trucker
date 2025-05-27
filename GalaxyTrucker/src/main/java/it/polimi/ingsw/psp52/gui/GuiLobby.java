@@ -31,7 +31,6 @@ public class GuiLobby {
             throw new IllegalStateException("Create failed: " + response.getDescription());
         }
         Game game = (Game) response.getBody();
-        ClientController.getInstance().setCurrentGame(game);
     }
 
     public void join(long gameId) {
@@ -41,10 +40,8 @@ public class GuiLobby {
             throw new IllegalStateException("Join failed: " + response.getDescription());
         }
         Game game = (Game) response.getBody();
-        ClientController.getInstance().setCurrentGame(game);
     }
-    // TODO: implement auto update of games list
-    // When changing with filters it updates the list of games present
+
     public void updateGames() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>("games/list", filterLevel));

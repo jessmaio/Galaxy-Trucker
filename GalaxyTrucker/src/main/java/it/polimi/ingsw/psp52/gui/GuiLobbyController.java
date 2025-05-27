@@ -1,14 +1,15 @@
 package it.polimi.ingsw.psp52.gui;
 
+import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.GameLevel;
 
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
-
-import java.util.HashMap;
-import java.util.Map;
 
 
 public class GuiLobbyController extends GuiPageController {
@@ -21,7 +22,7 @@ public class GuiLobbyController extends GuiPageController {
 
     @FXML private Label status_label;
 
-    private GuiLobby model = new GuiLobby();
+    private final GuiLobby model = new GuiLobby();
 
     @FXML
     public void initialize() {
@@ -30,11 +31,11 @@ public class GuiLobbyController extends GuiPageController {
         newGameLevel.getItems().setAll(GameLevel.values());
         filterGameList.getItems().setAll((GameLevel[]) GameLevel.values());
         filterGameList.getItems().add(0, null); // opzione “All”
-
+        filterGameList.getSelectionModel().select(0);
         StringConverter<GameLevel> levelConverter = new StringConverter<>() {
             @Override
             public String toString(GameLevel level) {
-                return (level == null) ? "TUTTI" : level.getLabel();
+                return (level == null) ? "Select Level" : level.getLabel();
             }
 
             @Override
@@ -76,20 +77,33 @@ public class GuiLobbyController extends GuiPageController {
                     status_label.setText("Filtro applicato: " +
                             (newV == null ? "TUTTI" : newV.getLabel()));
                 });
-
+        // push from Server
+        ClientController.getInstance().getClientView().addGuiListener(this::onServerMessage);
         model.updateGames();
+    }
+
+    private void onServerMessage(Message<?> message) {
+        if (ServerMessageType.GAMES.name().equals(message.getType())) {
+            GameInfo[] arg = (GameInfo[]) message.getBody();
+            Platform.runLater(() -> model.getGames().setAll(arg));
+        }
+        else if (ServerMessageType.GAMES_UPDATE.name().equals(message.getType())) {
+            // Someone created or joined a game
+            Platform.runLater(model::updateGames);
+        }
+
     }
 
     @FXML
     private void createGameAction() {
         String name = newGameField.getText().trim();
-        GameLevel lvl = newGameLevel.getValue();
-        if (name.isEmpty() || lvl == null) {
+        GameLevel level = newGameLevel.getValue();
+        if (name.isEmpty() || level == null) {
             status_label.setText("Completa nome e livello per creare");
             return;
         }
         try {
-            model.create(name, lvl);
+            model.create(name, level);
             switchPage("waitingRoom");
         } catch (Exception e) {
             e.printStackTrace();
