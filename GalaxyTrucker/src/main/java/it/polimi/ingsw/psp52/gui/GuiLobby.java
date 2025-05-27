@@ -3,20 +3,16 @@ package it.polimi.ingsw.psp52.gui;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.User;
-import it.polimi.ingsw.psp52.view.client.network.ClientView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class GuiLobby {
 
-    private final ObservableList<GameInfo> games = FXCollections.observableArrayList();
+    private ObservableList<GameInfo> games = FXCollections.observableArrayList();
     private GameLevel filterLevel = null;
 
     public ObservableList<GameInfo> getGames() {
@@ -31,6 +27,7 @@ public class GuiLobby {
             throw new IllegalStateException("Create failed: " + response.getDescription());
         }
         Game game = (Game) response.getBody();
+        ClientController.getInstance().setCurrentGame(game);
     }
 
     public void join(long gameId) {
@@ -40,6 +37,7 @@ public class GuiLobby {
             throw new IllegalStateException("Join failed: " + response.getDescription());
         }
         Game game = (Game) response.getBody();
+        ClientController.getInstance().setCurrentGame(game);
     }
 
     public void updateGames() {
@@ -47,7 +45,7 @@ public class GuiLobby {
                 new Message<>("games/list", filterLevel));
         if (response.getType().equals(ServerMessageType.GAMES.name())) {
             GameInfo[] arg = (GameInfo[]) response.getBody();
-            games.setAll(arg);
+            Platform.runLater(() -> games.setAll(arg));
         } else {
             throw new IllegalStateException("Update failed: " + response.getDescription());
         }

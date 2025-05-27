@@ -2,7 +2,6 @@ package it.polimi.ingsw.psp52.gui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.view.client.pages.Page;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.application.Platform;
@@ -30,9 +29,7 @@ public class GuiPageController {
                         "/it/polimi/ingsw/psp52/" + sceneFileName + ".fxml"))
         );
         Parent newPage = loader.load();
-        // Display the new page
         contentRoot.setCenter(newPage);
-        // Wire the child controller's contentRoot if it's a GuiPageController
         Object ctrl = loader.getController();
         if (ctrl instanceof GuiPageController) {
             ((GuiPageController) ctrl).setContentRoot(contentRoot);
@@ -49,7 +46,6 @@ public class GuiPageController {
     }
 
     private void onServerMessage(Message<?> message) {
-        System.out.println("[GUI] onServerMessage tipo=" + message.getType());
         if (!ServerMessageType.GAME_MODEL.name().equals(message.getType())) return;
         Game updated = (Game) message.getBody();
         if (updated.getSerial() <= currentGameSerial) return;
@@ -57,7 +53,7 @@ public class GuiPageController {
 
         Platform.runLater(() -> handleGameUpdate(updated));
     }
-
+    // Subclasses Override this method to handle game updates
     protected void handleGameUpdate(Game updated){};
 
 }

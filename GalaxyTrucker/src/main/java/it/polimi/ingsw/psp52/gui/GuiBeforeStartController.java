@@ -3,15 +3,9 @@ package it.polimi.ingsw.psp52.gui;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 
-import it.polimi.ingsw.psp52.view.messages.Message;
-import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.util.Duration;
 
 public class GuiBeforeStartController extends GuiPageController {
 
@@ -24,6 +18,11 @@ public class GuiBeforeStartController extends GuiPageController {
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
+        Game currentGame = ClientController.getInstance().getCurrentGame();
+        if (currentGame == null) {
+            status_label.setText("ERROR: No game found");
+            return;
+        }
 
         gameName.setText(currentGame.getGameName());
         model.refreshPlayers(currentGame);

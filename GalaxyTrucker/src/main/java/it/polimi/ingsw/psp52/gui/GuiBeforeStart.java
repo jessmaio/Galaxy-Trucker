@@ -4,17 +4,12 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 public class GuiBeforeStart {
-    private final ObservableList<GameInfo> games = FXCollections.observableArrayList();
-    private final ObservableList<String> players = FXCollections.observableArrayList();
+    private ObservableList<String> players = FXCollections.observableArrayList();
 
-    public ObservableList<GameInfo> getGames() {
-        return games;
-    }
     public ObservableList<String> getPlayers() {
         return players;
     }

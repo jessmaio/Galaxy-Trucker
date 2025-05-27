@@ -27,6 +27,7 @@ public class GuiLobbyController extends GuiPageController {
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
+
         // ChoiceBox fulfillment
         newGameLevel.getItems().setAll(GameLevel.values());
         filterGameList.getItems().setAll((GameLevel[]) GameLevel.values());
