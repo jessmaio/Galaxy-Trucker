@@ -178,8 +178,9 @@ public class PiratesCard extends Card {
             if (totalFirepower < requiredFirepower) {
                 shotsFired = 0;
                 if (!getGame().getTurn().isEmpty()) {
+                    getGame().clearDiceValues();
                     getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
                     getGame().updateSerial();
                 }
                 return new Message<>(ServerMessageType.ACK, null);
@@ -190,14 +191,11 @@ public class PiratesCard extends Card {
         }
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
-        incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        getGame().getController().throwDice();
+        incomingFire.get(shotsFired).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
             getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
@@ -207,7 +205,7 @@ public class PiratesCard extends Card {
                     Void.class);
             getGame().updateSerial();
         }
-        return new Message<>(ServerMessageType.DICE, diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
@@ -281,7 +279,8 @@ public class PiratesCard extends Card {
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
                 getGame().updateSerial();
             }
         }

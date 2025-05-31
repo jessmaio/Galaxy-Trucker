@@ -137,7 +137,9 @@ public class ConsoleUtils {
      */
     public static void restoreColor() {
         synchronized (lock) {
-            setColor(savedColor);
+            if (savedColor != null) {
+                setColor(savedColor);
+            }
             colorMem = false;
         }
     }

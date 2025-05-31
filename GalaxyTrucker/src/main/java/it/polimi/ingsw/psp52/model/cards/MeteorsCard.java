@@ -61,31 +61,31 @@ public class MeteorsCard extends Card {
 
     private void newTurnStart() {
         componentsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty() || meteorsThrown == meteors.size()) {
             getGame().getController().nextGamePhase();
             return;
         }
         getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().clearDiceValues();
+        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
         getGame().updateSerial();
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
-        Player p = virtualView.getUser().getPlayer();
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
+        getGame().getController().throwDice();
         if (meteorsThrown >= meteors.size()) {
             // No more meteors to throw Exception
             getGame().getController().nextGamePhase();
             return new Message<>(ServerMessageType.ERROR, "No more meteors!", null);
         }
-        meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        meteors.get(meteorsThrown).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
 
         getGame().resetTurn();
         startActivation();
-        return new Message<>(ServerMessageType.ACK, diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private void startActivation() {
@@ -135,6 +135,7 @@ public class MeteorsCard extends Card {
         }
         if (totalCharge == 0) {
             // Nothing to activate -> proceed
+            p.setPlayerPhase(PlayerPhase.WAITING);
             getGame().nextTurn();
             startActivation();
             return new Message<>(ServerMessageType.ACK, null);

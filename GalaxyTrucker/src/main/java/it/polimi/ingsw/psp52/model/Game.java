@@ -25,6 +25,7 @@ public class Game implements Serializable {
     private Board board;
     private List<Player> turn;
     private Card discoveredCard;
+    private Integer[] diceValues;
 
     private long serial;
 
@@ -39,6 +40,7 @@ public class Game implements Serializable {
         this.activePlayers = new ArrayList<>();
         this.abandonedPlayers = new ArrayList<>();
         this.turn = new ArrayList<>();
+        this.diceValues = new Integer[0];
 
         this.serial = 0;
     }
@@ -124,6 +126,14 @@ public class Game implements Serializable {
 
     public void setDiscoveredCard(Card discoveredCard) {
         this.discoveredCard = discoveredCard;
+    }
+
+    public Integer[] getDiceValues() {
+        return diceValues;
+    }
+
+    public void clearDiceValues() {
+        diceValues = new Integer[2];
     }
 
     public GameController getController() {
@@ -232,7 +242,7 @@ public class Game implements Serializable {
     }
 
     public boolean returnComponent(Player player) {
-        if (player.getHand() != null) {
+        if (!(player.getHand() == null || player.getHand().isReserved())) {
             int firstFreeIndex = 0;
             while (firstFreeIndex < components.length && components[firstFreeIndex] != null) {
                 firstFreeIndex++;
@@ -335,6 +345,8 @@ public class Game implements Serializable {
         turn.getFirst().setPlayerPhase(PlayerPhase.IDLE);
 
         discoveredCard = null;
+
+        diceValues = new Integer[2];
     }
 
     public void changePosition(Player player, int flightDays) {

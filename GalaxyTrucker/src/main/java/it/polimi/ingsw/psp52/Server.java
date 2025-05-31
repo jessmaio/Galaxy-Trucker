@@ -15,7 +15,7 @@ import java.util.Arrays;
 
 public class Server {
     private static final int defaultRMIPort = 1099;
-    private static final int defaultSocketPort = 54321;
+    private static final int defaultSocketPort = 45000;
 
     private boolean running;
     private final int rmiPort;

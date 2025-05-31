@@ -10,7 +10,7 @@ import java.net.Socket;
 
 public class ClientViewSocket extends ClientView {
     private static final String defaultHost = "localhost";
-    private static final int defaultSocketPort = 54321;
+    private static final int defaultSocketPort = 45000;
 
     private final Socket socket;
     private final ObjectInputStream inputStream;

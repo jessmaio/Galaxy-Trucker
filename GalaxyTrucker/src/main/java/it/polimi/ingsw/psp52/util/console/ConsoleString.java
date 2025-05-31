@@ -24,4 +24,8 @@ public class ConsoleString {
     public void color(ConsoleColor color) {
         this.color = color;
     }
+
+    public ConsoleString copy() {
+        return new ConsoleString(str, color);
+    }
 }

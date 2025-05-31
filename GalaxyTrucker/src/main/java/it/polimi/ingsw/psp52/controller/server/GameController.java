@@ -14,6 +14,8 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import java.util.*;
 
 public class GameController {
+    private final Random rand = new Random();
+
     // General handlers valid for all players
     private final MessageDispatcher beforeStartDispatcher = new MessageDispatcher();
 
@@ -98,7 +100,7 @@ public class GameController {
 
 
     // TODO: remove in final version
-    private Message<String> fastship(VirtualView virtualView, Void body) {
+    private synchronized Message<String> fastship(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
         Spaceship spaceship = p.getSpaceship();
         Tile[][] tiles = spaceship.getTiles();
@@ -112,38 +114,41 @@ public class GameController {
         Engine engine1 = new Engine("engine1", new EnumMap<>(universalConnectors), 1, 0);
         Engine engine2 = new Engine("engine2", new EnumMap<>(universalConnectors), 1, 0);
         Engine engine3 = new Engine("engine3", new EnumMap<>(universalConnectors), 2, 1);
-        CargoHold cargo1 = new CargoHold("cargo1", new EnumMap<>(universalConnectors), "Standard", 2);
-        CargoHold cargo2 = new CargoHold("cargo2", new EnumMap<>(universalConnectors), "Standard", 2);
+        CargoHold cargo1 = new CargoHold("cargo1", new EnumMap<>(universalConnectors), "Special", 2);
+        CargoHold cargo2 = new CargoHold("cargo2", new EnumMap<>(universalConnectors), "Standard", 3);
         BatteryUnit battery = new BatteryUnit("battery", new EnumMap<>(universalConnectors), 2);
         BatteryUnit battery1 = new BatteryUnit("battery1", new EnumMap<>(universalConnectors), 2);
-        BatteryUnit battery2 = new BatteryUnit("battery1", new EnumMap<>(universalConnectors), 2);
+        BatteryUnit battery2 = new BatteryUnit("battery2", new EnumMap<>(universalConnectors), 2);
         Cannon cannon1 = new Cannon("cannon1", new EnumMap<>(universalConnectors), 1f, 0);
         Cannon cannon2 = new Cannon("cannon2", new EnumMap<>(universalConnectors), 1f, 0);
         Cannon cannon3 = new Cannon("cannon3", new EnumMap<>(universalConnectors), 2f, 1);
         Cannon cannon4 = new Cannon("cannon4", new EnumMap<>(universalConnectors), 2f, 1);
         Cabin cabin1 = new Cabin( "cabin1", new EnumMap<>(universalConnectors), 2);
         Cabin cabin2 = new Cabin( "cabin2", new EnumMap<>(universalConnectors), 2);
-        Shield shield = new Shield("shield", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP)), 1);
-        Shield shield1 = new Shield("shield1", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.DOWN)), 1);
+        Shield shield = new Shield("shield", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
+        Shield shield1 = new Shield("shield1", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
 
         // Discover per visualizzarli
         engine1.discover();
         engine2.discover();
+        engine3.discover();
         cargo1.discover();
         cargo2.discover();
         battery.discover();
+        battery1.discover();
+        battery2.discover();
         cannon1.discover();
         cannon2.discover();
         cannon3.discover();
         cannon4.discover();
-        shield.discover();
         cabin1.discover();
         cabin2.discover();
-        battery1.discover();
-        battery2.discover();
+        shield.discover();
         shield1.discover();
-        engine3.discover();
 
+        // Rotazione
+        shield1.rotate(Direction.RIGHT);
+        shield1.rotate(Direction.RIGHT);
 
         // Posizionamento
         tiles[3][3].addComponent(tiles, engine1, true);
@@ -164,14 +169,12 @@ public class GameController {
         tiles[4][5].addComponent(tiles, engine3, true);
 
         game.updateSerial();
-        return new Message<>(ServerMessageType.ACK, "Fastship built");
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
 
 
-
-
-    private Message<String> placeRocket(VirtualView virtualView, Void body) {
+    private synchronized Message<String> placeRocket(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
         if (p.getPosition() == -1 && game.placeRocket(p)) {
             virtualView.getUser().getPlayer().setFinishedBuilding(true);
@@ -219,7 +222,7 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<String> chooseSpaceship(VirtualView virtualView, Integer index) {
+    private synchronized Message<String> chooseSpaceship(VirtualView virtualView, Integer index) {
         Player player = virtualView.getUser().getPlayer();
         List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
         if (index == null || index < 0 || index >= spaceshipPieces.size()) {
@@ -238,7 +241,7 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<String> discardComponent(VirtualView virtualView, ComponentChoice position) {
+    private synchronized Message<String> discardComponent(VirtualView virtualView, ComponentChoice position) {
         Player p = virtualView.getUser().getPlayer();
         if (position == null) {
             return new Message<>(ServerMessageType.ERROR, "Null position", null);
@@ -266,7 +269,7 @@ public class GameController {
         return new Message<>(ServerMessageType.ERROR, "Error while discarding component", null);
     }
 
-    private Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player player = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -284,7 +287,7 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Boolean> drawCard(VirtualView virtualView, Void body) {
+    private synchronized Message<Boolean> drawCard(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
                 virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
             Card card = game.getPiles().getFirst().draw();
@@ -295,6 +298,12 @@ public class GameController {
             return new Message<>(ServerMessageType.ACK, card != null);
         }
         return new Message<>(ServerMessageType.ACK, false);
+    }
+
+    public synchronized void throwDice() {
+        for (int i = 0; i < game.getDiceValues().length; i++) {
+            game.getDiceValues()[i] = rand.nextInt(6) + 1;
+        }
     }
 
     public void nextGamePhase() {
@@ -376,10 +385,6 @@ public class GameController {
             case ADVENTURE_IDLE -> {
                 game.setPhase(GamePhase.CARD_DISCOVERED);
                 game.resetTurn();
-                for (Player player : game.getPlayers()) {
-                    player.setPlayerPhase(PlayerPhase.WAITING);
-                }
-                game.getPlayers().getFirst().setPlayerPhase(PlayerPhase.IDLE);
                 Card card = game.getDiscoveredCard();
                 if (card != null) {
                     card.discover(game);
@@ -387,7 +392,9 @@ public class GameController {
             }
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
-                if (game.getPiles().getFirst().getCards().isEmpty()) {
+                game.clearDiceValues();
+                if (game.getPiles().getFirst().getCards().isEmpty() ||
+                        game.getActivePlayers().stream().allMatch(Player::hasAbandoned)) {
                     game.setPhase(GamePhase.END_OF_GAME);
                     game.endOfGame();
                 }
@@ -398,18 +405,24 @@ public class GameController {
         }
         // TODO: handle disconnects and abandons
         game.getPlayers().stream().filter(Player::hasAbandoned).forEach((p) -> p.setPosition(-1));
-        sortPlayersByPosition();
-        game.getPlayers().stream()
-                .filter((p) -> p.getPlayerPhase() == null)
-                .forEach((p) -> p.setPhase(game.getPhase(), PlayerPhase.IDLE));
-        game.getActivePlayers().clear();
-        game.getActivePlayers().addAll(game.getPlayers().stream().filter((p) -> !p.hasAbandoned()).toList());
         game.getAbandonedPlayers().forEach(p -> {
             if (p.getPosition() != -1) {
                 game.getBoard().getPath()[p.getPosition()].setOccupied(false);
                 p.setPosition(-1);
             }
         });
+        sortPlayersByPosition();
+        game.getActivePlayers().clear();
+        game.getActivePlayers().addAll(game.getPlayers().stream().filter((p) -> !p.hasAbandoned()).toList());
+        if (game.getPhase() == GamePhase.ADVENTURE_IDLE) {
+            for (Player player : game.getPlayers()) {
+                player.setPlayerPhase(PlayerPhase.WAITING);
+            }
+            game.getPlayers().getFirst().setPlayerPhase(PlayerPhase.IDLE);
+        }
+        game.getPlayers().stream()
+                .filter((p) -> p.getPlayerPhase() == null)
+                .forEach((p) -> p.setPhase(game.getPhase(), PlayerPhase.IDLE));
         setPhaseHandlers();
         game.updateSerial();
     }

@@ -61,11 +61,9 @@ public class CardDiscoveredPage extends TUIPage {
 
     private final EnumMap<PlayerPhase, List<Command>> commandsPerPhase = new EnumMap<>(PlayerPhase.class);
 
-    private final List<ComponentChoice> componentChoices = new ArrayList<>();
+    private final Set<ComponentChoice> componentChoices = new HashSet<>();
 
     private final List<ResourceTransaction> transactions = new ArrayList<>();
-
-    private Integer[] diceValues = null;
 
     public CardDiscoveredPage() {
         super();
@@ -93,6 +91,8 @@ public class CardDiscoveredPage extends TUIPage {
         commandsPerPhase.put(PlayerPhase.ACTIVATING, new ArrayList<>());
         commandsPerPhase.get(PlayerPhase.ACTIVATING)
                 .add(new Command("activate", "Activates the specified component", this::activateComponent));
+        commandsPerPhase.get(PlayerPhase.ACTIVATING)
+                .add(new Command("deactivate", "Deactivates the specified component", this::deactivateComponent));
         commandsPerPhase.get(PlayerPhase.ACTIVATING)
                 .add(new Command("confirm", "Confirms component activations", this::confirmActivation));
 
@@ -149,7 +149,7 @@ public class CardDiscoveredPage extends TUIPage {
 
     private void switchPage(String[] args) {
         if (args.length < 1 || args.length > 2) {
-            printCommandResult("SYNTAX: switch [ main | player <color> ]");
+            printCommandResult("SYNTAX: switch [ main | loading | player <color> ]");
             return;
         }
         String pageString = args[0];
@@ -157,8 +157,20 @@ public class CardDiscoveredPage extends TUIPage {
         try {
             pageView = PageView.valueOf(pageString.toUpperCase());
         } catch (IllegalArgumentException e) {
-            printCommandResult("Invalid page. Options: main, player");
+            printCommandResult("Invalid page. Options: main, loading, player");
             return;
+        }
+        synchronized (gameLock) {
+            if (pageView != PageView.LOADING &&
+                    !(this.player.getGrantedResources().isEmpty() && this.player.getRevokedResources().isEmpty())) {
+                printCommandResult("Finish loading the resources");
+                return;
+            }
+            else if (pageView == PageView.LOADING &&
+                    this.player.getGrantedResources().isEmpty() && this.player.getRevokedResources().isEmpty()) {
+                printCommandResult("You don't have resources to load");
+                return;
+            }
         }
         PlayerColor playerColor = null;
         Set<PlayerColor> availableColors = new HashSet<>(3);
@@ -232,7 +244,7 @@ public class CardDiscoveredPage extends TUIPage {
     }
 
     private void passPlanet(String[] args) {
-        landAction(0);
+        landAction(-1);
     }
 
     private void landAction(int index) {
@@ -248,10 +260,7 @@ public class CardDiscoveredPage extends TUIPage {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(cardActionBaseName + "throw-dice", null)
         );
-        if (response.getType().equals(ServerMessageType.ACK.name())) {
-            this.diceValues = (Integer[]) response.getBody();
-        }
-        else {
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
         }
     }
@@ -290,7 +299,7 @@ public class CardDiscoveredPage extends TUIPage {
             }
             return;
         }
-        if (validateChoice(choice)) {
+        if (validateChoice(choice, true)) {
             componentChoices.add(choice);
             updateGameStatus(game, true);
         }
@@ -299,7 +308,50 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
-    private boolean validateChoice(ComponentChoice choice) {
+    private void deactivateComponent(String[] args) {
+        if (args.length < 1 || args.length > 2) {
+            printCommandResult("SYNTAX: deactivate <row> <column>");
+            return;
+        }
+
+        String selectedRow = args[0];
+        String selectedCol = args[1];
+        ComponentChoice choice;
+        try {
+            synchronized (gameLock) {
+                int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+                int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
+                choice = new ComponentChoice(row, col);
+            }
+        }
+        catch (NumberFormatException e) {
+            Player player;
+            synchronized (gameLock) {
+                player = this.player;
+            }
+            if (player != null && player.getSpaceship() != null) {
+                Spaceship spaceship = player.getSpaceship();
+                printCommandResult("Row must be a number between " +
+                        spaceship.getStartingRow() +
+                        " and " +
+                        spaceship.getStartingRow() + spaceship.getTiles().length +
+                        ", and column must be a number between" +
+                        spaceship.getStartingCol() +
+                        " and " +
+                        spaceship.getStartingCol() + spaceship.getTiles()[0].length);
+            }
+            return;
+        }
+        if (validateChoice(choice, false)) {
+            componentChoices.remove(choice);
+            updateGameStatus(game, true);
+        }
+        else {
+            printCommandResult("Invalid choice. The component is not present or cannot be deactivated.");
+        }
+    }
+
+    private boolean validateChoice(ComponentChoice choice, boolean activate) {
         Component component;
         synchronized (gameLock) {
             component = player.getSpaceship()
@@ -309,13 +361,13 @@ public class CardDiscoveredPage extends TUIPage {
             return false;
         }
         if (new CannonVisitor().visit(component)) {
-            ((Cannon) component).setActive(true);
+            ((Cannon) component).setActive(activate);
         }
         else if (new EngineVisitor().visit(component)) {
-            ((Engine) component).setActive(true);
+            ((Engine) component).setActive(activate);
         }
         else if (new ShieldVisitor().visit(component)) {
-            ((Shield) component).setActive(true);
+            ((Shield) component).setActive(activate);
         }
         else {
             return false;
@@ -337,7 +389,7 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
-    private void loadResource(String[] args) {
+    public void loadResource(String[] args) {
         if (args.length != 6 || !args[2].equals("to")) {
             printCommandResult("SYNTAX: load [ granted | revoked ] <index> to <row> <column> <component_slot>");
             return;
@@ -382,7 +434,7 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
-    private void unloadResource(String[] args) {
+    public void unloadResource(String[] args) {
         if (args.length != 5 || !args[3].equals("to")) {
             printCommandResult("SYNTAX: unload <row> <column> <component_slot> to [ granted | revoked ]");
             return;
@@ -423,7 +475,7 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
-    private void moveResource(String[] args) {
+    public void moveResource(String[] args) {
         if (args.length != 7 || !args[3].equals("to")) {
             printCommandResult("SYNTAX: move <source_row> <source_column> <source_slot> to <target_row> <target_column> <target_slot>");
             return;
@@ -464,7 +516,7 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
-    private void commitTransactions(String[] args) {
+    public void commitTransactions(String[] args) {
         ResourceTransaction[] resourceTransactions;
         synchronized (gameLock) {
             resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
@@ -490,7 +542,6 @@ public class CardDiscoveredPage extends TUIPage {
             synchronized (gameLock) {
                 changingPage = true;
             }
-            diceValues = null;
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -506,8 +557,10 @@ public class CardDiscoveredPage extends TUIPage {
                     .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
                     .findFirst().ifPresent((p) -> this.player = p);
             new ClientPlayerController(this.player);
-            this.componentChoices.forEach(this::validateChoice);
-            this.player.getController().storeResources(transactions);
+            if (!forced) {
+                this.componentChoices.forEach((c) -> validateChoice(c, true));
+                this.player.getController().storeResources(transactions);
+            }
             player = this.player;
             this.cardActionBaseName = game.getDiscoveredCard().getCardActionBaseName();
             currentGameSerial = game.getSerial();
@@ -516,8 +569,9 @@ public class CardDiscoveredPage extends TUIPage {
         synchronized (changingPageLock) {
             if (player.getPlayerPhase() != null) {
                 switch (player.getPlayerPhase()) {
-                    case CHOOSING, LANDING, ACTIVATING -> pageView = PageView.MAIN;
+                    // case CHOOSING, LANDING, ACTIVATING -> pageView = PageView.MAIN;
                     case LOADING -> pageView = PageView.LOADING;
+                    default -> pageView = PageView.MAIN;
                 }
             }
             if (pageView == PageView.PLAYER) {
@@ -606,10 +660,12 @@ public class CardDiscoveredPage extends TUIPage {
                 baseRow += (dimensions[0] + 5);
                 ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
                 baseRow += 5;
-                if (diceValues != null && diceValues.length > 0) {
+                if (game.getDiceValues() != null &&
+                        game.getDiceValues().length > 0 &&
+                        !Arrays.stream(game.getDiceValues()).allMatch(Objects::isNull)) {
                     String dicePrint = "Dice: " + String.join(" + ",
-                            Arrays.stream(diceValues).map(String::valueOf).toList()) + " = " +
-                            Arrays.stream(diceValues).mapToInt((d) -> d).sum();
+                            Arrays.stream(game.getDiceValues()).map(String::valueOf).toList()) + " = " +
+                            Arrays.stream(game.getDiceValues()).mapToInt((d) -> d).sum();
                     ConsoleUtils.printToAndRestore(dicePrint, baseRow, baseCol);
                 }
             }
@@ -639,7 +695,7 @@ public class CardDiscoveredPage extends TUIPage {
                         }
                     }
                 }
-                baseRow += player.getRevokedResources().size() / resourcesPerRow + 2;
+                baseRow += player.getGrantedResources().size() / resourcesPerRow + 3;
                 ConsoleUtils.printToAndRestore("Resources to revoke:", baseRow, baseColAfterSpaceship);
                 for (int i = 0; i <= player.getRevokedResources().size() / resourcesPerRow; i++) {
                     for (int j = 0; j < resourcesPerRow; j++) {

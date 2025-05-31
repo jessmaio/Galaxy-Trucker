@@ -65,14 +65,15 @@ public class CannonDrawer extends ComponentDrawer {
 
     @Override
     public ConsoleString[][] getMatrix() {
-        ConsoleString[][] componentMatrix = cannonsRep.get(cannon.getName()).get(cannon.getOrientation()).clone();
-        if (!cannon.isActive()) {
-            for (ConsoleString[] row : componentMatrix) {
-                for (ConsoleString consoleString : row) {
-                    if (consoleString.color() == ConsoleColor.GREEN) {
-                        consoleString.color(ConsoleColor.GREY);
-                    }
+        ConsoleString[][] blueprintMatrix = cannonsRep.get(cannon.getName()).get(cannon.getOrientation());
+        ConsoleString[][] componentMatrix = new ConsoleString[blueprintMatrix.length][blueprintMatrix[0].length];
+        for (int i = 0; i < blueprintMatrix.length; i++) {
+            for (int j = 0; j < blueprintMatrix[i].length; j++) {
+                ConsoleString consoleString = blueprintMatrix[i][j].copy();
+                if (!cannon.isActive() && consoleString.color() == ConsoleColor.GREEN) {
+                    consoleString.color(ConsoleColor.GREY);
                 }
+                componentMatrix[i][j] = consoleString;
             }
         }
         return combineWithConnectors(cannon, componentMatrix);

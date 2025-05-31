@@ -166,7 +166,7 @@ public class SmugglersCard extends Card {
             }
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
-                    this::resourcesTransactionGoods,
+                    this::resourcesTransactionGoodsWon,
                     ResourceTransaction[].class,
                     Void.class);
             getGame().updateSerial();
@@ -178,7 +178,7 @@ public class SmugglersCard extends Card {
                 good.revoke(p, goodsLost);
                 registerAction(getGame().getTurn().getFirst(),
                         "resources-transaction",
-                        this::resourcesTransactionGoods,
+                        this::resourcesTransactionGoodsLost,
                         ResourceTransaction[].class,
                         Void.class);
                 getGame().updateSerial();
@@ -190,7 +190,20 @@ public class SmugglersCard extends Card {
         }
     }
 
-    private Message<Void> resourcesTransactionGoods(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransactionGoodsWon(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+        Player p = virtualView.getUser().getPlayer();
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
+        }
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
+        }
+        virtualView.getDispatcher().clear(getCardActionBaseName());
+        getGame().getController().nextGamePhase();
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private Message<Void> resourcesTransactionGoodsLost(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
