@@ -125,7 +125,7 @@ public class Spaceship implements Serializable {
             if (needsCrew) {
                 flaggedToRemove = cabinsInPiece.stream()
                         .flatMap((c) -> c.getCrew().stream())
-                        .anyMatch((c) -> c.getCrewType() == CrewType.HUMAN);
+                        .noneMatch((c) -> c.getCrewType() == CrewType.HUMAN);
             }
             else {
                 flaggedToRemove = cabinsInPiece.isEmpty();

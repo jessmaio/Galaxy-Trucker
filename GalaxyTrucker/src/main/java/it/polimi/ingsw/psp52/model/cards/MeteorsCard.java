@@ -3,10 +3,7 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.PlayerPhase;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -203,9 +200,36 @@ public class MeteorsCard extends Card {
             for (Shield s : p.getController().getShields()) {
                 s.setActive(false);
             }
+            List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+            p.setSpaceshipPieces(spaceshipPieces);
+            if (spaceshipPieces.size() > 1) {
+                p.setPlayerPhase(PlayerPhase.CHOOSING);
+                registerAction(p,
+                        "spaceship/choose",
+                        this::chooseSpaceship,
+                        Integer.class,
+                        Void.class);
+            }
         }
         meteorsThrown++;
+        if (getGame().getActivePlayers().stream().anyMatch((p) -> p.getSpaceshipPieces().size() > 1)) {
+            getGame().updateSerial();
+        }
+        else {
+            getGame().resetTurn();
+            newTurnStart();
+        }
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         getGame().resetTurn();
         newTurnStart();
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

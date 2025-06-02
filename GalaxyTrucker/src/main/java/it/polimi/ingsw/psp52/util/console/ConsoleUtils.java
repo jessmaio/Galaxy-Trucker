@@ -156,6 +156,12 @@ public class ConsoleUtils {
         }
     }
 
+    public static String getColoredString(String str, ConsoleColor color) {
+        synchronized (lock) {
+            return String.format("%c[38;5;%dm%s%s", escCode, color.ordinal(), str, COLOR_RESET);
+        }
+    }
+
     public static void print(ConsoleString consoleString) {
         synchronized (lock) {
             writer.printf(String.format("%c[38;5;%dm", escCode, consoleString.color().ordinal()) + consoleString.str());

@@ -49,7 +49,7 @@ public class ShipFixPage extends TUIPage {
 
     public ShipFixPage() {
         super();
-        commands.add(new Command("choose", "Chooses the currently displayed spaceship", this::choose));
+        commands.add(new Command("choose", "Chooses the currently displayed spaceship", this::chooseSpaceship));
         commands.add(new Command("spaceship", "Displays the spaceship at the specified index", this::changeSpaceshipPage));
         commands.add(new Command("discard", "Discards the specified component", this::discardComponent));
         commands.add(new Command("place-rocket", "Places rocket on the board, only if the spaceship is valid", this::placeRocket));
@@ -65,6 +65,7 @@ public class ShipFixPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         changingPage = false;
         if (params.containsKey("game")) {
             try {
@@ -145,7 +146,7 @@ public class ShipFixPage extends TUIPage {
         changePageView(pageView, playerColor);
     }
 
-    private void choose(String[] args) {
+    private void chooseSpaceship(String[] args) {
         synchronized (gameLock) {
             if (player == null || player.getSpaceshipPieces().size() == 1) {
                 printCommandResult("Can't choose another spaceship");
@@ -284,6 +285,7 @@ public class ShipFixPage extends TUIPage {
         }
         switch (playerPhase) {
             case IDLE -> ConsoleUtils.printToAndRestore("Fix your spaceship!", 1, 1);
+            case SPACESHIP -> ConsoleUtils.printToAndRestore("Choose your spaceship!", 1, 1);
             case WAITING -> ConsoleUtils.printToAndRestore("Wait here! Other players are fixing their spaceship", 1, 1);
             default -> {
                 // Prints nothing
@@ -387,11 +389,11 @@ public class ShipFixPage extends TUIPage {
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
             ConsoleUtils.printToAndRestore(
                     new ConsoleString(
-                            player.getUser().getUsername(),
+                            player.getUser().getDisplayUsername(32),
                             ConsoleColor.valueOf(player.getColor().name())
                     ),
                     baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
+                    (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
             );
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
             spaceshipDrawer.draw(baseRow, baseCol);

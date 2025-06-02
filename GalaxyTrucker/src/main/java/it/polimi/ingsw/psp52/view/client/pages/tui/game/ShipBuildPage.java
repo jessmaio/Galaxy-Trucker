@@ -89,6 +89,7 @@ public class ShipBuildPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         changingPage = false;
         pageView = PageView.SPACESHIP;
         if (params.containsKey("game")) {
@@ -597,11 +598,11 @@ public class ShipBuildPage extends TUIPage {
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 17) / 2;
             ConsoleUtils.printToAndRestore(
                     new ConsoleString(
-                            player.getUser().getUsername(),
+                            player.getUser().getDisplayUsername(32),
                             ConsoleColor.valueOf(player.getColor().name())
                     ),
                     baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
+                    (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
             );
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship(), true);
             spaceshipDrawer.draw(baseRow, baseCol);

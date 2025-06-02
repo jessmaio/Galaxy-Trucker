@@ -10,5 +10,6 @@ public enum ServerMessageType {
     PILE,
     HOURGLASS,
     DICE,
+    GAME_RESULTS,
     EXIT_GAME
 }

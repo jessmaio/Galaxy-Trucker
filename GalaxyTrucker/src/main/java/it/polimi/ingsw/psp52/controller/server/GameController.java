@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -152,7 +153,8 @@ public class GameController {
 
         // Posizionamento
         tiles[3][3].addComponent(tiles, engine1, true);
-        tiles[3][2].addComponent(tiles, engine2, true);
+        tiles[4][2].addComponent(tiles, engine2, true);
+        tiles[4][5].addComponent(tiles, engine3, true);
         tiles[2][2].addComponent(tiles, battery, true);
         tiles[2][4].addComponent(tiles, cargo1, true);
         tiles[3][4].addComponent(tiles, cargo2, true);
@@ -165,8 +167,7 @@ public class GameController {
         tiles[3][5].addComponent(tiles, cabin2, true);
         tiles[4][1].addComponent(tiles, battery1, true);
         tiles[4][4].addComponent(tiles, battery2, true);
-        tiles[3][0].addComponent(tiles, shield1, true);
-        tiles[4][5].addComponent(tiles, engine3, true);
+        tiles[3][2].addComponent(tiles, shield1, true);
 
         game.updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
@@ -230,6 +231,7 @@ public class GameController {
         }
         player.setSpaceship(spaceshipPieces.get(index));
         if (game.getPhase() == GamePhase.SHIP_FIX) {
+            player.setPlayerPhase(PlayerPhase.IDLE);
             if (player.getSpaceship().checkIntegrity()) {
                 virtualView.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
                         this::placeRocket, Void.class, String.class);
@@ -253,12 +255,14 @@ public class GameController {
             List<Spaceship> spaceshipPieces = player.getSpaceship().getSpaceshipPieces(player, game.getPhase() != GamePhase.SHIP_FIX);
             player.setSpaceshipPieces(spaceshipPieces);
             if (spaceshipPieces.size() == 1) {
+                player.setPlayerPhase(PlayerPhase.IDLE);
                 if (player.getSpaceship().checkIntegrity()) {
                     virtualView.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
                             this::placeRocket, Void.class, String.class);
                 }
             }
             else {
+                player.setPlayerPhase(PlayerPhase.SPACESHIP);
                 player.getSpaceshipPieces().forEach(Spaceship::checkIntegrity);
                 virtualView.getDispatcher().registerHandler(game.getPhase().name() + "/spaceship/choose",
                         this::chooseSpaceship, Integer.class, String.class);
@@ -343,6 +347,7 @@ public class GameController {
                     if (player.getSpaceship().getSpaceshipPieces(player, false).size() > 1 ||
                             !player.getSpaceship().checkIntegrity()) {
                         if (player.getSpaceship().getSpaceshipPieces(player, false).size() > 1) {
+                            player.setPlayerPhase(PlayerPhase.SPACESHIP);
                             player.setSpaceshipPieces(player.getSpaceship().getSpaceshipPieces(player, false));
                         }
                         player.setFinishedBuilding(false);
@@ -393,10 +398,12 @@ public class GameController {
             case CARD_DISCOVERED -> {
                 game.setDiscoveredCard(null);
                 game.clearDiceValues();
+                for (Player p : game.getPlayers()) {
+                    p.getSpaceship().linkConnectors();
+                }
                 if (game.getPiles().getFirst().getCards().isEmpty() ||
                         game.getActivePlayers().stream().allMatch(Player::hasAbandoned)) {
                     game.setPhase(GamePhase.END_OF_GAME);
-                    game.endOfGame();
                 }
                 else {
                     game.setPhase(GamePhase.ADVENTURE_IDLE);
@@ -424,7 +431,21 @@ public class GameController {
                 .filter((p) -> p.getPlayerPhase() == null)
                 .forEach((p) -> p.setPhase(game.getPhase(), PlayerPhase.IDLE));
         setPhaseHandlers();
-        game.updateSerial();
+        if (game.getPhase() == GamePhase.END_OF_GAME) {
+            GameResults[] results = game.endOfGame();
+            game.getPlayers().parallelStream().forEach((p) -> {
+                p.getUser().getVirtualView().reset();
+                p.getUser().getVirtualView().sendMessage(new Message<>(
+                        MessageMode.ASYNCHRONOUS,
+                        ServerMessageType.GAME_RESULTS,
+                        "",
+                        results));
+            });
+            game.getPlayers().clear();
+        }
+        else {
+            game.updateSerial();
+        }
     }
 
     private void setPhaseHandlers() {
@@ -432,14 +453,15 @@ public class GameController {
             case SHIP_BUILD -> {
                 for (Player player : game.getPlayers()) {
                     VirtualView view = player.getUser().getVirtualView();
-                    view.getDispatcher().registerHandler(game.getPhase().name() + "/piles/look",
-                            (virtualView, index) -> {
-                                if (index > 0 && index < game.getPiles().size()) {
-                                    return new Message<>(ServerMessageType.PILE, game.getPiles().get(index).getCards().toArray(Card[]::new));
-                                }
-                                return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
-                            }, Integer.class, Card[].class);
-
+                    if (game.getLevel() != GameLevel.FIRST_FLIGHT) {
+                        view.getDispatcher().registerHandler(game.getPhase().name() + "/piles/look",
+                                (virtualView, index) -> {
+                                    if (index > 0 && index < game.getPiles().size()) {
+                                        return new Message<>(ServerMessageType.PILE, game.getPiles().get(index).getCards().toArray(Card[]::new));
+                                    }
+                                    return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+                                }, Integer.class, Card[].class);
+                    }
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/components/take",
                             (virtualView, index) -> {
                                 if (game.takeComponent(virtualView.getUser().getPlayer(), index)) {
@@ -560,6 +582,12 @@ public class GameController {
                             .getUser().getVirtualView()
                             .getDispatcher().registerHandler(game.getPhase().name() + "/draw-card",
                                     this::drawCard, Void.class, Boolean.class);
+                }
+            }
+            case END_OF_GAME -> {
+                for (Player player : game.getPlayers()) {
+                    VirtualView view = player.getUser().getVirtualView();
+                    view.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
                 }
             }
             default -> {

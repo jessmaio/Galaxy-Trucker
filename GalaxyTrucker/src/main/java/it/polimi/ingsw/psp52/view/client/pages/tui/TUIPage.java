@@ -35,7 +35,7 @@ public abstract class TUIPage implements Page {
 
     public static void printUser() {
         if (ClientController.getInstance().getUser() != null) {
-            String printUsername = "User: " + ClientController.getInstance().getUser().getUsername();
+            String printUsername = "User: " + ClientController.getInstance().getUser().getDisplayUsername(32);
             ConsoleUtils.printToAndRestore(printUsername, 1, ConsoleUtils.getWidth() - printUsername.length());
         }
     }

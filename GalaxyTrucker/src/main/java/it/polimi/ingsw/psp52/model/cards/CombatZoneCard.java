@@ -482,6 +482,38 @@ public class CombatZoneCard extends Card {
         shotsFired++;
         shieldsToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
+        List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+        p.setSpaceshipPieces(spaceshipPieces);
+        if (spaceshipPieces.size() > 1) {
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p,
+                    "spaceship/choose",
+                    this::chooseSpaceship,
+                    Integer.class,
+                    Void.class);
+        }
+        else if (shotsFired < incomingFire.size()) {
+            if (!getGame().getTurn().isEmpty()) {
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
+            }
+        }
+        else {
+            getGame().nextTurn();
+            newTurnStart();
+        }
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);

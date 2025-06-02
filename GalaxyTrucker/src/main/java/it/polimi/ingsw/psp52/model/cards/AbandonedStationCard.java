@@ -80,7 +80,10 @@ public class AbandonedStationCard extends Card {
         }
         Crew crew = new Crew(CrewType.ANY);
         Player p = virtualView.getUser().getPlayer();
-        if (response && crew.count(p) >= crewRequired) {
+        if (response && crew.count(p) < crewRequired) {
+            return new Message<>(ServerMessageType.ERROR, "You don't have enough crew", null);
+        }
+        else if (response) {
             p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             for (Good g : goods){
                 g.grant(p,1);
@@ -96,6 +99,7 @@ public class AbandonedStationCard extends Card {
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {
+            virtualView.getDispatcher().clear(getCardActionBaseName());
             getGame().nextTurn();
             newTurnStart();
             return new Message<>(ServerMessageType.ACK, null);

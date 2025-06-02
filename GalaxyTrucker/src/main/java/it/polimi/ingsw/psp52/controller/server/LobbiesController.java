@@ -46,7 +46,9 @@ public class LobbiesController {
 
     public Message<GameInfo[]> getGames(VirtualView virtualView, GameLevel level) {
         // Adds view to "interested views"
-        views.add(virtualView);
+        synchronized (views) {
+            views.add(virtualView);
+        }
         // Filtering for level
         List<Game> availableGames = new ArrayList<>();
         synchronized (games) {
@@ -91,6 +93,9 @@ public class LobbiesController {
         synchronized (games) {
             games.add(newGame);
         }
+        synchronized (views) {
+            views.remove(virtualView);
+        }
         updateSerial();
         return new Message<>(ServerMessageType.GAME_MODEL, newGame);
     }
@@ -127,6 +132,9 @@ public class LobbiesController {
                     game.addPlayer(p);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(game.getController().getDispatcher());
+                    synchronized (views) {
+                        views.remove(virtualView);
+                    }
                     updateSerial();
                     return new Message<>(ServerMessageType.GAME_MODEL, game);
                 }

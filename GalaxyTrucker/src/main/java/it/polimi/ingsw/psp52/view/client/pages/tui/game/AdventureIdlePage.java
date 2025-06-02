@@ -2,6 +2,8 @@ package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.util.console.ConsoleColor;
+import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.DeckDrawer;
@@ -55,6 +57,7 @@ public class AdventureIdlePage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         changingPage = false;
         pageView = PageView.MAIN;
         if (params.containsKey("game")) {
@@ -262,9 +265,12 @@ public class AdventureIdlePage extends TUIPage {
             int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
             ConsoleUtils.printToAndRestore(
-                    player.getUser().getUsername(),
+                    new ConsoleString(
+                            player.getUser().getDisplayUsername(32),
+                            ConsoleColor.valueOf(player.getColor().name())
+                    ),
                     baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
+                    (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
             );
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
             spaceshipDrawer.draw(baseRow, baseCol);

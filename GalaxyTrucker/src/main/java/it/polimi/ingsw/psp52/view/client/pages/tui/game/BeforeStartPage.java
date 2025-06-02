@@ -28,6 +28,7 @@ public class BeforeStartPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         if (params.containsKey("game")) {
             try {
                 Game game = (Game) params.get("game");
@@ -109,7 +110,7 @@ public class BeforeStartPage extends TUIPage {
             if (!game.getActivePlayers().contains(player)) {
                 printColor = ConsoleColor.GREY;
             }
-            ConsoleUtils.printToAndRestore(new ConsoleString(player.getUser().getUsername(), printColor), baseIndex + i, 0);
+            ConsoleUtils.printToAndRestore(new ConsoleString(player.getUser().getDisplayUsername(32), printColor), baseIndex + i, 0);
         }
     }
 }
