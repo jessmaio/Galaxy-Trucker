@@ -93,6 +93,7 @@ public class CombatZoneCard extends Card {
 
         if (cardLine < 3) {
             cardLine++;
+            getGame().getController().sortPlayersByPosition(getGame().getActivePlayers());
             getGame().resetTurn();
         }
 

@@ -561,7 +561,6 @@ public class ShipBuildPage extends TUIPage {
                     ConsoleUtils.printToAndRestore(String.format("%3d", pageStartIndex + row * columns + column + 1), row * 4 + 3, column * 9 + 1);
                     Component component = componentsToRender[row * columns + column];
                     if (component != null) {
-                        component.discover();
                         ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
                         drawer.draw(row * 4 + 2, column * 9 + 4);
                     }

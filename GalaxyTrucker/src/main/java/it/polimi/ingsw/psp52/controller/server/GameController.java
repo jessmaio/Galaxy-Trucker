@@ -355,7 +355,7 @@ public class GameController {
                         allPlayersOk = false;
                     }
                 }
-                sortPlayersByPosition();
+                sortPlayersByPosition(game.getPlayers());
                 for (Player player : game.getPlayers().stream().filter((p) -> p.getPosition() != -1).toList()) {
                     player.setPlayerPhase(PlayerPhase.WAITING);
                     player.setPosition(-1); // Resets after sort to place later
@@ -411,6 +411,10 @@ public class GameController {
             }
         }
         // TODO: handle disconnects and abandons
+        if (game.getPhase() == GamePhase.CARD_DISCOVERED) {
+            // No actions needed: the card handles it
+            return;
+        }
         game.getPlayers().stream().filter(Player::hasAbandoned).forEach((p) -> p.setPosition(-1));
         game.getAbandonedPlayers().forEach(p -> {
             if (p.getPosition() != -1) {
@@ -418,7 +422,7 @@ public class GameController {
                 p.setPosition(-1);
             }
         });
-        sortPlayersByPosition();
+        sortPlayersByPosition(game.getPlayers());
         game.getActivePlayers().clear();
         game.getActivePlayers().addAll(game.getPlayers().stream().filter((p) -> !p.hasAbandoned()).toList());
         if (game.getPhase() == GamePhase.ADVENTURE_IDLE) {
@@ -596,8 +600,8 @@ public class GameController {
         }
     }
 
-    public void sortPlayersByPosition() {
-        game.getPlayers().sort((player1, player2) -> {
+    public void sortPlayersByPosition(List<Player> players) {
+        players.sort((player1, player2) -> {
             int compareResult = Integer.compare(player2.getLap(), player1.getLap());
             if (compareResult == 0) {
                 compareResult = Integer.compare(player2.getPosition(), player1.getPosition());

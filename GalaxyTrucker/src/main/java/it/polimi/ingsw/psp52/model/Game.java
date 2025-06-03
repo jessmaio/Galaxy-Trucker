@@ -316,7 +316,7 @@ public class Game implements Serializable {
     }
 
     public void startAdventure() {
-        controller.sortPlayersByPosition();
+        controller.sortPlayersByPosition(players);
 
         components = null;
 
@@ -406,7 +406,7 @@ public class Game implements Serializable {
                 minExposedConnectors = playerExposedConnectors;
             }
         }
-        controller.sortPlayersByPosition();
+        controller.sortPlayersByPosition(players);
         for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
 
