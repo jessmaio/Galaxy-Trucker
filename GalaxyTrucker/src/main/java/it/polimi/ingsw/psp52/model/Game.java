@@ -76,6 +76,9 @@ public class Game implements Serializable {
 
     public void removePlayer(Player player) {
         players.remove(player);
+        activePlayers.remove(player);
+        abandonedPlayers.remove(player);
+        turn.remove(player);
         updateSerial();
     }
 

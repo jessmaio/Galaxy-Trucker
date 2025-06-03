@@ -1,9 +1,9 @@
 package it.polimi.ingsw.psp52.model;
 
 public enum GameLevel {
-    FIRST_FLIGHT("FIRST FLIGHT"),
-    ONE("LEVEL 1"),
-    TWO("LEVEL 2");
+    FIRST_FLIGHT("First Flight"),
+    ONE("Level I"),
+    TWO("Level II");
 
     private final String label;
 

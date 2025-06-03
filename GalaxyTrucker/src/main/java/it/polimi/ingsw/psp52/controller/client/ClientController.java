@@ -67,7 +67,6 @@ public class ClientController {
             pagesManager.getCurrentPage().forwardMessage(message);
         }
     }
-
     //Necessario: GUIPagesManager non implementato
     public void setCurrentGame(Game currentGame) {
         this.currentGame = currentGame;

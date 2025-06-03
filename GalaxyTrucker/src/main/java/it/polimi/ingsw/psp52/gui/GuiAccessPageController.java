@@ -1,5 +1,4 @@
 package it.polimi.ingsw.psp52.gui;
-import it.polimi.ingsw.psp52.controller.client.ClientController;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -21,18 +20,11 @@ public class GuiAccessPageController extends GuiPageController {
         super.setContentRoot(this.contentRoot);
     }
 
-    private void rmiConnection() {
-        GuiConnectPage connectPage = new GuiConnectPage();
-        String[] connectString = {"rmi"};
-        connectPage.connect(connectString);
-    }
 
     @FXML
     public void loginAction() throws IOException {
         String username = username_field.getText();
         String password = password_field.getText();
-        ClientController.getInstance().run(false);
-        rmiConnection();
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.login(loginCredentials)){
@@ -46,8 +38,6 @@ public class GuiAccessPageController extends GuiPageController {
     public void signupAction() throws IOException {
         String username = username_field.getText();
         String password = password_field.getText();
-        ClientController.getInstance().run(false);
-        rmiConnection();
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.signup(loginCredentials)){

@@ -8,32 +8,31 @@ import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
 
 
 public class GuiLobbyController extends GuiPageController {
 
-    @FXML private ChoiceBox<GameLevel> newGameLevel;
+    @FXML private ComboBox<GameLevel> newGameLevel;
     @FXML private TextField newGameField;
-
-    @FXML private ChoiceBox<GameLevel> filterGameList;
+    // long selected;
+    @FXML private ComboBox<GameLevel> filterGameList;
     @FXML private ListView<GameInfo> gameListView;
 
     @FXML private Label status_label;
 
-    private final GuiLobby model = new GuiLobby();
+    private final GuiLobby beforeStart = new GuiLobby();
 
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
 
-        // ChoiceBox fulfillment
-        newGameLevel.getItems().setAll(GameLevel.values());
-        filterGameList.getItems().setAll((GameLevel[]) GameLevel.values());
-        filterGameList.getItems().add(0, null); // opzione “All”
-        filterGameList.getSelectionModel().select(0);
-        StringConverter<GameLevel> levelConverter = new StringConverter<>() {
+        // ComboBox fulfillment
+        newGameLevel.getItems().setAll(GameLevel.FIRST_FLIGHT, GameLevel.TWO);
+        newGameLevel.setConverter(new StringConverter<>() {
             @Override
             public String toString(GameLevel level) {
                 return (level == null) ? "Select Level" : level.getLabel();
@@ -48,25 +47,48 @@ public class GuiLobbyController extends GuiPageController {
                 }
                 return null;
             }
-        };
+        });
 
-        newGameLevel.setConverter(levelConverter);
-        filterGameList.setConverter(levelConverter);
+        filterGameList.getItems().setAll(GameLevel.FIRST_FLIGHT, GameLevel.TWO);
+        filterGameList.getItems().add(0, null); // opzione “All”
+        filterGameList.getSelectionModel().select(0);
+        filterGameList.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(GameLevel level) {
+                return (level == null) ? "Filter" : level.getLabel();
+            }
+
+            @Override
+            public GameLevel fromString(String string) {
+                for (GameLevel level : GameLevel.values()) {
+                    if (level.getLabel().equals(string)) {
+                        return level;
+                    }
+                }
+                return null;
+            }
+        });
 
         // ListView set up: ID, name, level, players
-        gameListView.setItems(model.getGames());
+        gameListView.setItems(beforeStart.getGames());
         gameListView.setCellFactory(lv -> new ListCell<>(){
             @Override
             protected void updateItem(GameInfo gi, boolean empty) {
                 super.updateItem(gi, empty);
                 if (empty || gi == null) {
-                    setText(null);
+                    setGraphic(null);
                 } else {
-                    setText(String.format("%08d  %s  %s  %d/4",
-                            gi.getGameId(),
-                            gi.getGameName(),
-                            gi.getLevel().getLabel(),
-                            gi.getPlayerCount()));
+                    Label idLabel = new Label(String.format("%08d", gi.getGameId()));
+                    Label nameLabel = new Label(gi.getGameName());
+                    Label levelLabel = new Label(gi.getLevel().getLabel());
+                    Label playersLabel = new Label(gi.getPlayerCount() + "/4");
+
+                    HBox row = new HBox(idLabel, nameLabel, levelLabel, playersLabel);
+                    row.setSpacing(20);
+                    row.setPadding(new Insets(10));
+
+                    setGraphic(row);
+
                 }
             }
         });
@@ -74,23 +96,28 @@ public class GuiLobbyController extends GuiPageController {
         // Synch filters
         filterGameList.getSelectionModel().selectedItemProperty()
                 .addListener((obs, oldV, newV) -> {
-                    model.applyFilter(newV);
+                    beforeStart.applyFilter(newV);
                     status_label.setText("Filtro applicato: " +
                             (newV == null ? "TUTTI" : newV.getLabel()));
                 });
         // push from Server
         ClientController.getInstance().getClientView().addGuiListener(this::onServerMessage);
-        model.updateGames();
+        beforeStart.updateGames();
+
+        // Aesthetic adjustments
+        double comboBoxWidth = 150;
+        newGameLevel.setPrefWidth(comboBoxWidth);
+        filterGameList.setPrefWidth(comboBoxWidth);
     }
 
     private void onServerMessage(Message<?> message) {
         if (ServerMessageType.GAMES.name().equals(message.getType())) {
             GameInfo[] arg = (GameInfo[]) message.getBody();
-            Platform.runLater(() -> model.getGames().setAll(arg));
+            Platform.runLater(() -> beforeStart.getGames().setAll(arg));
         }
         else if (ServerMessageType.GAMES_UPDATE.name().equals(message.getType())) {
             // Someone created or joined a game
-            Platform.runLater(model::updateGames);
+            Platform.runLater(beforeStart::updateGames);
         }
 
     }
@@ -104,7 +131,7 @@ public class GuiLobbyController extends GuiPageController {
             return;
         }
         try {
-            model.create(name, level);
+            beforeStart.create(name, level);
             switchPage("waitingRoom");
         } catch (Exception e) {
             e.printStackTrace();
@@ -115,12 +142,13 @@ public class GuiLobbyController extends GuiPageController {
     @FXML
     private void joinGameAction() {
         GameInfo selected = gameListView.getSelectionModel().getSelectedItem();
+        //this.selected = selected.getGameId();
         if (selected == null) {
             status_label.setText("Seleziona prima una partita");
             return;
         }
         try {
-            model.join(selected.getGameId());
+            beforeStart.join(selected.getGameId());
             switchPage("waitingRoom");
         } catch (Exception e) {
             status_label.setText("Errore join: " + e.getMessage());

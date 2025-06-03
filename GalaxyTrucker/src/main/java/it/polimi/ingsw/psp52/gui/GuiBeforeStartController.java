@@ -3,30 +3,41 @@ package it.polimi.ingsw.psp52.gui;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 
+import javafx.application.Platform;
+import javafx.collections.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
+import javafx.scene.layout.VBox;
 
 public class GuiBeforeStartController extends GuiPageController {
 
     @FXML private Label gameName;
-    @FXML private ListView<String> playersListView;
+    @FXML private VBox playersList;
     @FXML private Label status_label;
+    private final ObservableList<String> players = FXCollections.observableArrayList();
     private Game currentGame;
-    GuiBeforeStart model = new GuiBeforeStart();
+    GuiBeforeStart beforeStart = new GuiBeforeStart();
 
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
+
+        players.addListener((ListChangeListener<String>) change -> {
+            playersList.getChildren().clear();
+            for (String player : players) {
+                Label playerLabel = new Label(player);
+                playersList.getChildren().add(playerLabel);
+            }
+        });
+
         Game currentGame = ClientController.getInstance().getCurrentGame();
         if (currentGame == null) {
             status_label.setText("ERROR: No game found");
             return;
         }
-
         gameName.setText(currentGame.getGameName());
-        model.refreshPlayers(currentGame);
-        playersListView.setItems(model.getPlayers());
+        beforeStart.refreshPlayers(currentGame);
+        players.setAll(beforeStart.getPlayers());
 
         startListeningForGameUpdates(currentGame);
     }
@@ -35,13 +46,14 @@ public class GuiBeforeStartController extends GuiPageController {
     protected void handleGameUpdate(Game gameUpdate) {
         this.currentGame = gameUpdate;
         gameName.setText(gameUpdate.getGameName());
-        model.refreshPlayers(gameUpdate);
+        beforeStart.refreshPlayers(gameUpdate);
+        Platform.runLater(() -> players.setAll(beforeStart.getPlayers()));
     }
 
     @FXML
-    private void abandon() {
+    private void exitAction() {
         try{
-            model.abandon();
+            beforeStart.exit();
             switchPage("lobby");
         } catch (Exception e) {
             e.printStackTrace();
@@ -52,7 +64,7 @@ public class GuiBeforeStartController extends GuiPageController {
     @FXML
     private void startAdventure() {
         try{
-            model.startAdventure();
+            beforeStart.startAdventure();
             switchPage("BuildPage_level2");
         } catch (Exception e) {
             e.printStackTrace();

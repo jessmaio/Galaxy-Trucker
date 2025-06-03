@@ -15,9 +15,10 @@ public class GuiMain extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/it/polimi/ingsw/psp52/login_test_scene.fxml")));
+        Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/it/polimi/ingsw/psp52/serverConnection.fxml")));
         if(root!=null){
             Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/style/style.css").toExternalForm());
             stage.setScene(scene);
             stage.setTitle("Galaxy Trucker");
             stage.setFullScreen(true);
