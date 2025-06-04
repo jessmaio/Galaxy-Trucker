@@ -75,7 +75,10 @@ public class AbandonedShipCard extends Card {
         }
         Crew crew = new Crew(CrewType.ANY);
         Player p = virtualView.getUser().getPlayer();
-        if (response && crew.count(p) > crewLost) {
+        if (response && crew.count(p) <= crewLost) {
+            return new Message<>(ServerMessageType.ERROR, "You don't have enough crew", null);
+        }
+        else if (response) {
             p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             crew.revoke(p, crewLost);
             p.setPlayerPhase(PlayerPhase.LOADING);

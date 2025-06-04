@@ -68,6 +68,7 @@ public class ShipLoadPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         changingPage = false;
         pageView = PageView.SPACESHIP;
         if (params.containsKey("game")) {
@@ -366,18 +367,20 @@ public class ShipLoadPage extends TUIPage {
                 int baseColAfterSpaceship = baseCol + player.getSpaceship().getTiles()[0].length * 5 + 5;
                 int resourcesPerRow = 5;
                 ConsoleUtils.printToAndRestore("Granted resources:", baseRow, baseColAfterSpaceship);
+                baseRow++;
                 for (int i = 0; i <= player.getGrantedResources().size() / resourcesPerRow; i++) {
                     for (int j = 0; j < resourcesPerRow; j++) {
                         if (i * resourcesPerRow + j < player.getGrantedResources().size()) {
                             ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
-                                    baseRow + i + 1, baseColAfterSpaceship + j * 3);
+                                    baseRow, baseColAfterSpaceship + j * 3);
                             Resource resource = player.getGrantedResources().get(i * resourcesPerRow + j);
                             ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
                             if (drawer != null) {
-                                drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);
+                                drawer.draw(baseRow, baseColAfterSpaceship + j * 3 + 2);
                             }
                         }
                     }
+                    baseRow++;
                 }
             }
         }

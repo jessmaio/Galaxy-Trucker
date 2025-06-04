@@ -93,6 +93,7 @@ public class CombatZoneCard extends Card {
 
         if (cardLine < 3) {
             cardLine++;
+            getGame().getController().sortPlayersByPosition(getGame().getActivePlayers());
             getGame().resetTurn();
         }
 
@@ -393,18 +394,16 @@ public class CombatZoneCard extends Card {
     private void fireShots(Player p) {
         shotsFired = 0;
         p.setPlayerPhase(PlayerPhase.THROWING);
-        registerAction(p, "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().clearDiceValues();
+        registerAction(p, "throw-dice", this::throwDice, Void.class, Void.class);
         getGame().updateSerial();
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = getGame().getTurn().getFirst();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
-        incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        getGame().getController().throwDice();
+        incomingFire.get(shotsFired).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
             getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
@@ -414,7 +413,7 @@ public class CombatZoneCard extends Card {
                     Void.class);
         }
         getGame().updateSerial();
-        return new Message<>(ServerMessageType.DICE, diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
@@ -484,10 +483,43 @@ public class CombatZoneCard extends Card {
         shotsFired++;
         shieldsToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
+        List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+        p.setSpaceshipPieces(spaceshipPieces);
+        if (spaceshipPieces.size() > 1) {
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p,
+                    "spaceship/choose",
+                    this::chooseSpaceship,
+                    Integer.class,
+                    Void.class);
+        }
+        else if (shotsFired < incomingFire.size()) {
+            if (!getGame().getTurn().isEmpty()) {
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
+            }
+        }
+        else {
+            getGame().nextTurn();
+            newTurnStart();
+        }
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
                 getGame().updateSerial();
             }
         }

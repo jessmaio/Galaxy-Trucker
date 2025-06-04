@@ -3,10 +3,7 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.PlayerPhase;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -61,31 +58,31 @@ public class MeteorsCard extends Card {
 
     private void newTurnStart() {
         componentsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty() || meteorsThrown == meteors.size()) {
             getGame().getController().nextGamePhase();
             return;
         }
         getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().clearDiceValues();
+        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
         getGame().updateSerial();
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
-        Player p = virtualView.getUser().getPlayer();
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
+        getGame().getController().throwDice();
         if (meteorsThrown >= meteors.size()) {
             // No more meteors to throw Exception
             getGame().getController().nextGamePhase();
             return new Message<>(ServerMessageType.ERROR, "No more meteors!", null);
         }
-        meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        meteors.get(meteorsThrown).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
 
         getGame().resetTurn();
         startActivation();
-        return new Message<>(ServerMessageType.ACK, diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private void startActivation() {
@@ -135,6 +132,7 @@ public class MeteorsCard extends Card {
         }
         if (totalCharge == 0) {
             // Nothing to activate -> proceed
+            p.setPlayerPhase(PlayerPhase.WAITING);
             getGame().nextTurn();
             startActivation();
             return new Message<>(ServerMessageType.ACK, null);
@@ -182,6 +180,7 @@ public class MeteorsCard extends Card {
             }
         });
 
+        p.setPlayerPhase(PlayerPhase.WAITING);
         getGame().nextTurn();
         startActivation();
 
@@ -201,9 +200,36 @@ public class MeteorsCard extends Card {
             for (Shield s : p.getController().getShields()) {
                 s.setActive(false);
             }
+            List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+            p.setSpaceshipPieces(spaceshipPieces);
+            if (spaceshipPieces.size() > 1) {
+                p.setPlayerPhase(PlayerPhase.CHOOSING);
+                registerAction(p,
+                        "spaceship/choose",
+                        this::chooseSpaceship,
+                        Integer.class,
+                        Void.class);
+            }
         }
         meteorsThrown++;
+        if (getGame().getActivePlayers().stream().anyMatch((p) -> p.getSpaceshipPieces().size() > 1)) {
+            getGame().updateSerial();
+        }
+        else {
+            getGame().resetTurn();
+            newTurnStart();
+        }
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         getGame().resetTurn();
         newTurnStart();
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

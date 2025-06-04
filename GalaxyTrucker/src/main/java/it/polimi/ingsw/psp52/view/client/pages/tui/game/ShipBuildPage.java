@@ -73,6 +73,10 @@ public class ShipBuildPage extends TUIPage {
         commands.add(new Command("place-rocket", "Places rocket on the board, terminating build phase", this::placeRocket));
         commands.add(new Command("rotate-hourglass", "Rotates the hourglass", this::rotateHourglass));
 
+        // TODO: remove in final version
+        commands.add(new Command("fastship", "Instantly build a spaceship", this::fastship));
+
+
         commands.add(new Command("switch", "Switches to the specified page", this::switchPage));
 
         pageViewRenderersMap.put(PageView.COMMANDS, this::renderHelp);
@@ -85,6 +89,7 @@ public class ShipBuildPage extends TUIPage {
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         changingPage = false;
         pageView = PageView.SPACESHIP;
         if (params.containsKey("game")) {
@@ -365,6 +370,17 @@ public class ShipBuildPage extends TUIPage {
         }
     }
 
+    // TODO: remove in final version
+    private void fastship(String[] args) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(gamePhase.name() + "/board/fastship", null)
+        );
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            printCommandResult(response.getDescription());
+        }
+    }
+
+
     private void updateGameStatus(Game game) {
         synchronized (gameLock) {
             if (changingPage || game.getSerial() <= currentGameSerial) {
@@ -545,7 +561,6 @@ public class ShipBuildPage extends TUIPage {
                     ConsoleUtils.printToAndRestore(String.format("%3d", pageStartIndex + row * columns + column + 1), row * 4 + 3, column * 9 + 1);
                     Component component = componentsToRender[row * columns + column];
                     if (component != null) {
-                        component.discover();
                         ComponentDrawer drawer = ComponentDrawerFactory.factory(component);
                         drawer.draw(row * 4 + 2, column * 9 + 4);
                     }
@@ -582,11 +597,11 @@ public class ShipBuildPage extends TUIPage {
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 17) / 2;
             ConsoleUtils.printToAndRestore(
                     new ConsoleString(
-                            player.getUser().getUsername(),
+                            player.getUser().getDisplayUsername(32),
                             ConsoleColor.valueOf(player.getColor().name())
                     ),
                     baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
+                    (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
             );
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship(), true);
             spaceshipDrawer.draw(baseRow, baseCol);

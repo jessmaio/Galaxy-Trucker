@@ -6,12 +6,12 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 
 import java.io.Serializable;
 import java.util.EnumMap;
-import java.util.Objects;
 
 public abstract class Component implements Serializable {
     private final String name;
     private final String icon;
     private boolean discovered;
+    private boolean reserved;
     private Direction orientation;
     private boolean connected;
     private Integer row;
@@ -25,14 +25,24 @@ public abstract class Component implements Serializable {
         this.icon = icon;
         this.orientation = Direction.UP;
         this.discovered = false;
+        this.reserved = false;
         this.connected = false;
-        this.connectors = Objects.requireNonNullElseGet(connectors, () -> new EnumMap<>(Direction.class));
+        this.connectors = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            if (connectors.containsKey(direction) && connectors.get(direction) != null) {
+                this.connectors.put(direction, connectors.get(direction).copy());
+            }
+            else {
+                this.connectors.put(direction, new Connector(ConnectorType.NONE));
+            }
+        }
     }
 
     protected Component(Component component) {
         this.name = component.getName();
         this.icon = component.getIcon();
         this.discovered = component.isDiscovered();
+        this.reserved = component.isReserved();
         this.orientation = component.getOrientation();
         this.connected = component.isConnected();
         this.row = component.getRow();
@@ -70,6 +80,10 @@ public abstract class Component implements Serializable {
         return discovered;
     }
 
+    public boolean isReserved() {
+        return reserved;
+    }
+
     public boolean isConnected() {
         return connected;
     }
@@ -84,6 +98,10 @@ public abstract class Component implements Serializable {
 
     public void discover() {
         discovered = true;
+    }
+
+    public void reserve() {
+        reserved = true;
     }
 
     public void rotate(Direction direction) {

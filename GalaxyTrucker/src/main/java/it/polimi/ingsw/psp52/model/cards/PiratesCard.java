@@ -3,13 +3,9 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.PlayerPhase;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.model.resources.Crew;
@@ -120,7 +116,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon", null);
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
@@ -179,8 +175,10 @@ public class PiratesCard extends Card {
             if (totalFirepower < requiredFirepower) {
                 shotsFired = 0;
                 if (!getGame().getTurn().isEmpty()) {
+                    getGame().clearDiceValues();
                     getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                    getGame().updateSerial();
                 }
                 return new Message<>(ServerMessageType.ACK, null);
             }
@@ -190,14 +188,11 @@ public class PiratesCard extends Card {
         }
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Object body) {
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
-        incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        getGame().getController().throwDice();
+        incomingFire.get(shotsFired).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
             getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
@@ -207,7 +202,7 @@ public class PiratesCard extends Card {
                     Void.class);
             getGame().updateSerial();
         }
-        return new Message<>(ServerMessageType.DICE, diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
@@ -228,7 +223,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new ShieldVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not an engine", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
@@ -278,10 +273,44 @@ public class PiratesCard extends Card {
         shotsFired++;
         shieldsToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
+        List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+        p.setSpaceshipPieces(spaceshipPieces);
+        if (spaceshipPieces.size() > 1) {
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p,
+                    "spaceship/choose",
+                    this::chooseSpaceship,
+                    Integer.class,
+                    Void.class);
+        }
+        else if (shotsFired < incomingFire.size()) {
+            if (!getGame().getTurn().isEmpty()) {
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
+            }
+        }
+        else {
+            getGame().nextTurn();
+            newTurnStart();
+        }
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
                 getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
             }
         }
         else {

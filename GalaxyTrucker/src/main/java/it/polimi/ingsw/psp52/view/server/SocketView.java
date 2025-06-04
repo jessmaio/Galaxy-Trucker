@@ -65,6 +65,7 @@ public class SocketView extends VirtualView {
     public boolean sendMessage(Message<?> message) {
         synchronized (outputLock) {
             try {
+                System.out.println("Sent message: " + message);
                 outputStream.writeObject(message);
                 outputStream.flush();
                 return true;

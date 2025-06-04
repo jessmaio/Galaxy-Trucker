@@ -137,7 +137,9 @@ public class ConsoleUtils {
      */
     public static void restoreColor() {
         synchronized (lock) {
-            setColor(savedColor);
+            if (savedColor != null) {
+                setColor(savedColor);
+            }
             colorMem = false;
         }
     }
@@ -151,6 +153,12 @@ public class ConsoleUtils {
     public static void highlight() {
         synchronized (lock) {
             writer.printf(String.format("%c[7m", escCode));
+        }
+    }
+
+    public static String getColoredString(String str, ConsoleColor color) {
+        synchronized (lock) {
+            return String.format("%c[38;5;%dm%s%s", escCode, color.ordinal(), str, COLOR_RESET);
         }
     }
 

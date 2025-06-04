@@ -29,16 +29,16 @@ public class LobbyPage extends TUIPage {
         commands.add(new Command("filter", "Filters available matches by the specified Game Level", this::filter));
         commands.add(new Command("join", "Joins the specified game", this::join));
         commands.add(new Command("create", "Creates a new game", this:: create));
-
-        currentGamesUpdate = -1;
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGamesUpdate = -1;
         if (params.containsKey("games")) {
             try {
                 GameInfo[] games = (GameInfo[]) params.get("games");
                 synchronized (allGames) {
+                    allGames.clear();
                     allGames.addAll(Arrays.asList(games));
                 }
             }

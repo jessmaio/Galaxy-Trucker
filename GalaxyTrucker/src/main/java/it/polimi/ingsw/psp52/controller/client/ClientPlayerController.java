@@ -97,6 +97,9 @@ public class ClientPlayerController extends PlayerController {
                     switch (transaction.to()) {
                         case GRANTED_BUFFER -> grantedResources.add(resource);
                         case REVOKED_BUFFER -> actuallyRevokedResources.add(resource);
+                        default -> {
+                            return false;
+                        }
                     }
                 }
             }

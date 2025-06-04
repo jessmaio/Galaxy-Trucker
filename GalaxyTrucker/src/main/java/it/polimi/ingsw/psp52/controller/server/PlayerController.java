@@ -10,13 +10,10 @@ import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class PlayerController {
 
     private final Player player;
-
-    private final Random rand = new Random();
 
     public PlayerController(Player player) {
         this.player = player;
@@ -25,10 +22,6 @@ public class PlayerController {
 
     public Player getPlayer() {
         return player;
-    }
-
-    public int throwDice() {
-        return rand.nextInt(6) + 1;
     }
 
     public boolean storeResources(List<ResourceTransaction> resourceTransaction) {
@@ -110,6 +103,9 @@ public class PlayerController {
                     switch (transaction.to()) {
                         case GRANTED_BUFFER -> grantedResources.add(resource);
                         case REVOKED_BUFFER -> actuallyRevokedResources.add(resource);
+                        default -> {
+                            return false;
+                        }
                     }
                 }
             }

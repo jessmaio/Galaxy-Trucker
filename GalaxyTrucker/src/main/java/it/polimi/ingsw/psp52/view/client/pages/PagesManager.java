@@ -22,18 +22,17 @@ public class PagesManager {
         this.cli = cli;
         containerPage = new ContainerPage();
 
-        if (cli) { //TUI
-            tuiPages.put("connect", new ConnectPage());
-            tuiPages.put("access", new AccessPage());
-            tuiPages.put("play", new PlayPage());
-            tuiPages.put("lobby", new LobbyPage());
-            tuiPages.put("game/before_start", new BeforeStartPage());
-            tuiPages.put("game/ship_build", new ShipBuildPage());
-            tuiPages.put("game/ship_fix", new ShipFixPage());
-            tuiPages.put("game/ship_load", new ShipLoadPage());
-            tuiPages.put("game/adventure_idle", new AdventureIdlePage());
-            tuiPages.put("game/card_discovered", new CardDiscoveredPage());
-        }
+        tuiPages.put("connect", new ConnectPage());
+        tuiPages.put("access", new AccessPage());
+        tuiPages.put("play", new PlayPage());
+        tuiPages.put("lobby", new LobbyPage());
+        tuiPages.put("game/before_start", new BeforeStartPage());
+        tuiPages.put("game/ship_build", new ShipBuildPage());
+        tuiPages.put("game/ship_fix", new ShipFixPage());
+        tuiPages.put("game/ship_load", new ShipLoadPage());
+        tuiPages.put("game/adventure_idle", new AdventureIdlePage());
+        tuiPages.put("game/card_discovered", new CardDiscoveredPage());
+        tuiPages.put("game/end_of_game", new EndOfGamePage());
 
         loadPage("connect", new HashMap<>());
     }

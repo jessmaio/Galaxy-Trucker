@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.util.generators.*;
+import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
 
 import java.io.Serializable;
 import java.util.*;
@@ -25,6 +26,7 @@ public class Game implements Serializable {
     private Board board;
     private List<Player> turn;
     private Card discoveredCard;
+    private Integer[] diceValues;
 
     private long serial;
 
@@ -39,6 +41,7 @@ public class Game implements Serializable {
         this.activePlayers = new ArrayList<>();
         this.abandonedPlayers = new ArrayList<>();
         this.turn = new ArrayList<>();
+        this.diceValues = new Integer[0];
 
         this.serial = 0;
     }
@@ -127,6 +130,14 @@ public class Game implements Serializable {
 
     public void setDiscoveredCard(Card discoveredCard) {
         this.discoveredCard = discoveredCard;
+    }
+
+    public Integer[] getDiceValues() {
+        return diceValues;
+    }
+
+    public void clearDiceValues() {
+        diceValues = new Integer[2];
     }
 
     public GameController getController() {
@@ -235,7 +246,7 @@ public class Game implements Serializable {
     }
 
     public boolean returnComponent(Player player) {
-        if (player.getHand() != null) {
+        if (!(player.getHand() == null || player.getHand().isReserved())) {
             int firstFreeIndex = 0;
             while (firstFreeIndex < components.length && components[firstFreeIndex] != null) {
                 firstFreeIndex++;
@@ -308,6 +319,8 @@ public class Game implements Serializable {
     }
 
     public void startAdventure() {
+        controller.sortPlayersByPosition(players);
+
         components = null;
 
         abandonedPlayers = new ArrayList<>();
@@ -336,6 +349,8 @@ public class Game implements Serializable {
         turn.getFirst().setPlayerPhase(PlayerPhase.IDLE);
 
         discoveredCard = null;
+
+        diceValues = new Integer[2];
     }
 
     public void changePosition(Player player, int flightDays) {
@@ -383,21 +398,28 @@ public class Game implements Serializable {
         board.getPath()[player.getPosition()].setOccupied(true);
     }
 
-    public void endOfGame() {
+    public GameResults[] endOfGame() {
+        List<GameResults> results = new ArrayList<>();
+
+        // Computes min exposed connectors
         int minExposedConnectors = Integer.MAX_VALUE;
-        for (int i = 0; i < activePlayers.size(); i++) {
-            activePlayers.get(i).creditsTransaction(board.getFinishOrderReward()[i]);
-            int playerExposedConnectors = activePlayers.get(i).getController().countExposedConnectors();
+        for (Player activePlayer : activePlayers) {
+            int playerExposedConnectors = activePlayer.getController().countExposedConnectors();
             if (playerExposedConnectors < minExposedConnectors) {
                 minExposedConnectors = playerExposedConnectors;
             }
         }
-        for (Player activePlayer : activePlayers) {
-            if (activePlayer.getController().countExposedConnectors() == minExposedConnectors) {
-                activePlayer.creditsTransaction(board.getBestShipAwardPoints());
+        controller.sortPlayersByPosition(players);
+        for (int i = 0; i < players.size(); i++) {
+            Player player = players.get(i);
+
+            // Finish order
+            int finishReward = 0;
+            if (!player.hasAbandoned()) {
+                finishReward = board.getFinishOrderReward()[i];
             }
-        }
-        for (Player player : players) {
+            player.creditsTransaction(finishReward);
+
             // Sell goods
             int creditsForGoods = 0;
             List<Good> spaceshipGoods = player.getController().getCargoHolds().stream()
@@ -412,7 +434,31 @@ public class Game implements Serializable {
             player.creditsTransaction(creditsForGoods);
 
             // Pay discarded components
-            player.creditsTransaction(player.getDiscardPile().size() * board.getLostComponentPenalty());
+            int discardedComponentsPenalty = player.getDiscardPile().size() * board.getLostComponentPenalty();
+            player.creditsTransaction(discardedComponentsPenalty);
+
+            int bestShipAward = 0;
+            if (!player.hasAbandoned() && player.getController().countExposedConnectors() == minExposedConnectors) {
+                bestShipAward = board.getBestShipAwardPoints();
+            }
+            player.creditsTransaction(bestShipAward);
+
+            results.add(new GameResults(player, finishReward, creditsForGoods, bestShipAward, discardedComponentsPenalty, player.getCredits()));
         }
+        results.sort((result1, result2) -> {
+            int compareResult = Integer.compare(result2.totalCredits(), result1.totalCredits());
+            if (compareResult == 0) {
+                compareResult = Integer.compare(result2.player().getLap(), result1.player().getLap());
+                if (compareResult == 0) {
+                    compareResult = Integer.compare(result2.player().getPosition(), result1.player().getPosition());
+                }
+            }
+            return compareResult;
+        });
+
+        activePlayers.clear();
+        abandonedPlayers.clear();
+
+        return results.toArray(GameResults[]::new);
     }
 }
