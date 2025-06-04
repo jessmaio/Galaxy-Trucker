@@ -50,7 +50,7 @@ public final class SpaceshipsGenerator {
                         }
                     }
                 }
-                spaceship = new Spaceship(5, 4, tiles, "cardboard/cardboard-2.jpg");
+                spaceship = new Spaceship(5, 4, tiles, "cardboard/cardboard-1b.jpg");
                 spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), ComponentsGenerator.getCentralCabin(player.getColor()), true);
             }
             default -> spaceship = null;

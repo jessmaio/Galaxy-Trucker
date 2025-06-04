@@ -45,7 +45,7 @@ public class GuiAccessPageController extends GuiPageControllers {
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.login(loginCredentials)){
-            switchPage("BuildPage_level2");
+            switchPage("BuildPage");
         }else{
             status_label.setText("Wrong nickname or password");
         }
@@ -61,7 +61,7 @@ public class GuiAccessPageController extends GuiPageControllers {
         GuiAccessPage accessPage = new GuiAccessPage();
         String[] loginCredentials = {username, password};
         if(accessPage.signup(loginCredentials)){
-            switchPage("BuildPage_level2");
+            switchPage("BuildPage");
         }else{
             status_label.setText("Signup Failed");
         }
