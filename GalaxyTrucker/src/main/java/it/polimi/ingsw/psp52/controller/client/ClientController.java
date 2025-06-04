@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client;
 
+import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.User;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.network.ClientView;
@@ -9,6 +10,8 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import java.util.Scanner;
 
 public class ClientController {
+    private boolean cli = false;
+
     private final static ClientController instance = new ClientController();
 
     private ClientView clientView;
@@ -17,8 +20,9 @@ public class ClientController {
 
     private PagesManager pagesManager;
 
-    private ClientController() {
+    private Game currentGame;
 
+    private ClientController() {
     }
 
     public static ClientController getInstance() {
@@ -59,6 +63,15 @@ public class ClientController {
     }
 
     public void pushMessage(Message<?> message) {
-        pagesManager.getCurrentPage().forwardMessage(message);
+        if (cli) {
+            pagesManager.getCurrentPage().forwardMessage(message);
+        }
+    }
+    //Necessario: GUIPagesManager non implementato
+    public void setCurrentGame(Game currentGame) {
+        this.currentGame = currentGame;
+    }
+    public Game getCurrentGame() {
+        return this.currentGame;
     }
 }

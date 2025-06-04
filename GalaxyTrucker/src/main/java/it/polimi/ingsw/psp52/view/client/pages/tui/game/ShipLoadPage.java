@@ -1,14 +1,17 @@
 package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
-import it.polimi.ingsw.psp52.controller.server.PlayerController;
+import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
+import it.polimi.ingsw.psp52.util.console.ConsoleColor;
+import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.resources.ResourceDrawer;
 import it.polimi.ingsw.psp52.view.client.drawers.resources.ResourceDrawerFactory;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -19,7 +22,10 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public class ShipLoadPage extends TUIPage {
+    private static final GamePhase gamePhase = GamePhase.SHIP_LOAD;
+
     private enum PageView {
+        COMMANDS,
         SPACESHIP,
         BOARD,
         PLAYER
@@ -35,7 +41,7 @@ public class ShipLoadPage extends TUIPage {
 
     private Player player;
 
-    private PlayerColor watchedPlayer;
+    private PlayerColor watchedPlayer = null;
 
     private final Object gameLock = new Object();
 
@@ -43,29 +49,32 @@ public class ShipLoadPage extends TUIPage {
 
     private final List<ResourceTransaction> transactions = new ArrayList<>();
 
+    private boolean changingPage = false;
+
     public ShipLoadPage() {
         super();
-        commands.put("load", this::loadResource);
-        commands.put("unload", this::unloadResource);
-        commands.put("commit", this::commitTransactions);
+        commands.add(new Command("load", "Loads the resource to the component", this::loadResource));
+        commands.add(new Command("unload", "Unloads the resource from the component", this::unloadResource));
+        commands.add(new Command("move", "Moves the resource from one component to another", this::moveResource));
+        commands.add(new Command("commit", "Commits all the resource transactions", this::commitTransactions));
 
-        commands.put("switch", this::switchPage);
+        commands.add(new Command("switch", "Switches to the specified page", this::switchPage));
 
+        pageViewRenderersMap.put(PageView.COMMANDS, this::renderHelp);
         pageViewRenderersMap.put(PageView.SPACESHIP, this::renderSpaceship);
         pageViewRenderersMap.put(PageView.BOARD, this::renderBoard);
         pageViewRenderersMap.put(PageView.PLAYER, this::renderPlayers);
-
-        watchedPlayer = null;
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
-
+        currentGameSerial = -1;
+        changingPage = false;
         pageView = PageView.SPACESHIP;
         if (params.containsKey("game")) {
             try {
                 Game game = (Game) params.get("game");
-                updateGameStatus(game);
+                updateGameStatus(game, false);
             }
             catch (ClassCastException e) {
                 // Do nothing
@@ -78,7 +87,7 @@ public class ShipLoadPage extends TUIPage {
         if (message.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             try {
                 Game game = (Game) message.getBody();
-                updateGameStatus(game);
+                updateGameStatus(game, false);
             }
             catch (ClassCastException e) {
                 // Do nothing
@@ -86,10 +95,15 @@ public class ShipLoadPage extends TUIPage {
         }
     }
 
-    private boolean switchPage(String[] args) {
+    @Override
+    protected void help(String[] args) {
+        changePageView(PageView.COMMANDS, null);
+    }
+
+    private void switchPage(String[] args) {
         if (args.length < 1 || args.length > 2) {
             printCommandResult("SYNTAX: switch [ spaceship | player <color> | board ]");
-            return false;
+            return;
         }
         String pageString = args[0];
         PageView pageView;
@@ -97,29 +111,39 @@ public class ShipLoadPage extends TUIPage {
             pageView = PageView.valueOf(pageString.toUpperCase());
         } catch (IllegalArgumentException e) {
             printCommandResult("Invalid page. Options: spaceship, player, board");
-            return false;
+            return;
         }
         PlayerColor playerColor = null;
+        Set<PlayerColor> availableColors = new HashSet<>(3);
+        synchronized (gameLock) {
+            availableColors.addAll(game.getPlayers().stream()
+                    .map(Player::getColor)
+                    .filter(color -> color != player.getColor())
+                    .toList());
+        }
         if (args.length == 2) { // Only for player
             String arg = args[1];
             try {
                 playerColor = PlayerColor.valueOf(arg.toUpperCase());
-            }
-            catch (IllegalArgumentException e) {
+                if (!availableColors.contains(playerColor)) {
+                    printCommandResult("Invalid player color. Options: " + String.join(", ",
+                            availableColors.stream().map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
+                    return;
+                }
+            } catch (IllegalArgumentException e) {
                 printCommandResult("Invalid player color. Options: " + String.join(", ",
-                        Arrays.stream(PlayerColor.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
-                return false;
+                        availableColors.stream().map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
+                return;
             }
             this.watchedPlayer = playerColor;
         }
         changePageView(pageView, playerColor);
-        return false;
     }
 
-    private boolean loadResource(String[] args) {
+    private void loadResource(String[] args) {
         if (args.length != 6 || !args[2].equals("to")) {
             printCommandResult("SYNTAX: load [ granted | revoked ] <index> to <row> <column> <component_slot>");
-            return false;
+            return;
         }
         String buffer = args[0];
         ResourcePlacement from;
@@ -128,8 +152,8 @@ public class ShipLoadPage extends TUIPage {
             case "granted" -> from = ResourcePlacement.GRANTED_BUFFER;
             case "revoked" -> from = ResourcePlacement.REVOKED_BUFFER;
             default -> {
-                printCommandResult("Invalid source target. Valid options: granted, revoked");
-                return false;
+                printCommandResult("Invalid source. Valid options: granted, revoked");
+                return;
             }
         }
         String selectedIndex = args[1];
@@ -138,41 +162,43 @@ public class ShipLoadPage extends TUIPage {
         String selectedSlot = args[5];
         ResourceTransaction newTransaction;
         try {
-            int index = Integer.parseInt(selectedIndex);
-            int row = Integer.parseInt(selectedRow);
-            int col = Integer.parseInt(selectedCol);
-            int slot = Integer.parseInt(selectedSlot);
-            newTransaction = new ResourceTransaction(from, to, index, row, col, slot);
+            synchronized (gameLock) {
+                int index = Integer.parseInt(selectedIndex) - 1;
+                int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+                int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
+                int slot = Integer.parseInt(selectedSlot) - 1;
+                newTransaction = new ResourceTransaction(from, to, index, row, col, slot);
+            }
         }
         catch (NumberFormatException e) {
             printCommandResult("Invalid indices");
-            return false;
+            return;
         }
         synchronized (gameLock) {
             if (player.getController().storeResources(List.of(newTransaction))) {
                 transactions.add(newTransaction);
+                updateGameStatus(game, true);
             }
             else {
                 printCommandResult("Transaction failed");
             }
         }
-        return false;
     }
 
-    private boolean unloadResource(String[] args) {
+    private void unloadResource(String[] args) {
         if (args.length != 5 || !args[3].equals("to")) {
             printCommandResult("SYNTAX: unload <row> <column> <component_slot> to [ granted | revoked ]");
-            return false;
+            return;
         }
         String buffer = args[4];
-        ResourcePlacement from;
-        ResourcePlacement to = ResourcePlacement.COMPONENT;
+        ResourcePlacement from = ResourcePlacement.COMPONENT;
+        ResourcePlacement to;
         switch (buffer) {
-            case "granted" -> from = ResourcePlacement.GRANTED_BUFFER;
-            case "revoked" -> from = ResourcePlacement.REVOKED_BUFFER;
+            case "granted" -> to = ResourcePlacement.GRANTED_BUFFER;
+            case "revoked" -> to = ResourcePlacement.REVOKED_BUFFER;
             default -> {
-                printCommandResult("Invalid source target. Valid options: granted, revoked");
-                return false;
+                printCommandResult("Invalid target. Valid options: granted, revoked");
+                return;
             }
         }
         String selectedRow = args[0];
@@ -180,47 +206,90 @@ public class ShipLoadPage extends TUIPage {
         String selectedSlot = args[2];
         ResourceTransaction newTransaction;
         try {
-            int row = Integer.parseInt(selectedRow);
-            int col = Integer.parseInt(selectedCol);
-            int slot = Integer.parseInt(selectedSlot);
+            int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+            int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
+            int slot = Integer.parseInt(selectedSlot) - 1;
             newTransaction = new ResourceTransaction(from, to, 0, row, col, slot);
         }
         catch (NumberFormatException e) {
             printCommandResult("Invalid indices");
-            return false;
+            return;
         }
         synchronized (gameLock) {
             if (player.getController().storeResources(List.of(newTransaction))) {
                 transactions.add(newTransaction);
+                updateGameStatus(game, true);
             }
             else {
                 printCommandResult("Transaction failed");
             }
         }
-        return false;
     }
 
-    private boolean commitTransactions(String[] args) {
+    private void moveResource(String[] args) {
+        if (args.length != 7 || !args[3].equals("to")) {
+            printCommandResult("SYNTAX: move <source_row> <source_column> <source_slot> to <target_row> <target_column> <target_slot>");
+            return;
+        }
+        ResourcePlacement from = ResourcePlacement.COMPONENT;
+        ResourcePlacement to = ResourcePlacement.GRANTED_BUFFER;
+        String selectedSourceRow = args[0];
+        String selectedSourceCol = args[1];
+        String selectedSourceSlot = args[2];
+        String selectedTargetRow = args[4];
+        String selectedTargetCol = args[5];
+        String selectedTargetSlot = args[6];
+        List<ResourceTransaction> newTransactions = new ArrayList<>();
+        try {
+            synchronized (gameLock) {
+                int row = Integer.parseInt(selectedSourceRow) - player.getSpaceship().getStartingRow();
+                int col = Integer.parseInt(selectedSourceCol) - player.getSpaceship().getStartingCol();
+                int slot = Integer.parseInt(selectedSourceSlot) - 1;
+                newTransactions.add(new ResourceTransaction(from, to, 0, row, col, slot));
+                row = Integer.parseInt(selectedTargetRow) - player.getSpaceship().getStartingRow();
+                col = Integer.parseInt(selectedTargetCol) - player.getSpaceship().getStartingCol();
+                slot = Integer.parseInt(selectedTargetSlot) - 1;
+                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size() - 1, row, col, slot));
+            }
+        }
+        catch (NumberFormatException e) {
+            printCommandResult("Invalid indices");
+            return;
+        }
+        synchronized (gameLock) {
+            if (player.getController().storeResources(newTransactions)) {
+                transactions.addAll(newTransactions);
+                updateGameStatus(game, true);
+            }
+            else {
+                printCommandResult("Transaction failed");
+            }
+        }
+    }
+
+    private void commitTransactions(String[] args) {
         ResourceTransaction[] resourceTransactions;
         synchronized (gameLock) {
             resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
         }
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(GamePhase.SHIP_LOAD.name() + "/spaceship/load", resourceTransactions)
+                new Message<>(gamePhase.name() + "/spaceship/load", resourceTransactions)
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             printCommandResult(response.getDescription());
         }
-        return false;
     }
 
-    private void updateGameStatus(Game game) {
+    private void updateGameStatus(Game game, boolean forced) {
         synchronized (gameLock) {
-            if (game.getSerial() <= currentGameSerial) {
+            if (changingPage || (!forced && game.getSerial() <= currentGameSerial)) {
                 return;
             }
         }
-        if (game.getPhase() != GamePhase.SHIP_LOAD) {
+        if (game.getPhase() != gamePhase) {
+            synchronized (gameLock) {
+                changingPage = true;
+            }
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -231,7 +300,7 @@ public class ShipLoadPage extends TUIPage {
             game.getPlayers().stream()
                     .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
                     .findFirst().ifPresent((p) -> this.player = p);
-            new PlayerController(this.player);
+            new ClientPlayerController(this.player);
             this.player.getController().storeResources(transactions);
             currentGameSerial = game.getSerial();
         }
@@ -255,6 +324,36 @@ public class ShipLoadPage extends TUIPage {
             TUIPage.printUser();
             this.pageView = pageView;
             pageViewRenderersMap.get(pageView).accept(argument);
+            printPlayerPhase();
+        }
+    }
+
+    private void printPlayerPhase() {
+        PlayerPhase playerPhase;
+        synchronized (gameLock) {
+            playerPhase = player.getPlayerPhase();
+        }
+        if (playerPhase == null) {
+            return;
+        }
+        switch (playerPhase) {
+            case LOADING -> ConsoleUtils.printToAndRestore("Load your resources onto the spaceship", 1, 1);
+            case WAITING -> ConsoleUtils.printToAndRestore("Wait here! Other players are loading their spaceship", 1, 1);
+            default -> {
+                // Prints nothing
+            }
+        }
+    }
+
+    private void renderHelp(Object argument) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        for (Command c : commands) {
+            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
+            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
+                    startIndex, 1);
+            startIndex++;
         }
     }
 
@@ -268,17 +367,20 @@ public class ShipLoadPage extends TUIPage {
                 int baseColAfterSpaceship = baseCol + player.getSpaceship().getTiles()[0].length * 5 + 5;
                 int resourcesPerRow = 5;
                 ConsoleUtils.printToAndRestore("Granted resources:", baseRow, baseColAfterSpaceship);
+                baseRow++;
                 for (int i = 0; i <= player.getGrantedResources().size() / resourcesPerRow; i++) {
                     for (int j = 0; j < resourcesPerRow; j++) {
                         if (i * resourcesPerRow + j < player.getGrantedResources().size()) {
-                            ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j), baseRow + i + 1, j * 3);
+                            ConsoleUtils.printToAndRestore(String.format("%2d", i * resourcesPerRow + j + 1),
+                                    baseRow, baseColAfterSpaceship + j * 3);
                             Resource resource = player.getGrantedResources().get(i * resourcesPerRow + j);
                             ResourceDrawer drawer = ResourceDrawerFactory.factory(resource);
                             if (drawer != null) {
-                                drawer.draw(baseRow + i + 1, baseColAfterSpaceship + j * 3 + 2);
+                                drawer.draw(baseRow, baseColAfterSpaceship + j * 3 + 2);
                             }
                         }
                     }
+                    baseRow++;
                 }
             }
         }
@@ -297,7 +399,10 @@ public class ShipLoadPage extends TUIPage {
             int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
             int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
             ConsoleUtils.printToAndRestore(
-                    player.getUser().getUsername(),
+                    new ConsoleString(
+                            player.getUser().getUsername(),
+                            ConsoleColor.valueOf(player.getColor().name())
+                    ),
                     baseRow > 3 ? 2 : 1,
                     (ConsoleUtils.getWidth() - player.getUser().getUsername().length()) / 2
             );
@@ -309,8 +414,8 @@ public class ShipLoadPage extends TUIPage {
     private void renderBoard(Object argument) {
         BoardDrawer drawer = new BoardDrawer(game.getBoard(), game.getPlayers());
         Integer[] dimensions = drawer.getDimensions();
-        int baseRow = (ConsoleUtils.getHeight() - 4 - dimensions[1]) / 2;
-        int baseCol = (ConsoleUtils.getWidth() - dimensions[0] * 2) / 2;
+        int baseRow = (ConsoleUtils.getHeight() - 4 - dimensions[0]) / 2;
+        int baseCol = (ConsoleUtils.getWidth() - dimensions[1] * 2) / 2;
         drawer.draw(baseRow, baseCol);
     }
 }

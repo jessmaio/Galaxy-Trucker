@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.model;
 
-import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.util.HashUtil;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
@@ -46,6 +45,13 @@ public class User implements Serializable {
         return username;
     }
 
+    public String getDisplayUsername(int maxLength) {
+        if (username.length() > maxLength) {
+            return username.substring(0, maxLength - 3) + "...";
+        }
+        return username;
+    }
+
     public void setUsername(String username) {
         // TODO: check if other user has username
         this.username = username;
@@ -77,6 +83,9 @@ public class User implements Serializable {
 
     public void setVirtualView(VirtualView virtualView) {
         this.virtualView = virtualView;
+        if (virtualView.getUser() == null) {
+            virtualView.setUser(this);
+        }
     }
 
     public String toCSV() {

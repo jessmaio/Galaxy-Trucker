@@ -29,7 +29,7 @@ public class Engine extends Component {
     }
 
     public int getEnginePower() {
-        return isAlwaysActive() || active ? enginePower : 0;
+        return isActive() ? enginePower : 0;
     }
 
     public int getRequiredCharge() {
@@ -37,11 +37,15 @@ public class Engine extends Component {
     }
 
     public boolean isActive() {
-        return active;
+        return active || isAlwaysActive();
     }
 
     public boolean isAlwaysActive() {
         return requiredCharge == 0;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override
@@ -63,10 +67,6 @@ public class Engine extends Component {
             tiles[getRow()][getColumn()].setValid(false);
             tiles[neighbor.getRow()][neighbor.getColumn()].setValid(false);
         }
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
     }
 
     @Override

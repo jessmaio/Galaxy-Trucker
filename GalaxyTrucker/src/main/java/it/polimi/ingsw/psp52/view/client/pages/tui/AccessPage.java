@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.User;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
@@ -13,8 +14,8 @@ import java.util.Map;
 public class AccessPage extends TUIPage {
     public AccessPage() {
         super();
-        commands.put("login", this::login);
-        commands.put("signup", this::signup);
+        commands.add(new Command("login", "Logs in to the specified account", this::login));
+        commands.add(new Command("signup", "Creates a new account", this::signup));
     }
 
     @Override
@@ -31,10 +32,23 @@ public class AccessPage extends TUIPage {
         printCommandResult(message.getDescription());
     }
 
-    private boolean login(String[] args) {
+    @Override
+    protected void help(String[] args) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        for (Command c : commands) {
+            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
+            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
+                    startIndex, 1);
+            startIndex++;
+        }
+    }
+
+    private void login(String[] args) {
         if (args.length != 2) {
             printCommandResult("SYNTAX: login <username> <password>");
-            return false;
+            return;
         }
         String username = args[0];
         String password = args[1];
@@ -44,18 +58,16 @@ public class AccessPage extends TUIPage {
             User user = (User) response.getBody();
             ClientController.getInstance().setUser(user);
             ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
-            return true;
         }
         else {
             printCommandResult(response.getDescription());
-            return false;
         }
     }
 
-    private boolean signup(String[] args) {
+    private void signup(String[] args) {
         if (args.length != 2) {
             printCommandResult("SYNTAX: signup <username> <password>");
-            return false;
+            return;
         }
         String username = args[0];
         String password = args[1];
@@ -65,11 +77,9 @@ public class AccessPage extends TUIPage {
             User user = (User) response.getBody();
             ClientController.getInstance().setUser(user);
             ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
-            return true;
         }
         else {
             printCommandResult(response.getDescription());
-            return false;
         }
     }
 }

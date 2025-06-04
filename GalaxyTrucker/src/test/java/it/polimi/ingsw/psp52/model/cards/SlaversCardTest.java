@@ -5,9 +5,8 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
-
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +27,7 @@ class SlaversCardTest {
         List<Player> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new VirtualView());
+            players.get(i).getUser().setVirtualView(new MockVirtualView());
             players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
             players.get(i).bindController(new PlayerController(players.get(i)));
             Tile[][] tiles = createSpaceshipTiles();
@@ -36,7 +35,7 @@ class SlaversCardTest {
         }
 
         //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        this.game = new Game("TestGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
@@ -75,23 +74,23 @@ class SlaversCardTest {
         Cannon cannon8 = new Cannon("iconCannon", connectors, 1f, 0);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon8, true);
 
-        //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
+        //inizializzazione cabine
+        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, PlayerColor.BLUE, 2);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
-        Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
-        Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin2 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
+        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
-        Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin3 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
-        Cabin cabin4 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin4 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
-        Cabin cabin5 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin5 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
-        Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
+        Cabin cabin6 = new Cabin("iconCabin", connectors, 2);
         game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
 
         //inizzializzazione equipaggio sulla nave
@@ -116,7 +115,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(3, game.getActivePlayers().getFirst().getPosition()),
@@ -130,7 +129,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -144,7 +143,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondNegative() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -158,7 +157,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstDrawAndSecondPositive() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
@@ -172,7 +171,7 @@ class SlaversCardTest {
 
     @Test
     void testFirstNegativeAndSecondDraw() {
-        slaversCard = new SlaversCard("SmugglersIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
+        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
         slaversCard.discover(game);
         assertAll(
                 () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),

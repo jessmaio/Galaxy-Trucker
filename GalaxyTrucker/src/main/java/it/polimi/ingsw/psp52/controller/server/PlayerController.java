@@ -10,13 +10,10 @@ import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class PlayerController {
 
     private final Player player;
-
-    private final Random rand = new Random();
 
     public PlayerController(Player player) {
         this.player = player;
@@ -27,17 +24,13 @@ public class PlayerController {
         return player;
     }
 
-    public int throwDice() {
-        return rand.nextInt(6) + 1;
-    }
-
     public boolean storeResources(List<ResourceTransaction> resourceTransaction) {
         // Do transactions on copy to check if they are possible
         Tile[][] tiles = player.getSpaceship().copy().getTiles();
         List<Resource> grantedResources = new ArrayList<>(player.getGrantedResources());
         List<Resource> revokedResources = new ArrayList<>(player.getRevokedResources());
         // Checks if player has done only permitted actions (non-destructive: done on copies)
-        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) {
+        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) { //se non e vero entra nel if
             return false;
         }
         // Actually removes resources
@@ -54,7 +47,7 @@ public class PlayerController {
         for (ResourceTransaction transaction : resourceTransaction) {
             if (transaction.row() < 0 || transaction.row() >= tiles.length ||
                     transaction.col() < 0 || transaction.col() >= tiles[transaction.row()].length ||
-                    transaction.index() < 0) {
+                    transaction.index() < 0) {// questo if controlla se la riga e la colonna sono valide
                 return false;
             }
             switch (transaction.from()) {
@@ -110,12 +103,21 @@ public class PlayerController {
                     switch (transaction.to()) {
                         case GRANTED_BUFFER -> grantedResources.add(resource);
                         case REVOKED_BUFFER -> actuallyRevokedResources.add(resource);
+                        default -> {
+                            return false;
+                        }
                     }
                 }
             }
         }
-        if (!actuallyRevokedResources.containsAll(revokedResources)) {
-            return false;
+
+        for (Resource resource : revokedResources) {
+            if (actuallyRevokedResources.contains(resource)) {
+                actuallyRevokedResources.remove(resource);
+            }
+            else {
+                return false;
+            }
         }
         grantedResources.clear();
         revokedResources.clear();

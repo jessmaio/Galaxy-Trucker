@@ -77,7 +77,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, universalConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, universalConnector);
-        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Central", 2), true);
+        spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), new Cabin("", connectors, player.getColor(), 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, universalConnector);
@@ -113,7 +113,7 @@ class PlayerTest {
         connectors.put(Direction.DOWN, noneConnector);
         connectors.put(Direction.LEFT, universalConnector);
         connectors.put(Direction.RIGHT, noneConnector);
-        spaceship.getTiles()[3][5].addComponent(spaceship.getTiles(), new Cabin("", connectors, "Standard", 2), true);
+        spaceship.getTiles()[3][5].addComponent(spaceship.getTiles(), new Cabin("", connectors, 2), true);
         connectors = new EnumMap<>(Direction.class);
         connectors.put(Direction.UP, noneConnector);
         connectors.put(Direction.DOWN, noneConnector);
@@ -342,6 +342,7 @@ class PlayerTest {
         connectors.put(Direction.RIGHT, new Connector(ConnectorType.SINGLE));
         Component componentToAdd = new SewerPipes("", connectors);
         player.setHand(componentToAdd);
+        player.getSpaceship().getTiles()[3][1].setPlaceable(true);
         assertTrue(player.addComponent(3, 1));
         assertAll(
                 () -> assertNull(player.getHand()),

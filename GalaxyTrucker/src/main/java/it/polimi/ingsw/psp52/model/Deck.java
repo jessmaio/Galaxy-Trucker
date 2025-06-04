@@ -32,6 +32,10 @@ public class Deck implements Serializable {
         } while (cards.getLast().getLevel() != level);
     }
 
+    public GameLevel getTopLevel() {
+        return cards.getLast().getLevel();
+    }
+
     public Card draw() {
         if (!cards.isEmpty()) {
             return cards.removeLast();

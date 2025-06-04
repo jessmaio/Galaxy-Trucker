@@ -1,9 +1,6 @@
 package it.polimi.ingsw.psp52.model.cards;
 
-import it.polimi.ingsw.psp52.model.Direction;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
-import it.polimi.ingsw.psp52.model.Tile;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.ConnectorType;
 
 import java.io.Serializable;
@@ -49,6 +46,21 @@ public class IncomingFire implements Serializable {
         if (file == null) {
             return;
         }
+        Spaceship spaceship = player.getSpaceship();
+        int normalizedFile = 0;
+        if (direction == Direction.UP || direction == Direction.DOWN) {
+            if (file < spaceship.getStartingCol() || file >= spaceship.getStartingCol() + spaceship.getTiles()[0].length) {
+                return; // Colpo fuori bordo, non colpisce nulla
+            }
+            normalizedFile = file - spaceship.getStartingCol(); // Normalizza
+        } else if (direction == Direction.LEFT || direction == Direction.RIGHT) {
+
+            if (file < spaceship.getStartingRow() || file >= spaceship.getStartingRow() + spaceship.getTiles().length) {
+                return; // Colpo fuori bordo, non colpisce nulla
+            }
+            normalizedFile = file - spaceship.getStartingRow(); // Normalizza
+        }
+
         Tile[][] tiles = player.getSpaceship().getTiles();
         Tile impactTile = null;
         int r = 0;
@@ -57,39 +69,39 @@ public class IncomingFire implements Serializable {
         switch (direction) {
             case UP -> {
                 for (int row = 0; row < tiles.length; row++) {
-                    if (tiles[row][file].getComponent() != null) {
-                        impactTile = tiles[row][file];
+                    if (tiles[row][normalizedFile].getComponent() != null) {
+                        impactTile = tiles[row][normalizedFile];
                         r = row;
-                        c = file;
+                        c = normalizedFile;
                         break;
                     }
                 }
             }
             case DOWN -> {
                 for (int row = tiles.length - 1; row >= 0; row--) {
-                    if (tiles[row][file].getComponent() != null) {
-                        impactTile = tiles[row][file];
+                    if (tiles[row][normalizedFile].getComponent() != null) {
+                        impactTile = tiles[row][normalizedFile];
                         r = row;
-                        c = file;
+                        c = normalizedFile;
                         break;
                     }
                 }
             }
             case LEFT -> {
-                for (int column = 0; column < tiles[0].length; column++) {
-                    if (tiles[file][column].getComponent() != null) {
-                        impactTile = tiles[file][column];
-                        r = file;
+                for (int column = 0; column < tiles[normalizedFile].length; column++) {
+                    if (tiles[normalizedFile][column].getComponent() != null) {
+                        impactTile = tiles[normalizedFile][column];
+                        r = normalizedFile;
                         c = column;
                         break;
                     }
                 }
             }
             case RIGHT -> {
-                for (int column = tiles[0].length - 1; column >= 0; column--) {
-                    if (tiles[file][column].getComponent() != null) {
-                        impactTile = tiles[file][column];
-                        r = file;
+                for (int column = tiles[normalizedFile].length - 1; column >= 0; column--) {
+                    if (tiles[normalizedFile][column].getComponent() != null) {
+                        impactTile = tiles[normalizedFile][column];
+                        r = normalizedFile;
                         c = column;
                         break;
                     }
@@ -102,7 +114,6 @@ public class IncomingFire implements Serializable {
         }
 
         //ora facciamo il conto del danno
-        boolean shielded = false;
         switch (incomingFireType) { // non ha senso mettere il caso in cui non colpisce nulla giusto?
             case METEOR_SMALL -> {
                 //se il meteorite è piccolo non rimuovi il componente se è un lato liscio
@@ -156,37 +167,29 @@ public class IncomingFire implements Serializable {
     }
 
     private boolean hasCannonActive(Player player, GameLevel gameLevel) {
-        switch (gameLevel) {
-            case FIRST_FLIGHT, ONE -> {
-                if (direction == Direction.UP) {
-                    return player.getController().getCannons().stream().anyMatch((c) ->
+        return switch (gameLevel) {
+            case FIRST_FLIGHT, ONE -> direction == Direction.UP &&
+                    player.getController().getCannons().stream().anyMatch((c) ->
                             c.isActive() &&
                                     c.getOrientation() == direction &&
                                     c.getColumn() == file - player.getSpaceship().getStartingCol()
                     );
-                }
-            }
-            case TWO -> {
-                switch (direction) {
-                    case UP -> {
-                        return player.getController().getCannons().stream().anyMatch((c) ->
+            case TWO ->
+                    switch (direction) {
+                        case UP -> player.getController().getCannons().stream().anyMatch((c) ->
                                 c.isActive() &&
                                         c.getOrientation() == direction &&
                                         c.getColumn() == file - player.getSpaceship().getStartingCol()
                         );
-                    }
-                    case LEFT, RIGHT -> {
-                        return player.getController().getCannons().stream().anyMatch((c) ->
+                        case LEFT, RIGHT -> player.getController().getCannons().stream().anyMatch((c) ->
                                 c.isActive() &&
                                         c.getOrientation() == direction &&
                                         c.getRow() >= file - player.getSpaceship().getStartingRow() - 1 &&
-                                        c.getRow() >= file - player.getSpaceship().getStartingRow() + 1
+                                        c.getRow() <= file - player.getSpaceship().getStartingRow() + 1
                         );
-                    }
-                }
-            }
-        }
-        return false;
+                        default -> false;
+                    };
+        };
     }
 }
 

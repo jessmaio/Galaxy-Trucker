@@ -1,0 +1,59 @@
+/* Contenitori principali*/
+.main-section{
+    -fx-border-radius: 8;
+    -fx-border-color: black;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 8;
+    -fx-background-color: #FFC11D;
+    -fx-padding: 15;
+}
+.inner-section{
+    -fx-border-radius: 6;
+    -fx-border-color: gray;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 6;
+    -fx-background-color: white;
+    -fx-padding: 10;
+}
+.main-label{
+    -fx-text-fill: #313235;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+.text-field, .combo-box, .choice-box{
+    -fx-background-color: white;
+    -fx-background-radius: 5;
+    -fx-border-color: gray;
+    -fx-border-radius: 5;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* Pulsanti */
+.button{
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-radius: 5;
+    -fx-border-color: gray;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+.button:hover{
+    -fx-background-color: #401D6F;
+    -fx-text-fill: white;
+}
+
+/* Menù a tendina */
+.combo-box .list-cell{
+    -fx-padding: 2 5 2 5;
+    -fx-font-size: 13px;
+}
+.combo-box-popup .list-view .list-cell:selected{
+    -fx-background-color: white;
+    -fx-text-fill: black;
+}
+.combo-box-popup .list-view .list-cell:hover{
+    -fx-background-color: #401D6F;
+    -fx-text-fill: white;
+}
+

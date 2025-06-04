@@ -37,7 +37,7 @@ public class Crew extends Resource {
         if (!(super.equals(obj) && obj instanceof Crew c)) {
             return false;
         }
-        return c.getCrewType() == CrewType.ANY || c.getCrewType() == crewType;
+        return crewType == CrewType.ANY || c.getCrewType() == CrewType.ANY || c.getCrewType() == crewType;
     }
 
     @Override
@@ -75,13 +75,9 @@ public class Crew extends Resource {
         //poi se quantity è maggiore del numero di membri presenti nella nave elimina il giocatore direttamnete
         //altrimenti aggiunge crew al buffer per quantity volte
 
-        int crewNum = count(player);
+        int crewNum = Math.min(count(player), quantity);
 
-        if(quantity >= crewNum) {
-            player.abandonTrip();
-            return;
-        }
-        for (int i = 0; i < quantity; i++) {
+        for (int i = 0; i < crewNum; i++) {
             if (!player.addRevokedResource(new Crew(CrewType.ANY))) {
                 System.err.println("Impossibile aggiungere la risorsa al buffer del player.");
                 break; // Interrompo se non riesco ad aggiungere al buffer

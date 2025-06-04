@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.model.cards;
 
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -59,11 +60,16 @@ public class PlanetsCard extends Card {
     }
 
     private void newTurnStart() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty() || getPlanets().stream().allMatch(Planet::isOccupied)) {
             getGame().getController().nextGamePhase();
         }
         else {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.LANDING);
             registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, Void.class);
+            getGame().updateSerial();
         }
     }
 
@@ -72,20 +78,29 @@ public class PlanetsCard extends Card {
             choice = -1;
         }
         Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        if (choice != -1 && !planets.get(choice).isOccupied()) {
+        if (choice < -1 || choice >= planets.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid planet choice", null);
+        }
+        if (choice != -1) {
+            if(planets.get(choice).isOccupied()){
+                return new Message<>(ServerMessageType.ERROR, "Planet already occupied", null);
+            }
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             planets.get(choice).setOccupied(true);
             for (Good goods : planets.get(choice).getGoods()){
                 goods.grant(p,1);
             }
+            p.setPlayerPhase(PlayerPhase.LOADING);
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class);
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             getGame().nextTurn();
             newTurnStart();
             return new Message<>(ServerMessageType.ACK, null);

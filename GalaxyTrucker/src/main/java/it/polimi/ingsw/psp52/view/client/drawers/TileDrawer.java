@@ -10,9 +10,15 @@ import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFacto
 
 public class TileDrawer implements Drawer {
     private final Tile tile;
+    private final boolean highlight;
 
     public TileDrawer(Tile tile) {
+        this(tile, false);
+    }
+
+    public TileDrawer(Tile tile, boolean highlight) {
         this.tile = tile;
+        this.highlight = highlight;
     }
 
     @Override
@@ -22,7 +28,7 @@ public class TileDrawer implements Drawer {
         }
         switch (tile) {
             case BuildingTile b -> {
-                if (b.isPlaceable()) {
+                if (b.isPlaceable() && highlight) {
                     ConsoleUtils.saveCursorPosition();
                     ConsoleUtils.saveColor();
                     for (int i = 0; i < 3; i++) {
@@ -33,7 +39,7 @@ public class TileDrawer implements Drawer {
                     ConsoleUtils.restoreCursorPosition();
                     ConsoleUtils.restoreColor();
                 }
-                else if (b.getComponent() == null) {
+                else if (b.getComponent() == null && highlight) {
                     ConsoleUtils.saveCursorPosition();
                     ConsoleUtils.saveColor();
                     for (int i = 0; i < 3; i++) {
@@ -44,7 +50,7 @@ public class TileDrawer implements Drawer {
                     ConsoleUtils.restoreCursorPosition();
                     ConsoleUtils.restoreColor();
                 }
-                else {
+                else if (b.getComponent() != null) {
                     ComponentDrawer drawer = ComponentDrawerFactory.factory(b.getComponent());
                     if (b.isValid()) {
                         drawer.draw(baseRow, baseCol);

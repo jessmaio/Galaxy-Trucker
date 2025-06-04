@@ -3,12 +3,9 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
-import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.model.resources.Crew;
@@ -89,12 +86,17 @@ public class PiratesCard extends Card {
         shotsFired = 0;
         cannonsToActivate.clear();
         shieldsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Void.class);
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
+        registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -114,7 +116,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new CannonVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon", null);
             }
             Cannon cannon = (Cannon) component;
             cannonsToActivate.add(cannon);
@@ -125,6 +127,7 @@ public class PiratesCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);
@@ -134,6 +137,7 @@ public class PiratesCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -171,7 +175,10 @@ public class PiratesCard extends Card {
             if (totalFirepower < requiredFirepower) {
                 shotsFired = 0;
                 if (!getGame().getTurn().isEmpty()) {
-                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                    getGame().clearDiceValues();
+                    getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                    registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                    getGame().updateSerial();
                 }
                 return new Message<>(ServerMessageType.ACK, null);
             }
@@ -181,22 +188,21 @@ public class PiratesCard extends Card {
         }
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Void body) {
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
-        }
-        incomingFire.get(shotsFired).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
+        getGame().getController().throwDice();
+        incomingFire.get(shotsFired).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
         if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
             registerAction(getGame().getTurn().getFirst(),
-                    "activate-shields",
+                    "activate-components",
                     this::activateShields,
                     ComponentChoice[].class,
                     Void.class);
+            getGame().updateSerial();
         }
-        return new Message<>("dice", diceValues);
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
     private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
@@ -217,7 +223,7 @@ public class PiratesCard extends Card {
             }
             ComponentVisitor cv = new ShieldVisitor();
             if (!cv.visit(component)) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not an engine", null);
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a shield", null);
             }
             Shield shield = (Shield) component;
             shieldsToActivate.add(shield);
@@ -228,6 +234,7 @@ public class PiratesCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionShields(virtualView, null);
@@ -237,6 +244,7 @@ public class PiratesCard extends Card {
                 this::resourcesTransactionShields,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -251,12 +259,7 @@ public class PiratesCard extends Card {
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getEngines().forEach(e -> {
-            if (e.isAlwaysActive() ||
-                    shieldsToActivate.stream().anyMatch((c) -> e.getRow().equals(c.getRow()) && e.getColumn().equals(c.getColumn()))) {
-                e.setActive(true);
-            }
-        });
+
         p.getController().getShields().forEach(s -> {
             if (s.isAlwaysActive() ||
                     shieldsToActivate.stream().anyMatch((c) -> s.getRow().equals(c.getRow()) && s.getColumn().equals(c.getColumn()))) {
@@ -264,18 +267,50 @@ public class PiratesCard extends Card {
             }
         });
         incomingFire.get(shotsFired).fire(p, getGame().getLevel());
-        for (Engine e : p.getController().getEngines()) {
-            e.setActive(false);
-        }
         for (Shield s : p.getController().getShields()) {
             s.setActive(false);
         }
         shotsFired++;
         shieldsToActivate.clear();
         virtualView.getDispatcher().clear(getCardActionBaseName());
+        List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+        p.setSpaceshipPieces(spaceshipPieces);
+        if (spaceshipPieces.size() > 1) {
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p,
+                    "spaceship/choose",
+                    this::chooseSpaceship,
+                    Integer.class,
+                    Void.class);
+        }
+        else if (shotsFired < incomingFire.size()) {
+            if (!getGame().getTurn().isEmpty()) {
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
+            }
+        }
+        else {
+            getGame().nextTurn();
+            newTurnStart();
+        }
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
         if (shotsFired < incomingFire.size()) {
             if (!getGame().getTurn().isEmpty()) {
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+                getGame().clearDiceValues();
+                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+                getGame().updateSerial();
             }
         }
         else {

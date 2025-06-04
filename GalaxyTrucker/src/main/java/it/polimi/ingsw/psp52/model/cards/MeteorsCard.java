@@ -3,9 +3,7 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.GameLevel;
-import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Battery;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -60,29 +58,47 @@ public class MeteorsCard extends Card {
 
     private void newTurnStart() {
         componentsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty() || meteorsThrown == meteors.size()) {
             getGame().getController().nextGamePhase();
             return;
         }
-        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Integer[].class);
+        getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+        getGame().clearDiceValues();
+        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+        getGame().updateSerial();
     }
 
-    private Message<Integer[]> throwDice(VirtualView virtualView, Void body) {
-        Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        Integer[] diceValues = new Integer[2];
-        for (int i = 0; i < diceValues.length; i++) {
-            diceValues[i] = p.getController().throwDice();
+    private Message<Void> throwDice(VirtualView virtualView, Object body) {
+        getGame().getController().throwDice();
+        if (meteorsThrown >= meteors.size()) {
+            // No more meteors to throw Exception
+            getGame().getController().nextGamePhase();
+            return new Message<>(ServerMessageType.ERROR, "No more meteors!", null);
         }
-        meteors.get(meteorsThrown).setFile(Arrays.stream(diceValues).mapToInt((d) -> d).sum());
-        if (!getGame().getTurn().isEmpty()) {
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-components",
-                    this::activateComponents,
-                    ComponentChoice[].class,
-                    Void.class);
+        meteors.get(meteorsThrown).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
+
+        getGame().resetTurn();
+        startActivation();
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private void startActivation() {
+        if (getGame().getTurn().isEmpty()) {
+            fireMeteor();
+            return;
         }
-        return new Message<>("dice", diceValues);
+        Player current = getGame().getTurn().getFirst();
+        current.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
+        current.setPlayerPhase(PlayerPhase.ACTIVATING);
+        registerAction(current,
+                "activate-components",
+                this::activateComponents,
+                ComponentChoice[].class,
+                Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
@@ -103,9 +119,6 @@ public class MeteorsCard extends Card {
             }
             ComponentVisitor cv = new CannonVisitor();
             ComponentVisitor sv = new ShieldVisitor();
-            if (!(cv.visit(component) || sv.visit(component))) {
-                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield", null);
-            }
             componentsToActivate.add(component);
             if (cv.visit(component)) {
                 totalCharge += ((Cannon) component).getRequiredCharge();
@@ -113,21 +126,33 @@ public class MeteorsCard extends Card {
             else if (sv.visit(component)) {
                 totalCharge += ((Shield) component).getRequiredCharge();
             }
+            else{
+                return new Message<>(ServerMessageType.ERROR, "Component selected is not a cannon or a shield", null);
+            }
+        }
+        if (totalCharge == 0) {
+            // Nothing to activate -> proceed
+            p.setPlayerPhase(PlayerPhase.WAITING);
+            getGame().nextTurn();
+            startActivation();
+            return new Message<>(ServerMessageType.ACK, null);
         }
         Battery battery = new Battery();
         if (totalCharge > battery.count(p)) {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransaction(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -142,10 +167,10 @@ public class MeteorsCard extends Card {
         if (meteorsThrown < 0 || meteorsThrown >= meteors.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getEngines().forEach(e -> {
-            if (e.isAlwaysActive() ||
-                    componentsToActivate.stream().anyMatch((c) -> e.getRow().equals(c.getRow()) && e.getColumn().equals(c.getColumn()))) {
-                e.setActive(true);
+        p.getController().getCannons().forEach(c -> {
+            if (c.isAlwaysActive() ||
+                    componentsToActivate.stream().anyMatch((x) -> c.getRow().equals(x.getRow()) && c.getColumn().equals(x.getColumn()))) {
+                c.setActive(true);
             }
         });
         p.getController().getShields().forEach(s -> {
@@ -154,28 +179,57 @@ public class MeteorsCard extends Card {
                 s.setActive(true);
             }
         });
-        meteors.get(meteorsThrown).fire(p, getGame().getLevel());
-        for (Engine e : p.getController().getEngines()) {
-            e.setActive(false);
+
+        p.setPlayerPhase(PlayerPhase.WAITING);
+        getGame().nextTurn();
+        startActivation();
+
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private void fireMeteor() {
+        if (meteorsThrown >= meteors.size()) {
+            getGame().getController().nextGamePhase();
+            return;
         }
-        for (Shield s : p.getController().getShields()) {
-            s.setActive(false);
+        for (Player p : getGame().getActivePlayers()) {
+            meteors.get(meteorsThrown).fire(p, getGame().getLevel());
+            for (Cannon c : p.getController().getCannons()) {
+                c.setActive(false);
+            }
+            for (Shield s : p.getController().getShields()) {
+                s.setActive(false);
+            }
+            List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
+            p.setSpaceshipPieces(spaceshipPieces);
+            if (spaceshipPieces.size() > 1) {
+                p.setPlayerPhase(PlayerPhase.CHOOSING);
+                registerAction(p,
+                        "spaceship/choose",
+                        this::chooseSpaceship,
+                        Integer.class,
+                        Void.class);
+            }
         }
         meteorsThrown++;
-        virtualView.getDispatcher().clear(getCardActionBaseName());
-        getGame().nextTurn();
-        if (!getGame().getTurn().isEmpty()) {
-            componentsToActivate.clear();
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-components",
-                    this::activateComponents,
-                    ComponentChoice[].class,
-                    Void.class);
+        if (getGame().getActivePlayers().stream().anyMatch((p) -> p.getSpaceshipPieces().size() > 1)) {
+            getGame().updateSerial();
         }
         else {
             getGame().resetTurn();
             newTurnStart();
         }
+    }
+
+    private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
+        Player player = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        if (index == null || index < 0 || index >= spaceshipPieces.size()) {
+            return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
+        }
+        player.setSpaceship(spaceshipPieces.get(index));
+        getGame().resetTurn();
+        newTurnStart();
         return new Message<>(ServerMessageType.ACK, null);
     }
 }

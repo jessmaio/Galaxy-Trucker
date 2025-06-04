@@ -23,8 +23,12 @@ public class PlanetsDrawer extends CardDrawer {
             int goodsLength = planet.getGoods().size() * 2 - 1;
             int goodsStartPosition = (cardMatrix[0].length - goodsLength) / 2;
             for (int j = 0; j < planet.getGoods().size(); j++) {
+                ConsoleColor goodColor = ConsoleColor.valueOf(planet.getGoods().get(j).getGoodType().name());
+                if (planet.isOccupied()) {
+                    goodColor = ConsoleColor.GREY;
+                }
                 cardMatrix[baseRow + i * 3][goodsStartPosition + j * 2] =
-                        new ConsoleString("■", ConsoleColor.valueOf(planet.getGoods().get(j).getGoodType().name()));
+                        new ConsoleString("■", goodColor);
             }
         }
         // Adds flight days lost

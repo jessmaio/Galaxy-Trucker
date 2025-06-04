@@ -7,6 +7,7 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -15,16 +16,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class BeforeStartPage extends TUIPage {
+    private static final GamePhase gamePhase = GamePhase.BEFORE_START;
+    
     private long currentGameSerial;
 
     public BeforeStartPage() {
         super();
-        commands.put("start", this::start);
-        commands.put("exit", this::exit);
+        commands.add(new Command("start", "Starts the game (only for the creator)", this::start));
+        commands.add(new Command("exit", "Exits the game and returns to the starting page", this::exit));
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGameSerial = -1;
         if (params.containsKey("game")) {
             try {
                 Game game = (Game) params.get("game");
@@ -49,26 +53,36 @@ public class BeforeStartPage extends TUIPage {
         }
     }
 
-    private boolean start(String[] args) {
-        Message <?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>(GamePhase.BEFORE_START.name() + "/start", null));
-        if (response.getType().equals(ServerMessageType.ERROR.name())) {
-            printCommandResult(response.getDescription());
-            return false;
+    @Override
+    protected void help(String[] args) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        for (Command c : commands) {
+            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
+            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
+                    startIndex, 1);
+            startIndex++;
         }
-        return true;
     }
 
-    private boolean exit(String[] args) {
-        ClientController.getInstance().getClientView().sendMessage(new Message<>(GamePhase.BEFORE_START.name() + "/exit", null));
+    private void start(String[] args) {
+        Message <?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>(gamePhase.name() + "/start", null));
+        if (response.getType().equals(ServerMessageType.ERROR.name())) {
+            printCommandResult(response.getDescription());
+        }
+    }
+
+    private void exit(String[] args) {
+        ClientController.getInstance().getClientView().sendMessage(new Message<>(gamePhase.name() + "/exit", null));
         ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
-        return true;
     }
 
     private void updateGameStatus(Game game) {
         if (game.getSerial() <= currentGameSerial) {
             return;
         }
-        if (game.getPhase() != GamePhase.BEFORE_START) {
+        if (game.getPhase() != gamePhase) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -96,7 +110,7 @@ public class BeforeStartPage extends TUIPage {
             if (!game.getActivePlayers().contains(player)) {
                 printColor = ConsoleColor.GREY;
             }
-            ConsoleUtils.printToAndRestore(new ConsoleString(player.getUser().getUsername(), printColor), baseIndex + i, 0);
+            ConsoleUtils.printToAndRestore(new ConsoleString(player.getUser().getDisplayUsername(32), printColor), baseIndex + i, 0);
         }
     }
 }

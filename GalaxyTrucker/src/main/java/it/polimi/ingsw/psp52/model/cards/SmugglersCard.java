@@ -4,6 +4,7 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.*;
@@ -76,14 +77,20 @@ public class SmugglersCard extends Card {
         newTurnStart();
     }
 
+
     private void newTurnStart() {
         cannonsToActivate.clear();
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (getGame().getTurn().isEmpty()) {
             getGame().getController().nextGamePhase();
             return;
         }
         Player p = getGame().getTurn().getFirst();
-        registerAction(p, "activate-cannons", this::activateCannons, ComponentChoice[].class, Void.class);
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
+        registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        getGame().updateSerial();
     }
 
     private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
@@ -114,6 +121,7 @@ public class SmugglersCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Not enough batteries", null);
         }
         battery.revoke(p, totalCharge);
+        p.setPlayerPhase(PlayerPhase.LOADING);
         if (p.getRevokedResources().isEmpty()) {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);
@@ -123,6 +131,7 @@ public class SmugglersCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
@@ -157,9 +166,10 @@ public class SmugglersCard extends Card {
             }
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
-                    this::resourcesTransactionGoods,
+                    this::resourcesTransactionGoodsWon,
                     ResourceTransaction[].class,
                     Void.class);
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {
@@ -168,9 +178,10 @@ public class SmugglersCard extends Card {
                 good.revoke(p, goodsLost);
                 registerAction(getGame().getTurn().getFirst(),
                         "resources-transaction",
-                        this::resourcesTransactionGoods,
+                        this::resourcesTransactionGoodsLost,
                         ResourceTransaction[].class,
                         Void.class);
+                getGame().updateSerial();
                 return new Message<>(ServerMessageType.ACK, null);
             }
             getGame().nextTurn();
@@ -179,7 +190,20 @@ public class SmugglersCard extends Card {
         }
     }
 
-    private Message<Void> resourcesTransactionGoods(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private Message<Void> resourcesTransactionGoodsWon(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+        Player p = virtualView.getUser().getPlayer();
+        if (resourceTransactions == null) {
+            resourceTransactions = new ResourceTransaction[0];
+        }
+        if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
+            return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
+        }
+        virtualView.getDispatcher().clear(getCardActionBaseName());
+        getGame().getController().nextGamePhase();
+        return new Message<>(ServerMessageType.ACK, null);
+    }
+
+    private Message<Void> resourcesTransactionGoodsLost(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];

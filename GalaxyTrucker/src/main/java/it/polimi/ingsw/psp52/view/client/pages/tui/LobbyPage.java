@@ -3,6 +3,7 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
@@ -25,19 +26,19 @@ public class LobbyPage extends TUIPage {
         allGames = new ArrayList<>();
         page = 1;
         gamesPerPage = 5; // TODO: make this dependent on the console's height
-        commands.put("filter", this::filter);
-        commands.put("join", this::join);
-        commands.put("create", this:: create);
-
-        currentGamesUpdate = -1;
+        commands.add(new Command("filter", "Filters available matches by the specified Game Level", this::filter));
+        commands.add(new Command("join", "Joins the specified game", this::join));
+        commands.add(new Command("create", "Creates a new game", this:: create));
     }
 
     @Override
     public void renderSpecific(Map<String, Object> params) {
+        currentGamesUpdate = -1;
         if (params.containsKey("games")) {
             try {
                 GameInfo[] games = (GameInfo[]) params.get("games");
                 synchronized (allGames) {
+                    allGames.clear();
                     allGames.addAll(Arrays.asList(games));
                 }
             }
@@ -70,10 +71,23 @@ public class LobbyPage extends TUIPage {
         }
     }
 
-    private boolean filter(String[] args) {
+    @Override
+    protected void help(String[] args) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        for (Command c : commands) {
+            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
+            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
+                    startIndex, 1);
+            startIndex++;
+        }
+    }
+
+    private void filter(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: filter [ <game_level> | clear ]");
-            return false;
+            return;
         }
         String filter = args[0];
         if (filter.equals("clear")) {
@@ -85,19 +99,18 @@ public class LobbyPage extends TUIPage {
             } catch (IllegalArgumentException e) {
                 printCommandResult("Invalid filter. Options: clear, " + String.join(", ",
                         Arrays.stream(GameLevel.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
-                return false;
+                return;
             }
         }
         if (!updateGames()) {
             printCommandResult("Error while updating games");
         }
-        return false;
     }
 
-    private boolean join(String[] args) {
+    private void join(String[] args) {
         if (args.length != 1) {
             printCommandResult("SYNTAX: join [ <game_id> | <game_name> ]");
-            return false;
+            return;
         }
         String selected = args[0];
         Long gameId;
@@ -107,7 +120,7 @@ public class LobbyPage extends TUIPage {
             synchronized (allGames) {
                 if (allGames.stream().noneMatch((g) -> g.getGameId() == gameIdFinal)) {
                     printCommandResult("No game found with that ID or name");
-                    return false;
+                    return;
                 }
             }
         }
@@ -119,7 +132,7 @@ public class LobbyPage extends TUIPage {
                         .orElse(null);
                 if (gameId == null) {
                     printCommandResult("No game found with that ID or name");
-                    return false;
+                    return;
                 }
             }
         }
@@ -129,18 +142,16 @@ public class LobbyPage extends TUIPage {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
-            return true;
         }
         else {
             printCommandResult("Wrong message type: got " + response.getDescription());
-            return false;
         }
     }
 
-    private boolean create(String[] args) {
+    private void create(String[] args) {
         if (args.length != 2) {
             printCommandResult("SYNTAX: create <game_name> <game_level>");
-            return false;
+            return;
         }
         String gameName = args[0];
         String gameLevelString = args[1];
@@ -150,7 +161,7 @@ public class LobbyPage extends TUIPage {
         } catch (IllegalArgumentException e) {
             printCommandResult("Invalid Game Level. Options: " + String.join(", ",
                     Arrays.stream(GameLevel.values()).map(Enum::name).map(String::toLowerCase).toArray(String[]::new)));
-            return false;
+            return;
         }
         GameInfo gameInfo = new GameInfo(gameName, gameLevel);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("games/new", gameInfo));
@@ -159,11 +170,9 @@ public class LobbyPage extends TUIPage {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
-            return true;
         }
         else {
             printCommandResult("Wrong message type: got " + response.getDescription());
-            return false;
         }
     }
 

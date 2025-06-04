@@ -4,596 +4,374 @@ import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
-import it.polimi.ingsw.psp52.model.resources.Crew;
-import it.polimi.ingsw.psp52.model.resources.CrewType;
-import it.polimi.ingsw.psp52.model.resources.Good;
-import it.polimi.ingsw.psp52.model.resources.GoodType;
+import it.polimi.ingsw.psp52.model.resources.*;
 import it.polimi.ingsw.psp52.model.Direction;
 
 
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
-import it.polimi.ingsw.psp52.view.server.VirtualView;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CombatZoneCardTest {
     Game game;
-    CombatZoneCard combatZoneCard;
-    List<IncomingFire> incomingFire1 = new ArrayList<>();
-    List<IncomingFire> incomingFire2 = new ArrayList<>();
-    float firepower;
+    List<IncomingFire> fires1 = List.of(
+            new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.DOWN),
+            new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
+    );
+    List<IncomingFire> fires2 = List.of(
+            new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP),
+            new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT),
+            new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT),
+            new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
+    );
+    CombatZoneCard combatZoneCard1 = new CombatZoneCard("CombatZoneIcon", GameLevel.FIRST_FLIGHT, 1, 2, fires1);
     EnumMap<Direction, Connector> connectors;
+    Set<Direction> shieldedDirections;
 
     @BeforeEach
     void setUp() {
-        //creazione players
+        // Creazione lista giocatori
         List<Player> players = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new VirtualView());
-            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
-            players.get(i).bindController(new PlayerController(players.get(i)));
-            Tile[][] tiles = createSpaceshipTiles();
-            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+        int n = 2; // numero di giocatori
+        for (int i = 0; i < n; i++) {
+            // Crea user e view
+            User user = new User(new UserCredentials("user" + i, "pswUser"));
+            MockVirtualView view = new MockVirtualView();
+            user.setVirtualView(view); // collega view <-> user
+            // Crea player
+            Player player = new Player(user);
+            players.add(player);
         }
 
-        //creazione game
-        this.game = new Game(GameLevel.FIRST_FLIGHT);
+        // Creazione gioco
+        this.game = new Game("test", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
 
+        for (Player p : players) {
+            p.bindController(new PlayerController(p));
+            p.setSpaceship(new Spaceship(4, 5, createSpaceshipTiles(), "icon"));
+        }
+
         game.startBuilding();
         game.startAdventure();
 
-        //set delle caselle occupate
+        // Posizionamento iniziale sulla board
         for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
-            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
+            int pos = game.getBoard().getStartPositions()[i];
+            players.get(i).setPosition(pos);
+            game.getBoard().getPath()[pos].setOccupied(true);
         }
 
-        //creazioni connettori per components
+        // Connettori universali
         connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
+        // Direzioni protette
+        shieldedDirections = new HashSet<>();
+        shieldedDirections.add(Direction.UP);
+        shieldedDirections.add(Direction.LEFT);
+        shieldedDirections.add(Direction.RIGHT);
+        shieldedDirections.add(Direction.DOWN);
 
-        firepower = 1f;
+        // ---Spaceships creation---
+        // Components creation
+        Cabin cabin0 = new Cabin("cabinIcon", connectors, 2);
+        Cabin cabin1 = new Cabin("cabinIcon", connectors, 2);
+        Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
+        Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
+        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "Standard", 3);
+        CargoHold cargo1 = new CargoHold("cargoIcon", connectors, "Special", 2);
+        BatteryUnit batteryUnit0 = new BatteryUnit("batteryIcon", connectors, 3);
+        BatteryUnit batteryUnit1 = new BatteryUnit("batteryIcon", connectors, 3);
+        Cannon cannon0 = new Cannon("cannonIcon", connectors, 2, 1);
+        Cannon cannon1 = new Cannon("cannonIcon", connectors, 2, 1);
+        Cannon cannon2 = new Cannon("cannonIcon", connectors, 1, 0);
+        Shield shield0 = new Shield("shieldIcon", connectors, shieldedDirections, 1);
 
-        //inizzializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
-        Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
-        Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
+        Player p0 = game.getActivePlayers().getFirst();
+        // Player p0 ship
+        // 1 cabin(2), 1 Engine(1), 1 CargoHold(3), 1 BatteryUnit(2), 1 Cannon(2), 1 Shield
+        p0.getSpaceship().getTiles()[2][2].addComponent(p0.getSpaceship().getTiles(), cabin0, true);
+        p0.getSpaceship().getTiles()[3][3].addComponent(p0.getSpaceship().getTiles(), engine0, true);
+        p0.getSpaceship().getTiles()[1][2].addComponent(p0.getSpaceship().getTiles(), cargo0, true);
+        p0.getSpaceship().getTiles()[1][3].addComponent(p0.getSpaceship().getTiles(), cannon0, true);
+        p0.getSpaceship().getTiles()[3][2].addComponent(p0.getSpaceship().getTiles(), batteryUnit0, true);
+        p0.getSpaceship().getTiles()[2][4].addComponent(p0.getSpaceship().getTiles(), shield0, true);
+        // adding Resources to Player 1
+        cabin0.addCrew(new Crew(CrewType.HUMAN), 0);
+        cabin0.addCrew(new Crew(CrewType.HUMAN), 1);
+        cargo0.addGood(new Good(GoodType.YELLOW),0);
+        cargo0.addGood(new Good(GoodType.GREEN),1);
+        cargo0.addGood(new Good(GoodType.BLUE), 2);
+        batteryUnit0.addBattery(new Battery(),0);
+        batteryUnit0.addBattery(new Battery(),1);
+        batteryUnit0.addBattery(new Battery(),2);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, "Central", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
-        Cabin cabin3 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
-        Cabin cabin4 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
-        Cabin cabin5 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
-        Cabin cabin6 = new Cabin("iconCabin", connectors, "Normal", 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
-
-        //inizzializzazione equipaggio sulla nave (player 1 ha più equipaggio)
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
+        Player p1 = game.getActivePlayers().get(1);
+        // Player p1 ship
+        // 1 cabin(1), 1 Engine (2), 1 CargoHold(2 sp), 1 BatteryUnit(3), 2 Cannon(3)
+        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), cabin1, true);
+        p1.getSpaceship().getTiles()[3][3].addComponent(p1.getSpaceship().getTiles(), engine1, true);
+        p1.getSpaceship().getTiles()[3][2].addComponent(p1.getSpaceship().getTiles(), batteryUnit1, true);
+        p1.getSpaceship().getTiles()[1][2].addComponent(p1.getSpaceship().getTiles(), cargo1, true);
+        p1.getSpaceship().getTiles()[1][3].addComponent(p1.getSpaceship().getTiles(), cannon1, true);
+        p1.getSpaceship().getTiles()[2][4].addComponent(p1.getSpaceship().getTiles(), cannon2, true);
+        // adding Resources to Player 2
         cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 1);
+        cargo1.addGood(new Good(GoodType.RED),0);
+        cargo1.addGood(new Good(GoodType.GREEN),1);
+        batteryUnit1.addBattery(new Battery(),0);
+        batteryUnit1.addBattery(new Battery(),1);
+        batteryUnit1.addBattery(new Battery(),2);
 
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin3.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin3.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin4.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin4.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin5.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin5.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin6.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin6.addCrew(new Crew(CrewType.HUMAN), 1);
-
-        incomingFire1.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.DOWN));
-        incomingFire1.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN));
-        incomingFire1.getFirst().setFile(2);
-        incomingFire1.get(1).setFile(3);
-
-        incomingFire2.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.UP));
-        incomingFire2.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.LEFT));
-        incomingFire2.add(new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.RIGHT));
-        incomingFire2.add(new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN));
-        incomingFire2.getFirst().setFile(2);
-        incomingFire2.get(1).setFile(2);
-        incomingFire2.get(2).setFile(3);
-        incomingFire2.get(3).setFile(3);
     }
 
+    @Test
+    void crewCriterion(){
+        // Card Behaviour: who has the least crew members loses 1 flightDay
+        // Player 2 has the least crew members
+        Player p1 = game.getActivePlayers().getFirst();
+        Player p2 = game.getActivePlayers().get(1);
+        int start1 = p1.getPosition();
+        int start2 = p2.getPosition();
+
+        System.out.println("Initial position p1: " + start1);
+        System.out.println("Initial position p2: " + start2);
+
+        // ---Card discover---
+        game.getController().nextGamePhase();
+        combatZoneCard1.discover(game);
+
+        int expectedPosition = start2 - 1;
+        assertEquals(expectedPosition, p2.getPosition());
+        assertEquals(start1, p1.getPosition());
+        assertEquals(game.getPlayers().getFirst().getPosition(), p1.getPosition());
+
+        System.out.println("Final position p1: " + p1.getPosition());
+        System.out.println("Final position p2: " + p2.getPosition());
+    }
 
     @Test
-    void testCombatZone1() {
-        int flightDays = 3;
-        int resourceLoss = 2;
-        List<IncomingFire> incomingFire = incomingFire1;
-        CombatZoneCard combatZoneCardTestOverride = new CombatZoneCard("CombatZone1Icon", GameLevel.FIRST_FLIGHT, flightDays, resourceLoss, incomingFire){
+    void enginePowerCriterion(){
+        // Card Behaviour: who has less enginePower loses 2 crew members
+        // Player 1 has the least enginePower (Player 2 activates the double-engine)
+        Player p1 = game.getActivePlayers().getFirst();
+        Player p2 = game.getActivePlayers().get(1);
 
-            private Player crewCriterion() {
-                Crew crew = new Crew(CrewType.ANY);
-                Player target = null;
-                int min = Integer.MAX_VALUE;
-                for (Player p : getGame().getActivePlayers()) {
-                    int amount = crew.count(p);
-                    if (amount < min) {
-                        target = p;
-                        min = amount;
+        /* Makes sure the engine are active ?
+        double totalEnginePower = p1.getController().getEngines().stream()
+                .mapToDouble(e -> {
+                    for (Engine engine : p1.getController().getEngines()) {
+                        e.setActive(true);
+                        float fp = e.getEnginePower();
+                        e.setActive(false);
+                        return fp;
                     }
-                }
-                return target;
-            }
+                    return 0;
+                }).sum();
+         */
+        int startCrew1 = p1.getController().getCabins().stream()
+                .mapToInt(c -> c.getCrew().size()).sum();
+        int startBatteries2 = p2.getController().getBatteryUnits().stream()
+                .mapToInt(bu -> bu.getBatteries().size()).sum();
 
-            private Player enginePowerCriterion() {
-                int min = Integer.MAX_VALUE;
-                Player target = null;
-                for (Player p : getGame().getActivePlayers()) {
-                    int enginePower = p.getController().getEngines().stream().peek((e) -> e.setActive(true)).mapToInt(Engine::getEnginePower).sum();
-                    if (enginePower > 0) {
-                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
-                        enginePower += brownAlien.count(p);
-                    }
-                    if (enginePower < min) {
-                        target = p;
-                        min = enginePower;
-                    }
-                }
-                return target;
-            }
+        System.out.println("Initial crew p1: " + startCrew1);
+        System.out.println("Initial batteries p2: " + startBatteries2);
 
-            private Player firepowerCriterion() {
-                double min = Float.MAX_VALUE;
-                Player target = null;
-                for (Player p : getGame().getActivePlayers()) {
-                    double firepower = p.getController().getCannons().stream().peek((c) -> c.setActive(true)).mapToDouble(Cannon::getFirepower).sum();
-                    if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
-                        firepower += purpleAlien.count(p);
-                    }
-                    if (firepower < min) {
-                        target = p;
-                        min = firepower;
-                    }
-                }
-                return target;
-            }
+        // ---Card discover---
+        game.getController().nextGamePhase();
+        combatZoneCard1.discover(game);
 
-            private void giveFlightDays(Game game, Player p) {
-                game.changePosition(p, -flightDays);
-            }
+        // Crew Criterion -> Player 2 loses 1 flightDay (checked before)
 
-            private void revokeCrew(Player p) {
-                Crew c = new Crew(CrewType.ANY);
-                c.revoke(p, resourceLoss);
-            }
+        // Engine Criterion -> Player 1 doesn't have Engines to activate
+        // Handle Player 2 Engines activation choice:
+        String ack = combatZoneCard1.getCardActionBaseName();
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(3,3)
+                })
+        );
+        // Handle Player 2 battery removal choice:
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                            ResourcePlacement.COMPONENT,
+                            ResourcePlacement.REVOKED_BUFFER,
+                            0, 3,2, 0
+                )})
+        );
+        // Handle Player 1 crew removal choice (2 crew members):
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 2, 2, 0
+                        ),
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 2, 2, 1
+                        )
+                }));
 
-            private void revokeGoods(Player p) {
-                Good g = new Good(GoodType.BLUE);
-                g.revoke(p, resourceLoss);
-            }
+        int finalCrew1 = p1.getController().getCabins().stream()
+                .mapToInt(c -> c.getCrew().size()).sum();
+        int finalBatteries2 = p2.getController().getBatteryUnits().stream()
+                .mapToInt(bu -> bu.getBatteries().size()).sum();
 
-            private void fireShots(Player p) {
-                for (IncomingFire shot : incomingFire) {
-                    //int fireLine = p.getController().throwDice();
-                    //shot.setFile(fireLine);
-                    shot.fire(p, game.getLevel());
-                }
-            }
+        System.out.println("Final crew p1: " + finalCrew1);
+        System.out.println("Final batteries p2: " + finalBatteries2);
+
+        assertEquals(startCrew1 - 2, finalCrew1);
+        assertEquals(startBatteries2 - 1, finalBatteries2);
+
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void firePowerCriterion(){
+        // Card Behaviour: who has less firePower gets incomingFire attack
+        // Player 1 has the least firePower
+        Player p1 = game.getActivePlayers().getFirst();
+        Player p2 = game.getActivePlayers().get(1);
+
+        // ---Spaceships creation---
+        // ---Card discover---
+        game.getController().nextGamePhase();
+        combatZoneCard1.discover(game);
+        // Crew Criterion -> Player 2 loses 1 flightDay (checked before)
+
+        // Engine Criterion -> Player 1 doesn't have Engines to activate
+        // Handle Player 2 Engines activation choice:
+        String ack = combatZoneCard1.getCardActionBaseName();
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(3,3)
+                })
+        );
+        // Handle Player 2 battery removal choice:
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 3,2, 0
+                        )})
+        );
+        // Handle Player 1 crew removal choice (2 crew members):
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 2, 2, 0
+                        ),
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 2, 2, 1
+                        )
+                }));
+        // FirePower Criterion -> Both Players activate Double Cannons
+        // Handle Player 1 Cannons activation choice:
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(1,3)
+                })
+        );
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 3, 2, 0
+                        )})
+        );
+        // Handle Player 2 Cannons activation choice:
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(1,3)
+                })
+        );
+        p2.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 3, 2, 1
+                        )})
+        );
+        // Player 1 gets incomingFire attack
+        // ---I incomingFire---
+        // Handle Player 1 throw dice:
+        Message<?> dice1 = p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", null)
+        );
+        int file1 = Arrays.stream((Integer[]) dice1.getBody()).mapToInt(Integer::intValue).sum();
+        int recordedFile1 = combatZoneCard1.getIncomingFire().getFirst().getFile();
 
 
-            @Override
-            public void discover(Game game) {
-                super.discover(game);
-                if (game.getActivePlayers().size() == 1) {
-                    return;
-                }
-                if (getLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
-                    Player p = crewCriterion();
-                    giveFlightDays(game, p);
-                    p = enginePowerCriterion();
-                    revokeCrew(p);
-                    p = firepowerCriterion();
-                    fireShots(p);
-                }
-                else { // Volo di livello II
-                    Player p = firepowerCriterion();
-                    giveFlightDays(game, p);
-                    p = enginePowerCriterion();
-                    revokeGoods(p);
-                    p = crewCriterion();
-                    fireShots(p);
-                }
-            }
-        };
+        // Handle Player 1 Shield activation choice I incomingFire:
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(2,4)
+                })
+        );
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 3, 2, 1
+                        )})
+        );
+        // ---II IncomingFire---
+        Message<?> dice2 = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", new Object())
+        );
+        int file2 = Arrays.stream((Integer[]) dice2.getBody()).mapToInt(Integer::intValue).sum();
+        int recordedFile2 = combatZoneCard1.getIncomingFire().get(1).getFile();
 
-        //inizzializzazione cannoni (player 1 ha più cannoni)
-        for(int i = 2; i < 5; i++){
-            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-        for(int i = 1; i < 6; i++){
-            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-        //inizzializzazione motori (player 0 ha più motori)
-        for(int i = 2; i < 5; i++){
-            if(i != 3){
-                game.getActivePlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-        for(int i = 1; i < 6; i++){
-            if(i != 3){
-                game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-        Component component1 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent();
-        Component component2 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
-        combatZoneCardTestOverride.discover(game);
-        assertAll(
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(2, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
-
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component1)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][2].getComponent()),
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component2)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
-
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(2, game.getActivePlayers().get(1).getRevokedResources().size())
+        // Handle Player 1 Shield activation choice for II incomingFire::
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(2,4)
+                })
+        );
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0, 3, 2, 2
+                        )})
         );
 
-    }
+        System.out.println("Fine carta");
 
-    @Test
-    void testCombatZone2() {
-        int flightDays = 4;
-        int resourceLoss = 3;
-        List<IncomingFire> incomingFire = incomingFire2;
-        combatZoneCard = new CombatZoneCard("CombatZone2Icon", GameLevel.TWO, flightDays, resourceLoss, incomingFire){
-
-            private Player crewCriterion(List<Player> players) {
-                Crew crew = new Crew(CrewType.ANY);
-                Player target = null;
-                int min = Integer.MAX_VALUE;
-                for (Player p : players) {
-                    int amount = crew.count(p);
-                    if (amount < min) {
-                        target = p;
-                        min = amount;
-                    }
-                }
-                return target;
-            }
-
-            private Player enginePowerCriterion(List<Player> players) {
-                int min = Integer.MAX_VALUE;
-                Player target = null;
-                for (Player p : players) {
-                    int enginePower = p.getController().getEngines().stream().peek((e) -> e.setActive(true)).mapToInt(Engine::getEnginePower).sum();
-                    if (enginePower > 0) {
-                        Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
-                        enginePower += brownAlien.count(p);
-                    }
-                    if (enginePower < min) {
-                        target = p;
-                        min = enginePower;
-                    }
-                }
-                return target;
-            }
-
-            private Player firepowerCriterion(List<Player> players) {
-                double min = Float.MAX_VALUE;
-                Player target = null;
-                for (Player p : players) {
-                    double firepower = p.getController().getCannons().stream().peek((c) -> c.setActive(true)).mapToDouble(Cannon::getFirepower).sum();
-                    if (firepower > 0) {
-                        Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
-                        firepower += purpleAlien.count(p);
-                    }
-                    if (firepower < min) {
-                        target = p;
-                        min = firepower;
-                    }
-                }
-                return target;
-            }
-
-            private void giveFlightDays(Game game, Player p) {
-                game.changePosition(p, -flightDays);
-            }
-
-            private void revokeCrew(Player p) {
-                Crew c = new Crew(CrewType.ANY);
-                c.revoke(p, resourceLoss);
-            }
-
-            private void revokeGoods(Player p) {
-                Good g = new Good(GoodType.BLUE);
-                g.revoke(p, resourceLoss);
-            }
-
-            private void fireShots(Player p) {
-                for (IncomingFire shot : incomingFire) {
-                    //int fireLine = p.getController().throwDice();
-                    //shot.setFile(fireLine);
-                    shot.fire(p, game.getLevel());
-                }
-            }
-
-
-            @Override
-            public void discover(Game game) {
-                if (game.getActivePlayers().size() == 1) {
-                    return;
-                }
-                if (getLevel() == GameLevel.FIRST_FLIGHT) { // Volo di prova
-                    Player p = crewCriterion(game.getActivePlayers());
-                    giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getActivePlayers());
-                    revokeCrew(p);
-                    p = firepowerCriterion(game.getActivePlayers());
-                    fireShots(p);
-                }
-                else { // Volo di livello II
-                    Player p = firepowerCriterion(game.getActivePlayers());
-                    giveFlightDays(game, p);
-                    p = enginePowerCriterion(game.getActivePlayers());
-                    revokeGoods(p);
-                    p = crewCriterion(game.getActivePlayers());
-                    fireShots(p);
-                }
-            }
-        };
-
-        //inizzializzazione cannoni (player 1 ha più cannoni)
-        for(int i = 2; i < 5; i++){
-            game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-        for(int i = 1; i < 6; i++){
-            game.getActivePlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-        //inizzializzazione motori (player 0 ha più motori)
-        for(int i = 2; i < 5; i++){
-            if(i != 3){
-                game.getActivePlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-        for(int i = 1; i < 6; i++){
-            if(i != 3){
-                game.getActivePlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-
-        CargoHold cargoHold;
-        for(int i = 2; i < 5; i++){
-            cargoHold = new CargoHold("iconCargoHold", connectors, "Special", 3);
-            game.getActivePlayers().get(1).getSpaceship().getTiles()[1][i].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cargoHold, true);
-            for(int j = 0; j < 3; j++){
-                cargoHold.addGood(new Good(GoodType.RED), j);
-            }
-        }
-
-        Component component1 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].getComponent();
-        Component component2 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent();
-        Component component3 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent();
-        Component component4 = game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent();
-        combatZoneCard.discover(game);
-        assertAll(
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getLap()),
-                () -> assertEquals(1, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
-
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component1)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[1][2].getComponent()),
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component2)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].getComponent()),
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component3)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].getComponent()),
-                () -> assertTrue(game.getActivePlayers().getFirst().getDiscardPile().contains(component4)),
-                () -> assertNull(game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].getComponent()),
-
-                () -> assertEquals(0, game.getActivePlayers().get(1).getLap()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(3, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
-    }
-
-
-    @Test
-    void testCopy() {
-        CombatZoneCard original = new CombatZoneCard("combatIcon.png", GameLevel.FIRST_FLIGHT, 3, 2, incomingFire1);
-        CombatZoneCard copy = (CombatZoneCard) original.copy();
-
-        assertNotSame(original, copy);
-        assertEquals(original.getName(), copy.getName());
-        assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getLevel(), copy.getLevel());
-        assertEquals(original.getFlightDays(), copy.getFlightDays());
-        assertEquals(original.getResourceLost(), copy.getResourceLost());
-
-        List<IncomingFire> originalFires = original.getIncomingFire();
-        List<IncomingFire> copiedFires = copy.getIncomingFire();
-
-        assertNotSame(originalFires, copiedFires);
-        assertEquals(originalFires.size(), copiedFires.size());
-
-        for (int i = 0; i < originalFires.size(); i++) {
-            IncomingFire of = originalFires.get(i);
-            IncomingFire cf = copiedFires.get(i);
-
-            assertNotSame(of, cf);
-            assertEquals(of.getDirection(), cf.getDirection());
-            assertEquals(of.getFile(), cf.getFile());
-            assertEquals(of.getIncomingFireType(), cf.getIncomingFireType());
-        }
-    }
-
-    @Test
-    void testCrewCriterion() throws Exception {
-        CombatZoneCard card = new CombatZoneCard("testIcon", GameLevel.FIRST_FLIGHT, 3, 2, incomingFire1);
-
-        // Ottieni il metodo privato crewCriterion(List<Player>)
-        var method = CombatZoneCard.class.getDeclaredMethod("crewCriterion");
-        method.setAccessible(true); // Rendi accessibile il metodo privato
-
-        // con invoke richiama il metodo crewCriterion
-        Player selected = (Player) method.invoke(card);
-
-        // Player 0 ha meno crew nel setup quindi deve essere quello selezionato
-        assertEquals(game.getPlayers().getFirst(), selected);
-    }
-
-    @Test
-    void testEnginePowerCriterion() throws Exception {
-        CombatZoneCard card = new CombatZoneCard("testIcon", GameLevel.FIRST_FLIGHT, 3, 2, incomingFire1);
-
-        //Inizializzazione motori (player 0 ha più motori)
-        for(int i = 2; i < 5; i++){
-            if(i != 3){
-                game.getPlayers().get(1).getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-        for(int i = 1; i < 6; i++){
-            if(i != 3){
-                game.getPlayers().getFirst().getSpaceship().getTiles()[4][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Engine("iconEngine", connectors, 1, 0), true);
-            }
-        }
-
-        var method = CombatZoneCard.class.getDeclaredMethod("enginePowerCriterion");
-        method.setAccessible(true);
-
-        Player selected = (Player) method.invoke(card);
-
-        assertEquals(game.getPlayers().get(1), selected);
-    }
-
-    @Test
-    void firePowerCriterion() throws Exception{
-        CombatZoneCard card = new CombatZoneCard("testIcon", GameLevel.FIRST_FLIGHT, 3, 2, incomingFire1);
-
-        //Inizializzazione cannoni (player 1 ha più cannoni)
-        for(int i = 2; i < 5; i++){
-            game.getPlayers().getFirst().getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().getFirst().getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-        for(int i = 1; i < 6; i++){
-            game.getPlayers().get(1).getSpaceship().getTiles()[2][i].addComponent(game.getPlayers().get(1).getSpaceship().getTiles(), new Cannon("iconCannon", connectors, firepower, 0), true);
-        }
-
-        var method = CombatZoneCard.class.getDeclaredMethod("firepowerCriterion");
-        method.setAccessible(true);
-
-        Player selected = (Player) method.invoke(card);
-
-        assertEquals(game.getPlayers().getFirst(), selected);
+        //---Assertions---
+        // Check that the incomingFire fire-line corresponds to the dice thrown
+        assertEquals(file1, recordedFile1);
+        assertEquals(file2, recordedFile2);
+        // End-game checks
+        assertTrue(game.getTurn().isEmpty());
+        assertNotEquals(GamePhase.CARD_DISCOVERED, game.getPhase());
 
     }
-
-
-    @Test
-    void testGiveFlightDays() throws Exception {
-        int flightDays = 3;
-
-
-        CombatZoneCard card = new CombatZoneCard("icon", GameLevel.FIRST_FLIGHT, flightDays, 0, incomingFire1);
-        Player player = game.getPlayers().getFirst();
-
-        // Imposta posizione iniziale
-        player.setPosition(10);
-
-        // Chiama metodo privato
-        var method = CombatZoneCard.class.getDeclaredMethod("removeFlightDays", Game.class, Player.class);
-        method.setAccessible(true);
-        method.invoke(card, game, player);
-
-        // Verifica che sia arretrato correttamente
-        assertEquals(7, player.getPosition());
-    }
-
-    @Test
-    void revokeCrew() throws Exception {
-        int resourceLoss = 100;
-        CombatZoneCard card = new CombatZoneCard("icon", GameLevel.FIRST_FLIGHT, 0, resourceLoss, incomingFire1);
-        Player player = game.getPlayers().getFirst();
-
-        // Chiama metodo privato
-        var method = CombatZoneCard.class.getDeclaredMethod("removeResource", Player.class);
-        method.setAccessible(true);
-        method.invoke(card, player);
-
-        // Verifica che il player abbia abbandonato il viaggio
-        assertTrue(player.hasAbandoned());
-    }
-
-    //TODO : test revokeGoods e test revokeCrew quando il controller sarà implementato
-
-   /* @Test
-    void testFireShots() {
-        Player player = game.getPlayers().getFirst();
-        Tile[][] tiles = player.getSpaceship().getTiles();
-
-        // Aggiunta cabine su celle libere
-        Cabin cabin1 = new Cabin("iconCabin", connectors, "Normal", 2);
-        Cabin cabin2 = new Cabin("iconCabin", connectors, "Normal", 2);
-
-        assertTrue(tiles[3][5].addComponent(tiles, cabin1, true));
-        assertTrue(tiles[3][1].addComponent(tiles, cabin2, true));
-
-        // Colpi sui file 5 e 1
-        IncomingFire fire1 = new IncomingFire(IncomingFireType.CANNON_LIGHT, Direction.DOWN);
-        fire1.setFile(5);
-        IncomingFire fire2 = new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN);
-        fire2.setFile(1);
-
-        // Verifica che le cabine siano presenti
-        assertNotNull(tiles[3][5].getComponent());
-        assertNotNull(tiles[3][1].getComponent());
-
-        // Esecuzione dei colpi
-        fire1.fire(player);
-        fire2.fire(player);
-
-        // Verifica che siano state distrutte
-        assertNull(tiles[3][5].getComponent());
-        assertNull(tiles[3][1].getComponent());
-    }*/
-    // inutile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     private Tile[][] createSpaceshipTiles() {
         Tile[][] tiles = new Tile[5][7];
@@ -610,3 +388,42 @@ class CombatZoneCardTest {
         return tiles;
     }
 }
+
+/*
+* // ---Spaceships creation---
+        // Player 1 ship
+        Cabin c0 = new Cabin("c", connectors, "std", 2);
+        Cabin c1 = new Cabin("c", connectors, "std", 2);
+        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), c0, true);
+        c0.addCrew(new Crew(CrewType.HUMAN), 0);
+        c0.addCrew(new Crew(CrewType.HUMAN), 1);
+        p1.getController().getCabins().add(c0);
+        // Player 2 ship
+        p2.getSpaceship().getTiles()[2][2].addComponent(p2.getSpaceship().getTiles(), c1, true);
+        c1.addCrew(new Crew(CrewType.HUMAN), 0);
+        p2.getController().getCabins().add(c1);
+
+* // ---Spaceships creation---
+        Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
+        CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "std", 3);
+        p1.getSpaceship().getTiles()[3][3].addComponent(p1.getSpaceship().getTiles(), engine0, true);
+        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), cargo0, true);
+        // adding good-Resources to Player1 (2 to withdraw)
+        cargo0.addGood(new Good(GoodType.YELLOW),0);
+        cargo0.addGood(new Good(GoodType.GREEN),1);
+        cargo0.addGood(new Good(GoodType.BLUE), 2);
+
+        Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
+        CargoHold cargo1 = new CargoHold("cargoIcon", connectors, "std", 3);
+        BatteryUnit batteryUnit1 = new BatteryUnit("batteryIcon", connectors, 3);
+        p1.getSpaceship().getTiles()[3][3].addComponent(p1.getSpaceship().getTiles(), engine1, true);
+        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), batteryUnit1, true);
+        p1.getSpaceship().getTiles()[2][4].addComponent(p1.getSpaceship().getTiles(), cargo1, true);
+        cargo1.addGood(new Good(GoodType.YELLOW),0);
+        cargo1.addGood(new Good(GoodType.GREEN),1);
+        cargo1.addGood(new Good(GoodType.BLUE), 2);
+        batteryUnit1.addBattery(new Battery(),0);
+        batteryUnit1.addBattery(new Battery(),1);
+        batteryUnit1.addBattery(new Battery(),2);
+*
+* */

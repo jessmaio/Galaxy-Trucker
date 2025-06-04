@@ -58,7 +58,7 @@ public class Spaceship implements Serializable {
         for (int i = 0; i < tiles.length; i++) {
             for (int j = 0; j < tiles[i].length; j++) {
                 if (tiles[i][j].getComponent() != null) {
-                    copy.tiles[i][j].addComponent(tiles, tiles[i][j].getComponent(), true);
+                    copy.tiles[i][j].addComponent(tiles, tiles[i][j].getComponent().copy(), true);
                 }
             }
         }
@@ -125,7 +125,7 @@ public class Spaceship implements Serializable {
             if (needsCrew) {
                 flaggedToRemove = cabinsInPiece.stream()
                         .flatMap((c) -> c.getCrew().stream())
-                        .anyMatch((c) -> c.getCrewType() == CrewType.HUMAN);
+                        .noneMatch((c) -> c.getCrewType() == CrewType.HUMAN);
             }
             else {
                 flaggedToRemove = cabinsInPiece.isEmpty();
@@ -171,6 +171,20 @@ public class Spaceship implements Serializable {
             Component neighbor = component.getNeighborComponent(tiles, direction);
             if (component.isConnectedTo(neighbor)) {
                 expandSpaceship(spaceshipPiece, neighbor, direction.getOpposite(), helperMatrix);
+            }
+        }
+    }
+
+    public void linkConnectors() {
+        for (Tile[] tilesRow : tiles) {
+            for (Tile tile : tilesRow) {
+                Component component = tile.getComponent();
+                if (component != null) {
+                    for (Direction direction : component.getConnectors().keySet()) {
+                        component.getConnectors().get(direction)
+                                .setExposed(!component.isConnectedTo(component.getNeighborComponent(tiles, direction)));
+                    }
+                }
             }
         }
     }

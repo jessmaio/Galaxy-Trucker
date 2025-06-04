@@ -1,11 +1,14 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.controller.server.GameController;
 import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.cards.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.Good;
 import it.polimi.ingsw.psp52.util.generators.*;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
+import it.polimi.ingsw.psp52.view.server.MockVirtualView;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +28,12 @@ class GameTest {
     void setUp() {
         players = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            players.add(new Player(new User(new UserCredentials("TestUser" + i, "TestPassword" + i))));
-            players.get(i).bindController(new PlayerController(players.get(i)));
+            VirtualView view = new MockVirtualView();
+            User user = new User(new UserCredentials("TestUser" + i, "TestPassword" + i));
+            user.setVirtualView(view);
+            players.add(new Player(user));
+
+            new PlayerController(players.get(i));
         }
 
         GameLevel level = GameLevel.TWO;
@@ -36,6 +43,7 @@ class GameTest {
         board = BoardsGenerator.generateBoard(level);
 
         game = new Game("TestGame", level);
+        new GameController(game);
         game.getPlayers().addAll(players);
     }
 

@@ -14,6 +14,7 @@ public class GameInfo implements Serializable {
         this.gameId = gameId;
         this.gameName = gameName;
         this.gameLevel = gameLevel;
+        //TODO: list of Players ?
         this.playerCount = playerCount;
     }
 

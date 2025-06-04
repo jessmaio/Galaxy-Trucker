@@ -56,8 +56,13 @@ public class AbandonedShipCard extends Card {
     }
 
     private void newTurnStart() {
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.WAITING);
+        }
         if (!getGame().getTurn().isEmpty()) {
+            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.CHOOSING);
             registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
+            getGame().updateSerial();
         }
         else {
             getGame().getController().nextGamePhase();
@@ -70,15 +75,20 @@ public class AbandonedShipCard extends Card {
         }
         Crew crew = new Crew(CrewType.ANY);
         Player p = virtualView.getUser().getPlayer();
-        p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
-        if (response && crew.count(p) > crewLost) {
+        if (response && crew.count(p) <= crewLost) {
+            return new Message<>(ServerMessageType.ERROR, "You don't have enough crew", null);
+        }
+        else if (response) {
+            p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             crew.revoke(p, crewLost);
+            p.setPlayerPhase(PlayerPhase.LOADING);
             registerAction(getGame().getTurn().getFirst(),
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class
             );
+            getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
         else {

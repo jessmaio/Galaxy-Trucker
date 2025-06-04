@@ -29,7 +29,7 @@ public class Cannon extends Component {
     }
 
     public float getFirepower() {
-        return isAlwaysActive() || active ? (getOrientation() == Direction.UP ? baseFirepower : baseFirepower / 2) : 0;
+        return isActive() ? (getOrientation() == Direction.UP ? baseFirepower : baseFirepower / 2) : 0;
     }
 
     public int getRequiredCharge() {
@@ -37,7 +37,11 @@ public class Cannon extends Component {
     }
 
     public boolean isActive() {
-        return active;
+        return active || isAlwaysActive();
+    }
+
+    public boolean isAlwaysActive() {
+        return requiredCharge == 0;
     }
 
     public void setActive(boolean active) {
@@ -59,10 +63,6 @@ public class Cannon extends Component {
             tiles[getRow()][getColumn()].setValid(false);
             tiles[neighbor.getRow()][neighbor.getColumn()].setValid(false);
         }
-    }
-
-    public boolean isAlwaysActive() {
-        return requiredCharge == 0;
     }
 
     @Override

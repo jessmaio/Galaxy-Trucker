@@ -1,55 +1,32 @@
 package it.polimi.ingsw.psp52.gui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
-import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.network.ClientView;
 import it.polimi.ingsw.psp52.view.client.network.ClientViewRmi;
 import it.polimi.ingsw.psp52.view.client.network.ClientViewSocket;
-import it.polimi.ingsw.psp52.view.messages.Message;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Function;
 
 public class GuiConnectPage {
 
-    protected final HashMap<String, Function<String[], Boolean>> commands = new HashMap<>();
-
-    public HashMap<String, Function<String[], Boolean>> getCommands() {
-        return commands;
-    }
-    public GuiConnectPage() {
-        commands.put("connect", this::connect);
-        commands.put("test", this::test);
-    }
-
-    public boolean connect(String[] args) {
-        boolean rmi = args[0].equals("rmi");
-        String host = null;
-        Integer port = null;
-        /*
-        if (args.length == 2) {
-            String[] parts = args[1].split(":");
-            host = parts[0];
-            if (parts.length == 2) {
-                port = Integer.parseInt(parts[1]);
-            }
-        }
-
-         */
+    public boolean connect(String connectionType, String host, Integer port) {
+        ClientController.getInstance().run(false);
         ClientView clientView;
-        if (rmi) {
+        if (connectionType.equals("rmi")) {
             clientView = new ClientViewRmi(host, port);
         }
-        else {
+        else if (connectionType.equals("socket")) {
             clientView = new ClientViewSocket(host, port);
         }
-        ClientController.getInstance().setClientView(clientView);
-        ClientController.getInstance().getPagesManager().loadPage("access", new HashMap<>());
-        return true;
+        else {
+            System.err.println("Invalid connection type. Use 'rmi' or 'socket'.");
+            return false;
+        }
+        try{
+            ClientController.getInstance().setClientView(clientView);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
-    private boolean test(String[] args) {
-        return false;
-    }
 }

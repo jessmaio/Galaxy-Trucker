@@ -3,9 +3,15 @@ package it.polimi.ingsw.psp52.model.cards;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.PlayerPhase;
 import it.polimi.ingsw.psp52.model.components.Cabin;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.server.VirtualView;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class EpidemicCard extends Card {
     public EpidemicCard(String icon, GameLevel level) {
@@ -30,20 +36,40 @@ public class EpidemicCard extends Card {
         super.discover(game);
         for (Player p : getGame().getActivePlayers()) {
             List<Cabin> cabins = p.getController().getCabins();
-            while(!cabins.isEmpty()) {
+            Set<Cabin> toRemove = new HashSet<>(); // cabin che devono perdere crew
+
+            while (!cabins.isEmpty()) {
                 Cabin c1 = cabins.getFirst();
-                if(!c1.getCrew().isEmpty()){
+                if (!c1.getCrew().isEmpty()) {
                     for (Cabin c2 : cabins) {
                         if (!c2.getCrew().isEmpty() && c1.isConnectedTo(c2)) {
-                            // In theory the player can choose which crew member to remove,
-                            // but it's unnecessary since if there are more crew members in a cabin they are all human
-                            c1.removeCrew(c1.getCrew().size() - 1);
-                            c2.removeCrew(c2.getCrew().size() - 1);
+                            // NON rimuovere subito
+                            // Segna che entrambi devono perdere un crew
+                            toRemove.add(c1);
+                            toRemove.add(c2);
                         }
                     }
                 }
                 cabins.remove(c1);
             }
+
+            // Ora, dopo aver deciso chi deve perdere crew, rimuovi
+            for (Cabin cabin : toRemove) {
+                if (!cabin.getCrew().isEmpty()) {
+                    cabin.removeCrew(cabin.getCrew().size() - 1);
+                }
+            }
         }
+
+        for (Player p : getGame().getActivePlayers()) {
+            p.setPlayerPhase(PlayerPhase.IDLE);
+            registerAction(p, "continue", this::continueGame, Void.class, Void.class);
+        }
+        getGame().updateSerial();
+    }
+
+    private Message<Void> continueGame(VirtualView virtualView, Void body) {
+        getGame().getController().nextGamePhase();
+        return new Message<>(ServerMessageType.ACK, null);
     }
 }

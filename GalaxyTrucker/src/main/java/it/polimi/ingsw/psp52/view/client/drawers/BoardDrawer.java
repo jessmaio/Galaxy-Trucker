@@ -26,11 +26,11 @@ public class BoardDrawer implements Drawer {
         switch (board.getPath().length) {
             case 18 -> { // First flight, one
                 rows = 5;
-                cols = 6;
+                cols = 8;
             }
             case 24 -> { // Two
                 rows = 6;
-                cols = 8;
+                cols = 19;
             }
         }
         return new Integer[]{rows, cols};
