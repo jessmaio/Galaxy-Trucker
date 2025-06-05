@@ -11,6 +11,7 @@ public class GuiConnectPageController extends GuiPageController {
     @FXML private TextField host;
     @FXML private TextField port;
 
+    @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
         updateBackgroundForScene("serverConnection");

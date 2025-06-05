@@ -104,7 +104,7 @@ public final class BoardsGenerator {
                         2,
                         1,
                         -1,
-                        "cardboard/cardboard-3.png");
+                        "cardboard/cardboard-first_flight.png");
             }
             case TWO -> {
                 return new Board(
@@ -115,7 +115,7 @@ public final class BoardsGenerator {
                         4,
                         1,
                         -1,
-                        "cardboard/cardboard-5.png");
+                        "cardboard/cardboard-two.png");
             }
         }
         return null;

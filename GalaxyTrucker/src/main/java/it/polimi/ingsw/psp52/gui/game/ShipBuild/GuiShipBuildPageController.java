@@ -132,7 +132,7 @@ public class GuiShipBuildPageController extends GuiPageController {
 
 
 
-    private void initializeBoardcurrentGame.getBoard().getStartPositions()(GameLevel gameLevel){
+    private void initializeBoard(GameLevel gameLevel){
         if(gameLevel == GameLevel.TWO){
             currentGame.getBoard().getStartPositions() = new int[]{6, 3, 1, 0};
         }else{
@@ -259,7 +259,7 @@ public class GuiShipBuildPageController extends GuiPageController {
 /*
         if(gameLevel.toString().equals("TWO")){
             spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/cardboard-1b.jpg"))));
+                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/spaceship-two.jpg"))));
             for(int row = 0; row < spaceshipGridPane.getRowCount(); row++){
                 for(int col = 0; col < spaceshipGridPane.getColumnCount(); col++){
                     if(!((row==0 && (col!=2 && col!=4)) || (row==1 && (col==0 || col==6)) || (row==4 && col==3))){
@@ -271,7 +271,7 @@ public class GuiShipBuildPageController extends GuiPageController {
         }
         else{
             spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/cardboard-1.jpg"))));
+                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/spaceship-first_flight.jpg"))));
             for(int row = 0; row < spaceshipGridPane.getRowCount(); row++){
                 for(int col = 0; col < spaceshipGridPane.getColumnCount(); col++){
                     if(!(col==0 || col==6 || (row==0 && col!=3) || (row==1 && (col!=2 && col!=3 && col!=4)) || (row==4 && col==3))){
@@ -288,11 +288,11 @@ public class GuiShipBuildPageController extends GuiPageController {
     private void initializeBoard(GameLevel gameLevel) {
         if(gameLevel.equals(GameLevel.TWO)){
             boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/images/cardboard/cardboard-5.png"))));
+                    .getResourceAsStream("/images/cardboard/cardboard-two.png"))));
         }
         else{
             boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/images/cardboard/cardboard-3.png"))));
+                    .getResourceAsStream("/images/cardboard/cardboard-first_flight.png"))));
         }
     }
 

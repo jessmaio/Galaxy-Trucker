@@ -29,7 +29,7 @@ public final class SpaceshipsGenerator {
                         }
                     }
                 }
-                spaceship = new Spaceship(5, 4, tiles, "cardboard/cardboard-1.jpg");
+                spaceship = new Spaceship(5, 4, tiles, "cardboard/spaceship-first_flight.jpg");
                 spaceship.getTiles()[2][3].setPlaceable(true);
                 spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), ComponentsGenerator.getCentralCabin(player.getColor()), false);
             }
@@ -51,7 +51,7 @@ public final class SpaceshipsGenerator {
                         }
                     }
                 }
-                spaceship = new Spaceship(5, 4, tiles, "cardboard/cardboard-2.jpg");
+                spaceship = new Spaceship(5, 4, tiles, "cardboard/spaceship-three.jpg");
                 spaceship.getTiles()[2][3].setPlaceable(true);
                 spaceship.getTiles()[2][3].addComponent(spaceship.getTiles(), ComponentsGenerator.getCentralCabin(player.getColor()), false);
             }
