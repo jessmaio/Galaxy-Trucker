@@ -30,10 +30,21 @@ public class GuiPageController {
         );
         Parent newPage = loader.load();
         contentRoot.setCenter(newPage);
+        contentRoot.setBottom(null);
+        updateBackgroundForScene(sceneFileName);
         Object ctrl = loader.getController();
         if (ctrl instanceof GuiPageController) {
             ((GuiPageController) ctrl).setContentRoot(contentRoot);
         }
+    }
+
+    protected void updateBackgroundForScene(String sceneFileName) {
+        String backgroundStyle = switch (sceneFileName) {
+            case "serverConnection", "login", "lobby", "waitingRoom" -> "initial-background";
+            default -> "default-background";
+        };
+        contentRoot.getStyleClass().removeIf(style -> style.endsWith("-background"));
+        contentRoot.getStyleClass().add(backgroundStyle);
     }
 
     protected void startListeningForGameUpdates(Game initialGame) {

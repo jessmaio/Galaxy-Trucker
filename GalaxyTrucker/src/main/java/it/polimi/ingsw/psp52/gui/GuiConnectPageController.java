@@ -13,6 +13,7 @@ public class GuiConnectPageController extends GuiPageController {
 
     public void initialize() {
         super.setContentRoot(this.contentRoot);
+        updateBackgroundForScene("serverConnection");
 
         connectionType.getItems().addAll("RMI", "Socket");
         // Default selection
@@ -32,7 +33,7 @@ public class GuiConnectPageController extends GuiPageController {
             }
         });
 
-        // Aesthetic adjustments
+        // Aesthetic adjustments (choice box width)
         double comboBoxWidth = 150;
         connectionType.setPrefWidth(comboBoxWidth);
 

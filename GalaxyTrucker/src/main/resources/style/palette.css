@@ -16,11 +16,11 @@
 
 .avocado { -fx-fill: #678130;}
 
+.shadow-color { -fx-fill: #472200;}
 .red { -fx-fill: #761010;}
 .orange { -fx-fill: #FF6937;}
-.princenton-orange { -fx-fill: #FF9829;}
-.amber { -fx-fill: #FFC11D;}
-.yellow { -fx-fill: #F2E6A0;}
+.yellow-orange { -fx-fill: #ff9500;}
+.yellow { -fx-fill: #ffdd30;}
 
 
 .black { -fx-fill: #000000;}

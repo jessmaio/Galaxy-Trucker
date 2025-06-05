@@ -20,4 +20,6 @@ module it.polimi.ingsw.psp52 {
     exports it.polimi.ingsw.psp52.view.messages.dto to java.rmi;
     exports it.polimi.ingsw.psp52.gui;
     opens it.polimi.ingsw.psp52.gui to javafx.fxml;
+    exports it.polimi.ingsw.psp52.gui.game.ShipBuild;
+    opens it.polimi.ingsw.psp52.gui.game.ShipBuild to javafx.fxml;
 }

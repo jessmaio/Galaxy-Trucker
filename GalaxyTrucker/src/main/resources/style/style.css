@@ -1,11 +1,35 @@
+@font-face{
+    font-family: 'Orgovan';
+    src: url('fonts/OrgovanBrush.otf');
+}
+.title{
+    -fx-font-family: 'Orgovan';
+    -fx-text-fill: linear-gradient(from 0% 0% to 0% 100%, #ffdd30 0%, #ffdd30 30%, #ff9500 100%);
+    -fx-font-size: 100px;
+    -fx-effect: dropshadow(two-pass-box, #472200, 12, 0.5, 6, 8);
+}
+.borderText{
+    -fx-font-family: 'Orgovan';
+    -fx-text-fill: transparent;
+    -fx-font-size: 100px;
+    -fx-stroke: #472200;
+    -fx-stroke-type: outside;
+    -fx-stroke-width: 2.5;
+}
+/* Background */
+.initial-background{
+    -fx-background-color: #9966CC;
+}
+
 /* Contenitori principali*/
 .main-section{
     -fx-border-radius: 8;
     -fx-border-color: black;
     -fx-border-width: 1.5;
+    -fx-background-color: linear-gradient(from 0% 0% to 0% 100%, #ffdd30 0%, #ffdd30 70%, #ffaf2f 98%, #ff9500 100%);
     -fx-background-radius: 8;
-    -fx-background-color: #FFC11D;
     -fx-padding: 15;
+    -fx-effect: dropshadow(gaussian, rgba(71, 34, 0, 0.8), 12, 0.5, 6, 8);
 }
 .inner-section{
     -fx-border-radius: 6;
