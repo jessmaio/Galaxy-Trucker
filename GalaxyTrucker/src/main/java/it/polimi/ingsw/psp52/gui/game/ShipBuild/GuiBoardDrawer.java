@@ -20,9 +20,8 @@ public class GuiBoardDrawer {
         this.boardPositions = boardPositions;
         this.gameLevel = gameLevel;
         this.rocketsContainerPane = rocketsContainerPane;
-        setCoordinates();
     }
-
+/*
     private void setCoordinates() {
         if(gameLevel.equals(GameLevel.TWO)){
             boardPositions[0] = new BoardPosition(177, 96, 66);
@@ -51,7 +50,7 @@ public class GuiBoardDrawer {
             }
         }
     }
-
+ */
     private ImageView createRocket(PlayerColor playerColor) {
         ImageView rocket = new ImageView(new Image(Objects.requireNonNull(getClass()
                 .getResourceAsStream("/images/rockets/" + playerColor.toString().toLowerCase() + "-rocket.png"))));
@@ -69,8 +68,8 @@ public class GuiBoardDrawer {
     private void placeRocket(PlayerColor playerColor, int position) {
         ImageView rocket = createRocket(playerColor);
         rocketsContainerPane.getChildren().add(rocket);
-        setRocketPosition(rocket, boardPositions[position].getLeft(),
-                boardPositions[position].getRight(), boardPositions[position].getRotation());
+        setRocketPosition(rocket, boardPositions[position].getX(),
+                boardPositions[position].getY(), boardPositions[position].getRotation());
     }
 
     public void drawAllRockets(List<Player> players) {

@@ -248,9 +248,7 @@ public class GameController {
         if (position == null) {
             return new Message<>(ServerMessageType.ERROR, "Null position", null);
         }
-        int row = position.row() - p.getSpaceship().getStartingRow();
-        int col = position.col() - p.getSpaceship().getStartingCol();
-        if (p.discardComponent(row, col)) {
+        if (p.discardComponent(position.row(), position.col())) {
             Player player = virtualView.getUser().getPlayer();
             List<Spaceship> spaceshipPieces = player.getSpaceship().getSpaceshipPieces(player, game.getPhase() != GamePhase.SHIP_FIX);
             player.setSpaceshipPieces(spaceshipPieces);
@@ -513,9 +511,7 @@ public class GameController {
                                     return new Message<>(ServerMessageType.ERROR, "Invalid position", null);
                                 }
                                 Player p = virtualView.getUser().getPlayer();
-                                int row = position.row() - p.getSpaceship().getStartingRow();
-                                int col = position.col() - p.getSpaceship().getStartingCol();
-                                if (!p.addComponent(row, col)) {
+                                if (!p.addComponent(position.row(), position.col())) {
                                     return new Message<>(ServerMessageType.ERROR, "Cannot place component in that position", null);
                                 }
                                 game.updateSerial();

@@ -16,8 +16,8 @@ class BoardPositionTest {
     @Test
     void testGetters() {
         assertAll(
-            () -> assertEquals(100, boardPosition.getLeft()),
-            () -> assertEquals(200, boardPosition.getRight()),
+            () -> assertEquals(100, boardPosition.getX()),
+            () -> assertEquals(200, boardPosition.getY()),
             () -> assertEquals(5, boardPosition.getRotation())
         );
     }

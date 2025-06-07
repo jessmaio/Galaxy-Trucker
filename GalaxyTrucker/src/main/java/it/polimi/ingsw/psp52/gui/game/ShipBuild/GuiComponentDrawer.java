@@ -18,7 +18,7 @@ public class GuiComponentDrawer {
                 ImageView icon;
                 if(component.isDiscovered()){
                     icon = new ImageView(new Image(Objects.requireNonNull(getClass()
-                            .getResourceAsStream("/galaxy_trucker_imgs/" + component.getIcon()))));
+                            .getResourceAsStream("/images/" + component.getIcon()))));
                 }else{
                     icon = new ImageView(new Image(Objects.requireNonNull(getClass()
                             .getResourceAsStream("/images/tiles/GT-new_tiles_16_for web157.jpg"))));

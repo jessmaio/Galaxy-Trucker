@@ -20,20 +20,8 @@ public class GuiCardDrawer {
     private void drawCard(Card card, StackPane pane) {
         if(pane != null) {
             if(card != null){
-                ImageView icon;
-                //if(card.isDiscovered()){
-                    icon = new ImageView(new Image(Objects.requireNonNull(getClass()
-                            .getResourceAsStream("/galaxy_trucker_imgs/" + card.getIcon()))));
-                /*}else{
-                    if(card.getLevel().equals(GameLevel.TWO)){
-                        icon = new ImageView(new Image(Objects.requireNonNull(getClass()
-                                .getResourceAsStream("/galaxy_trucker_imgs/cards/GT-cards_II_IT_0121.jpg"))));
-                    }else{
-                        icon = new ImageView(new Image(Objects.requireNonNull(getClass()
-                                .getResourceAsStream("/galaxy_trucker_imgs/cards/GT-cards_I_IT_0121.jpg"))));
-                    }
-                }
-                 */
+                ImageView icon = new ImageView(new Image(Objects.requireNonNull(getClass()
+                            .getResourceAsStream("/images/" + card.getIcon()))));
                 icon.setPreserveRatio(true);
                 icon.setFitHeight(350);
                 pane.getChildren().clear();

@@ -178,16 +178,16 @@ public class ShipFixPage extends TUIPage {
         String selectedRow = args[0];
         String selectedCol = args[1];
         ComponentChoice position;
+        Player player;
+        synchronized (gameLock) {
+            player = this.player;
+        }
         try {
-            int row = Integer.parseInt(selectedRow);
-            int col = Integer.parseInt(selectedCol);
+            int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+            int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
             position = new ComponentChoice(row, col);
         }
         catch (NumberFormatException e) {
-            Player player;
-            synchronized (gameLock) {
-                player = this.player;
-            }
             if (player != null && player.getSpaceship() != null) {
                 Spaceship spaceship = player.getSpaceship();
                 printCommandResult("Row must be a number between " +

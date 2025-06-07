@@ -12,11 +12,11 @@ public final class BoardsGenerator {
     private static final EnumMap<GameLevel, BoardPosition[]> hourglassSlots = new EnumMap<>(GameLevel.class);
     static {
         boardPaths.put(GameLevel.FIRST_FLIGHT, new BoardPosition[]{
-                new BoardPosition(244, 98, 340),
-                new BoardPosition(338, 70, 350),
-                new BoardPosition(433, 56, 358),
-                new BoardPosition(530, 56, 6),
-                new BoardPosition(627, 67, 15),
+                new BoardPosition(195, 82, 70),
+                new BoardPosition(268, 59, 80),
+                new BoardPosition(344, 48, 87),
+                new BoardPosition(419, 49, 95),
+                new BoardPosition(496, 60, 106),
                 new BoardPosition(722, 95, 28),
                 new BoardPosition(814, 148, 52),
                 new BoardPosition(868, 258, 105),
@@ -32,11 +32,11 @@ public final class BoardsGenerator {
                 new BoardPosition(159, 151, 322)
         });
         boardPaths.put(GameLevel.ONE, new BoardPosition[]{
-                new BoardPosition(244, 98, 340),
-                new BoardPosition(338, 70, 350),
-                new BoardPosition(433, 56, 358),
-                new BoardPosition(530, 56, 6),
-                new BoardPosition(627, 67, 15),
+                new BoardPosition(195, 82, 70),
+                new BoardPosition(268, 59, 80),
+                new BoardPosition(344, 48, 87),
+                new BoardPosition(419, 49, 95),
+                new BoardPosition(496, 60, 106),
                 new BoardPosition(722, 95, 28),
                 new BoardPosition(814, 148, 52),
                 new BoardPosition(868, 258, 105),
@@ -52,13 +52,13 @@ public final class BoardsGenerator {
                 new BoardPosition(159, 151, 322)
         });
         boardPaths.put(GameLevel.TWO, new BoardPosition[]{
-                new BoardPosition(238, 136, 336),
-                new BoardPosition(316, 104, 344),
-                new BoardPosition(397, 84, 353),
-                new BoardPosition(475, 75, 360),
-                new BoardPosition(557, 75, 3),
-                new BoardPosition(639, 83, 11),
-                new BoardPosition(720, 102, 19),
+                new BoardPosition(177, 96, 66),
+                new BoardPosition(234, 74, 75),
+                new BoardPosition(294, 61, 83),
+                new BoardPosition(352, 55, 88),
+                new BoardPosition(413, 56, 95),
+                new BoardPosition(473, 63, 101),
+                new BoardPosition(530, 78, 110),
                 new BoardPosition(800, 133, 30),
                 new BoardPosition(876, 184, 47),
                 new BoardPosition(935, 268, 78),

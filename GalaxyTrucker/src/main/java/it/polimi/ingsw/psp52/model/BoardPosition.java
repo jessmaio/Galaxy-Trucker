@@ -3,19 +3,19 @@ package it.polimi.ingsw.psp52.model;
 import java.io.Serializable;
 
 public class BoardPosition implements Serializable {
-    private final int left;
-    private final int right;
+    private final int x;
+    private final int y;
     private final int rotation;
     private boolean occupied = false;
 
-    public BoardPosition(int left, int right, int rotation) {
-        this.left = left;
-        this.right = right;
+    public BoardPosition(int x, int y, int rotation) {
+        this.x = x;
+        this.y = y;
         this.rotation = rotation;
     }
 
     public BoardPosition copy() {
-        return new BoardPosition(left, right, rotation);
+        return new BoardPosition(x, y, rotation);
     }
 
     public boolean isOccupied() {
@@ -26,12 +26,12 @@ public class BoardPosition implements Serializable {
         this.occupied = occupied;
     }
 
-    public int getLeft() {
-        return left;
+    public int getX() {
+        return x;
     }
 
-    public int getRight() {
-        return right;
+    public int getY() {
+        return y;
     }
 
     public int getRotation() {

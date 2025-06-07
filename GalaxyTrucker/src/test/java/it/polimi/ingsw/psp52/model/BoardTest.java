@@ -36,8 +36,8 @@ class BoardTest {
         assertAll(
                 () -> {
                     for (int i = 0; i < board.getPath().length; i++) {
-                        assertEquals(i, board.getPath()[i].getLeft());
-                        assertEquals(i * 2, board.getPath()[i].getRight());
+                        assertEquals(i, board.getPath()[i].getX());
+                        assertEquals(i * 2, board.getPath()[i].getY());
                         assertEquals(i * 3, board.getPath()[i].getRotation());
                         assertFalse(board.getPath()[i].isOccupied());
                     }
@@ -45,8 +45,8 @@ class BoardTest {
                 () -> assertArrayEquals(new int[]{ 4, 2, 1, 0 }, board.getStartPositions()),
                 () -> {
                     for (int i = 0; i < board.getHourglassSlots().length; i++) {
-                        assertEquals(i * 2, board.getHourglassSlots()[i].getLeft());
-                        assertEquals(i * 4, board.getHourglassSlots()[i].getRight());
+                        assertEquals(i * 2, board.getHourglassSlots()[i].getX());
+                        assertEquals(i * 4, board.getHourglassSlots()[i].getY());
                         assertEquals(i * 6, board.getHourglassSlots()[i].getRotation());
                     }
                 },
@@ -74,8 +74,8 @@ class BoardTest {
             BoardPosition original = board.getPath()[i];
             BoardPosition copy = copiedBoard.getPath()[i];
             assertNotSame(original, copy);
-            assertEquals(original.getLeft(), copy.getLeft());
-            assertEquals(original.getRight(), copy.getRight());
+            assertEquals(original.getX(), copy.getX());
+            assertEquals(original.getY(), copy.getY());
             assertEquals(original.getRotation(), copy.getRotation());
         }
 
@@ -83,8 +83,8 @@ class BoardTest {
             BoardPosition original = board.getHourglassSlots()[i];
             BoardPosition copy = copiedBoard.getHourglassSlots()[i];
             assertNotSame(original, copy);
-            assertEquals(original.getLeft(), copy.getLeft());
-            assertEquals(original.getRight(), copy.getRight());
+            assertEquals(original.getX(), copy.getX());
+            assertEquals(original.getY(), copy.getY());
             assertEquals(original.getRotation(), copy.getRotation());
         }
     }

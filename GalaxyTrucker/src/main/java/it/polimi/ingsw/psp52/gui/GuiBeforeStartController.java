@@ -22,6 +22,7 @@ public class GuiBeforeStartController extends GuiPageController {
     @FXML private Button startAdventure;
     private final ObservableList<String> players = FXCollections.observableArrayList();
     private Game currentGame;
+    private boolean gameStarted = false;
     private boolean isHost = false;
     GuiBeforeStart beforeStart = new GuiBeforeStart();
 
@@ -59,30 +60,31 @@ public class GuiBeforeStartController extends GuiPageController {
     protected void handleGameUpdate(Game gameUpdate) {
         ClientController.getInstance().setCurrentGame(gameUpdate);
         this.currentGame = gameUpdate;
-        if (gameUpdate.getPhase() != GamePhase.BEFORE_START) {
+        if (gameUpdate.getPhase() != GamePhase.BEFORE_START && !gameStarted) {
             Platform.runLater(() -> {
                 try {
+                    gameStarted = true;
                     switchPage("BuildPage");
                 } catch (IOException e) {
                     e.printStackTrace();
                     status_label.setText("ERROR switching to BuildPage: " + e.getMessage());
                 }
             });
-            return;
-        }
-        beforeStart.refreshPlayers(gameUpdate);
-        Platform.runLater(() -> {
-            players.setAll(beforeStart.getPlayers());
-            if (isHost) {
-                int n = gameUpdate.getActivePlayers().size();
-                startAdventure.setDisable(n < 2);
-                if (n < 2) {
-                    status_label.setText("Waiting for at least 2 players to start the game...");
-                } else {
-                    status_label.setText("Click 'Start' to begin!");
+        }else{
+            beforeStart.refreshPlayers(gameUpdate);
+            Platform.runLater(() -> {
+                players.setAll(beforeStart.getPlayers());
+                if (isHost) {
+                    int n = gameUpdate.getActivePlayers().size();
+                    startAdventure.setDisable(n < 2);
+                    if (n < 2) {
+                        status_label.setText("Waiting for at least 2 players to start the game...");
+                    } else {
+                        status_label.setText("Click 'Start' to begin!");
+                    }
                 }
-            }
-        });
+            });
+        }
     }
 
     @FXML

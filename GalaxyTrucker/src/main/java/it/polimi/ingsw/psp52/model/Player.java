@@ -160,6 +160,7 @@ public class Player implements Serializable {
         }
         for (int i = 0; i < reservedComponents.length; i++) {
             if (reservedComponents[i] == null) {
+                hand.reserve();
                 reservedComponents[i] = hand;
                 hand = null;
                 return true;
