@@ -13,15 +13,21 @@ class LifeSupportSystemTest {
     // Test the constructor
     @Test
     void testConstructor() {
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        LifeSupportSystem lifeSupportSystem = new LifeSupportSystem("icon", connectors, CrewType.BROWN_ALIEN);
+        LifeSupportSystem lifeSupportSystem = new LifeSupportSystem("icon", new EnumMap<>(Direction.class), CrewType.BROWN_ALIEN);
 
         assertEquals("Life Support System", lifeSupportSystem.getName());
         assertEquals("icon", lifeSupportSystem.getIcon());
         assertEquals(Direction.UP, lifeSupportSystem.getOrientation());
-        assertEquals(connectors, lifeSupportSystem.getConnectors());
+
+        EnumMap<Direction, Connector> connectors = lifeSupportSystem.getConnectors();
+        assertEquals(4, connectors.size());
+        for (Direction d : Direction.values()) {
+            assertNotNull(connectors.get(d), "Connector for " + d + " should not be null");
+        }
+
         assertEquals(CrewType.BROWN_ALIEN, lifeSupportSystem.getAlienType());
     }
+
 
     @Test
     void testGetAlienType() {

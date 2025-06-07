@@ -47,16 +47,28 @@ class IncomingFireTest {
             }
         }
 
-        Cannon cannon = new Cannon("", null, 1f, 0);
-        Cabin cabin1 = new Cabin("", null, 2);
-        Cabin cabin2 = new Cabin("", null, 2);
-        BatteryUnit batteryUnit = new BatteryUnit("", null, 3);
+        EnumMap<Direction, Connector> cannonConnectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            cannonConnectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
+        }
+        Cannon cannon = new Cannon("", cannonConnectors, 1f, 0);
+
+        EnumMap<Direction, Connector> defaultConnectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            defaultConnectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
+        }
+
+        Cabin cabin1 = new Cabin("", defaultConnectors, 2);
+        Cabin cabin2 = new Cabin("", defaultConnectors, 2);
+        BatteryUnit batteryUnit = new BatteryUnit("", defaultConnectors, 3);
+
+
         Set<Direction> shieldDirections = new HashSet<>();
         shieldDirections.add(Direction.UP);
         shieldDirections.add(Direction.LEFT);
-        Shield shield = new Shield("", null, shieldDirections, 1);
+        Shield shield = new Shield("", defaultConnectors, shieldDirections, 1);
         CargoHold cargoHold = new CargoHold("", connectors, "Standard", 3);
-        Engine engine = new Engine("", null, 2,0);
+        Engine engine = new Engine("", defaultConnectors, 2,0);
         boolean check1 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cannon, true);
         boolean check2 = spaceship.getTiles()[1][1].addComponent(spaceship.getTiles(), cabin1, true);
         boolean check3 = spaceship.getTiles()[2][2].addComponent(spaceship.getTiles(), cabin2, true);
