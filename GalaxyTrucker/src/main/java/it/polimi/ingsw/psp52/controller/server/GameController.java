@@ -212,7 +212,11 @@ public class GameController {
                 hourglassActive = false;
                 game.getBoard().nextHourglassPosition();
                 if (game.getBoard().getHourglassPosition() >= game.getBoard().getHourglassSlots().length) {
-                    nextGamePhase();
+                    for (Player p : game.getPlayers()) {
+                        p.getUser().getVirtualView().getDispatcher().clear(game.getPhase().name() + "/components");
+                        p.getUser().getVirtualView().getDispatcher().clear(game.getPhase().name() + "/piles");
+                        p.getUser().getVirtualView().getDispatcher().clear(game.getPhase().name() + "/hourglass");
+                    }
                 }
             }
         }, duration * 1000);

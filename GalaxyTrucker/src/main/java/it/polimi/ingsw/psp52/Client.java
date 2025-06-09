@@ -4,14 +4,10 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.ConnectionType;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.Objects;
 import java.util.Scanner;
 
 public class Client extends Application {

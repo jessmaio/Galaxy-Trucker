@@ -7,8 +7,6 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.User;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -68,15 +66,14 @@ public class GuiBeforeStartPage {
         return this.currentGameSerial < currentGameSerial;
     }
 
-    public String exit(){
+    public String exit() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(gamePhase.name() + "/exit", null));
-        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+        if (!response.getType().equals(ServerMessageType.EXIT_GAME.name())) {
             return response.getDescription();
         }
         // Now the server is in PLAY PAGE, not present in GUI, so skip it to Lobby
-        ClientController.getInstance().getClientView().sendMessage(
-                new Message<>("play", null));
+        new GuiAccessPage().play();
         return null;
     }
 

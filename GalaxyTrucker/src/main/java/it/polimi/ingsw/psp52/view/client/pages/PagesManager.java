@@ -14,7 +14,7 @@ import java.util.Objects;
 public class PagesManager {
     private final boolean cli;
 
-    private final ContainerPage containerPage;
+    private ContainerPage containerPage;
 
     private Scene scene;
 
@@ -24,19 +24,21 @@ public class PagesManager {
 
     public PagesManager(boolean cli) {
         this.cli = cli;
-        containerPage = new ContainerPage();
+        if (cli) {
+            containerPage = new ContainerPage();
 
-        tuiPages.put("connect", new ConnectPage());
-        tuiPages.put("access", new AccessPage());
-        tuiPages.put("play", new PlayPage());
-        tuiPages.put("lobby", new LobbyPage());
-        tuiPages.put("game/before_start", new BeforeStartPage());
-        tuiPages.put("game/ship_build", new ShipBuildPage());
-        tuiPages.put("game/ship_fix", new ShipFixPage());
-        tuiPages.put("game/ship_load", new ShipLoadPage());
-        tuiPages.put("game/adventure_idle", new AdventureIdlePage());
-        tuiPages.put("game/card_discovered", new CardDiscoveredPage());
-        tuiPages.put("game/end_of_game", new EndOfGamePage());
+            tuiPages.put("connect", new ConnectPage());
+            tuiPages.put("access", new AccessPage());
+            tuiPages.put("play", new PlayPage());
+            tuiPages.put("lobby", new LobbyPage());
+            tuiPages.put("game/before_start", new BeforeStartPage());
+            tuiPages.put("game/ship_build", new ShipBuildPage());
+            tuiPages.put("game/ship_fix", new ShipFixPage());
+            tuiPages.put("game/ship_load", new ShipLoadPage());
+            tuiPages.put("game/adventure_idle", new AdventureIdlePage());
+            tuiPages.put("game/card_discovered", new CardDiscoveredPage());
+            tuiPages.put("game/end_of_game", new EndOfGamePage());
+        }
 
         loadPage("connect", new HashMap<>());
     }

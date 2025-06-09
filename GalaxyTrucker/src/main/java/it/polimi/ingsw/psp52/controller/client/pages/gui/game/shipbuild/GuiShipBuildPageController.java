@@ -58,7 +58,7 @@ public class GuiShipBuildPageController extends GuiPageController {
     private VBox rightSideVBox;
 
     @FXML private VBox hourglassVBox;
-    @FXML private Label timer;
+    @FXML private Label timerLabel;
     @FXML private ProgressBar progressBarTimer;
 /*
     //buffers
@@ -753,12 +753,10 @@ public class GuiShipBuildPageController extends GuiPageController {
     private void startHourglass(int duration) {
         int delay = 1;
         secondsRemaining = duration;
-        if (secondsRemaining <= 0 || timeline == null) {
-            resetTimer();
-            timer.setVisible(true);
-            updateProgressBar();
-        }
         totalTime = duration;
+        resetTimer();
+        timerLabel.setVisible(true);
+        updateProgressBar();
         timeline = new Timeline(new KeyFrame(Duration.seconds(delay), _ -> {
             secondsRemaining--;
             if (secondsRemaining >= 0) {
@@ -767,7 +765,7 @@ public class GuiShipBuildPageController extends GuiPageController {
             }
             else {
                 timeline.stop();
-                timer.setVisible(false);
+                timerLabel.setVisible(false);
                 if (hourglassTurn > 2) {
                     endAllPlayersBuild();
                 }
@@ -780,7 +778,7 @@ public class GuiShipBuildPageController extends GuiPageController {
     private void updateTimerLabel() {
         int minutes = secondsRemaining / 60;
         int seconds = secondsRemaining % 60;
-        timer.setText(String.format("%02d:%02d", minutes, seconds));
+        timerLabel.setText(String.format("%02d:%02d", minutes, seconds));
     }
 
     private void updateProgressBar() {
@@ -793,15 +791,15 @@ public class GuiShipBuildPageController extends GuiPageController {
             timeline.stop();
         }
         secondsRemaining = totalTime;
+        hourglassTurn++;
         updateTimerLabel();
     }
 
     private void addCircleClickListener(Circle circle, int index) {
         circle.setOnMouseClicked(_ -> {
-            if (hourglassTurn == index || (hourglassTurn == -1 && index == 0)) {
+            if (hourglassTurn == index - 1) {
                 result.setText("Hourglass slot: " + index + ", turn: " + hourglassTurn);
                 shipBuild.rotateHourglass();
-                hourglassTurn++;
             }
         });
     }

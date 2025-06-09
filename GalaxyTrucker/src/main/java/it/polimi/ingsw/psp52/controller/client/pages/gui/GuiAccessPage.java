@@ -37,7 +37,7 @@ public class GuiAccessPage {
         }
     }
 
-    private String play() {
+    public String play() {
         Message <?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("play", null));
         Map<String, Object> params = new HashMap<>();
         if (response.getType().equals(ServerMessageType.GAMES.name())) {

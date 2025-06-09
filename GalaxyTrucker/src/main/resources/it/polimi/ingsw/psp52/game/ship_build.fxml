@@ -206,7 +206,7 @@
                               <AnchorPane>
                                  <children>
                                     <ProgressBar fx:id="progressBarTimer" prefHeight="30.0" prefWidth="280.0" progress="0.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0" />
-                                    <Label fx:id="timer" prefHeight="30.0" text="0:00" AnchorPane.leftAnchor="30.0" AnchorPane.topAnchor="20.0">
+                                    <Label fx:id="timerLabel" prefHeight="30.0" text="0:00" AnchorPane.leftAnchor="30.0" AnchorPane.topAnchor="20.0">
                                        <font>
                                           <Font size="22.0" />
                                        </font>

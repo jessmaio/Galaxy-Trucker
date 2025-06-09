@@ -3,7 +3,6 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
-import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 
 import java.util.HashMap;

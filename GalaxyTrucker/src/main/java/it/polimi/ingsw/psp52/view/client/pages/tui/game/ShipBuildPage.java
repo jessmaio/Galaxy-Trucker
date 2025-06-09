@@ -667,7 +667,7 @@ public class ShipBuildPage extends TUIPage {
 
     private void startHourglass(int duration) {
         timer = new Timer();
-        int delay = 1;
+        int delay = 1000;
         hourglassTime = duration;
         updateHourglass();
         timer.scheduleAtFixedRate(new TimerTask() {
@@ -678,7 +678,7 @@ public class ShipBuildPage extends TUIPage {
     }
 
     private void updateHourglass() {
-        ConsoleUtils.printToAndRestore(String.format("%-2d", hourglassTime), 1, 2);
+        ConsoleUtils.printToAndRestore(String.format("%-2d", hourglassTime), 2, 1);
         if (hourglassTime == 0) {
             timer.cancel();
         }
