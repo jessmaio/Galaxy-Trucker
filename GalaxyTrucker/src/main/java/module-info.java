@@ -18,8 +18,10 @@ module it.polimi.ingsw.psp52 {
     exports it.polimi.ingsw.psp52.view.client.network to java.rmi;
     exports it.polimi.ingsw.psp52.view.messages to java.rmi;
     exports it.polimi.ingsw.psp52.view.messages.dto to java.rmi;
-    exports it.polimi.ingsw.psp52.gui;
-    opens it.polimi.ingsw.psp52.gui to javafx.fxml;
-    exports it.polimi.ingsw.psp52.gui.game.ShipBuild;
-    opens it.polimi.ingsw.psp52.gui.game.ShipBuild to javafx.fxml;
+    exports it.polimi.ingsw.psp52.controller.client.pages.gui;
+    opens it.polimi.ingsw.psp52.controller.client.pages.gui to javafx.fxml;
+    exports it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
+    opens it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild to javafx.fxml;
+    exports it.polimi.ingsw.psp52.view.client.gui.drawers;
+    opens it.polimi.ingsw.psp52.view.client.gui.drawers to javafx.fxml;
 }

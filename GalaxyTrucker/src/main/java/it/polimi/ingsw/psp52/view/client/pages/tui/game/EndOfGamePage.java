@@ -4,7 +4,7 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.GamePhase;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -22,7 +22,7 @@ public class EndOfGamePage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         if (params.containsKey("game_results")) {
             try {
                 GameResults[] results = (GameResults[]) params.get("game_results");

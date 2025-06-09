@@ -1,5 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.network;
 
+import it.polimi.ingsw.psp52.Client;
+import it.polimi.ingsw.psp52.view.ConnectionType;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
@@ -9,9 +11,6 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 public class ClientViewSocket extends ClientView {
-    private static final String defaultHost = "localhost";
-    private static final int defaultSocketPort = 45000;
-
     private final Socket socket;
     private final ObjectInputStream inputStream;
     private final ObjectOutputStream outputStream;
@@ -25,8 +24,8 @@ public class ClientViewSocket extends ClientView {
 
     public ClientViewSocket(String host, Integer port) {
         try {
-            host = host == null ? defaultHost : host;
-            port = port == null ? defaultSocketPort : port;
+            host = host == null ? Client.defaultHosts.get(ConnectionType.TCP) : host;
+            port = port == null ? Client.defaultPorts.get(ConnectionType.TCP) : port;
             if (port < 0 || port > 65535) {
                 throw new RuntimeException("Invalid TCP port number");
             }

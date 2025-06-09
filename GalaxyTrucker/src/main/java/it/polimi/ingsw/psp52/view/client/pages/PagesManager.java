@@ -1,22 +1,26 @@
 package it.polimi.ingsw.psp52.view.client.pages;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiPageController;
 import it.polimi.ingsw.psp52.view.client.pages.tui.*;
 import it.polimi.ingsw.psp52.view.client.pages.tui.game.*;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class PagesManager {
     private final boolean cli;
+
     private final ContainerPage containerPage;
+
+    private Scene scene;
 
     private final Map<String, TUIPage> tuiPages = new HashMap<>();
 
     private Page currentPage;
-
-    public void setCurrentPage(Page p) {
-        this.currentPage = p;
-    }
 
     public PagesManager(boolean cli) {
         this.cli = cli;
@@ -37,11 +41,22 @@ public class PagesManager {
         loadPage("connect", new HashMap<>());
     }
 
+    public Scene getScene() {
+        return scene;
+    }
+
     public Page getCurrentPage() {
         return cli ? containerPage : currentPage;
     }
 
+    public void setCurrentPage(Page p) {
+        this.currentPage = p;
+    }
+
     public void loadPage(String pageName, Map<String, Object> params) {
+        if (params == null) {
+            params = new HashMap<>();
+        }
         if (cli) {
             TUIPage pageToLoad = tuiPages.get(pageName);
             if (pageToLoad != null) {
@@ -51,7 +66,27 @@ public class PagesManager {
             }
         }
         else {
-            // GUI: no action needed -> Switch in GuiPageController
+            try {
+                FXMLLoader loader = new FXMLLoader(
+                        Objects.requireNonNull(getClass().getResource(
+                                "/it/polimi/ingsw/psp52/" + pageName + ".fxml"))
+                );
+                Parent newPage = loader.load();
+                Object ctrl = loader.getController();
+                if (ctrl instanceof GuiPageController guiPageController) {
+                    this.currentPage = guiPageController;
+                    guiPageController.loadWithParams(params);
+                    guiPageController.updateBackgroundForScene(pageName);
+                    if (scene == null) {
+                        scene = new Scene(newPage);
+                        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
+                    }
+                    scene.setRoot(newPage);
+                }
+            }
+            catch (Exception e) {
+                // Do nothing
+            }
         }
     }
 }

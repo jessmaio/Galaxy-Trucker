@@ -2,8 +2,9 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.Page;
+import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -20,16 +21,24 @@ public abstract class TUIPage implements Page {
         return commands;
     }
 
+    @Override
+    public void loadWithParams(Map<String, Object> params) {
+        // Default implementation does nothing
+    }
+
+    @Override
+    public void forwardMessage(Message<?> message) {
+        // Default implementation does nothing
+    }
+
     public void render(Map<String, Object> params) {
         ConsoleUtils.saveCursorPosition();
         ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
         ConsoleUtils.clearScreen(1);
         ConsoleUtils.restoreCursorPosition();
-        this.renderSpecific(params);
+        this.loadWithParams(params);
         printUser();
     }
-
-    protected abstract void renderSpecific(Map<String, Object> params);
 
     protected abstract void help(String[] args);
 

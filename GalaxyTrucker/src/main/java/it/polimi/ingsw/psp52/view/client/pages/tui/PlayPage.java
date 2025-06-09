@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
@@ -17,17 +17,12 @@ public class PlayPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         ConsoleUtils.printToAndRestore("""
                 GALAXY TRUCKER
                 
                 Play
                 """, 1, 1);
-    }
-
-    @Override
-    public void forwardMessage(Message<?> message) {
-
     }
 
     @Override

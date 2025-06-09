@@ -205,7 +205,7 @@ public class GameController {
             return new Message<>(ServerMessageType.ERROR, "You need to place your rocket to turn the hourglass", null);
         }
         hourglassActive = true;
-        int duration = 60 * 1000;
+        int duration = 60;
         Timer timer = new Timer();
         timer.schedule(new TimerTask() {
             public void run() {
@@ -215,7 +215,7 @@ public class GameController {
                     nextGamePhase();
                 }
             }
-        }, duration);
+        }, duration * 1000);
         game.getPlayers().parallelStream().forEach((p) -> {
             p.getUser().getVirtualView().reset();
             p.getUser().getVirtualView().sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.HOURGLASS, "", duration));

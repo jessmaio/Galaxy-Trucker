@@ -2,7 +2,7 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.User;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
@@ -19,17 +19,12 @@ public class AccessPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         ConsoleUtils.printToAndRestore("""
                 GALAXY TRUCKER
                 
                 Log in or sign up
                 """, 1, 1);
-    }
-
-    @Override
-    public void forwardMessage(Message<?> message) {
-        printCommandResult(message.getDescription());
     }
 
     @Override

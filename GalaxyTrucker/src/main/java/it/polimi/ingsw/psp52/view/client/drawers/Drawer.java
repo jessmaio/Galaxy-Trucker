@@ -1,5 +1,0 @@
-package it.polimi.ingsw.psp52.view.client.drawers;
-
-public interface Drawer {
-    void draw(int baseRow, int baseCol);
-}

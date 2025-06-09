@@ -2,14 +2,11 @@ package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.Page;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
-import java.util.Arrays;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Scanner;
+import java.util.*;
 
 public class ContainerPage implements Page {
     private TUIPage currentPage;
@@ -38,6 +35,11 @@ public class ContainerPage implements Page {
     }
 
     @Override
+    public void loadWithParams(Map<String, Object> params) {
+        currentPage.loadWithParams(params);
+    }
+
+    @Override
     public void forwardMessage(Message<?> message) {
         currentPage.forwardMessage(message);
     }
@@ -53,7 +55,6 @@ public class ContainerPage implements Page {
             }
         }
         catch (Exception e) {
-            e.printStackTrace();
             currentPage.printCommandResult("Exception: " + e.getMessage());
         }
     }

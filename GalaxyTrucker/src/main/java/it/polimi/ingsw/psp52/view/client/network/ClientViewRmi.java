@@ -1,5 +1,8 @@
 package it.polimi.ingsw.psp52.view.client.network;
 
+import it.polimi.ingsw.psp52.Client;
+import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.view.ConnectionType;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.server.ServerRemoteInterface;
@@ -10,17 +13,14 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
 public class ClientViewRmi extends ClientView implements ClientRemoteView {
-    private static final String defaultHost = "localhost";
-    private static final int defaultRMIPort = 1099;
-
     ServerRemoteInterface server;
     ClientRemoteView clientStub;
 
     public ClientViewRmi(String host, Integer port) {
         super();
         try {
-            host = host == null ? defaultHost : host;
-            port = port == null ? defaultRMIPort : port;
+            host = host == null ? Client.defaultHosts.get(ConnectionType.RMI) : host;
+            port = port == null ? Client.defaultPorts.get(ConnectionType.RMI) : port;
             if (port < 0 || port > 65535) {
                 throw new RuntimeException("Invalid RMI port number");
             }

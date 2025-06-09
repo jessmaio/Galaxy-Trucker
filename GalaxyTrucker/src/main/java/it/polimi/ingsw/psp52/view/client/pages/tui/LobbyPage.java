@@ -3,7 +3,7 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
@@ -19,7 +19,7 @@ public class LobbyPage extends TUIPage {
 
     private final int gamesPerPage;
 
-    private int currentGamesUpdate;
+    private long currentGamesUpdate;
 
     public LobbyPage() {
         super();
@@ -32,7 +32,7 @@ public class LobbyPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         currentGamesUpdate = -1;
         if (params.containsKey("games")) {
             try {
@@ -54,7 +54,7 @@ public class LobbyPage extends TUIPage {
         if (message.getType().equals(ServerMessageType.GAMES_UPDATE.name())) {
             boolean update = true;
             try {
-                Integer gamesUpdate = (Integer) message.getBody();
+                Long gamesUpdate = (Long) message.getBody();
                 if (gamesUpdate > currentGamesUpdate) {
                     currentGamesUpdate = gamesUpdate;
                 }

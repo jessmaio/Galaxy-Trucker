@@ -73,6 +73,7 @@ public class Game implements Serializable {
     public void addPlayer(Player player) {
         if (players.size() < 4) {
             players.add(player);
+            activePlayers.add(player);
             updateSerial();
         }
     }

@@ -5,9 +5,9 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.BoardDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.SpaceshipDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -64,7 +64,7 @@ public class ShipFixPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         currentGameSerial = -1;
         changingPage = false;
         if (params.containsKey("game")) {

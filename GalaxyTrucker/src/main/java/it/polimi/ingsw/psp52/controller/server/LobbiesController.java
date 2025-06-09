@@ -87,7 +87,6 @@ public class LobbiesController {
         newGame.bindController(new GameController(newGame));
         Player p = new Player(virtualView.getUser());
         p.bindController(new PlayerController(p));
-        newGame.getActivePlayers().add(p);
         newGame.addPlayer(p);
         virtualView.getDispatcher().clearAll();
         virtualView.getDispatcher().registerAllHandlers(newGame.getController().getDispatcher());
@@ -129,7 +128,6 @@ public class LobbiesController {
                 if (game.getPhase() == GamePhase.BEFORE_START && game.getActivePlayers().size() < 4) {
                     Player p = new Player(virtualView.getUser());
                     p.bindController(new PlayerController(p));
-                    game.getActivePlayers().add(p);
                     game.addPlayer(p);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(game.getController().getDispatcher());

@@ -7,13 +7,13 @@ import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
-import it.polimi.ingsw.psp52.view.client.drawers.BoardDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.SpaceshipDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.cards.CardDrawerFactory;
-import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawer;
-import it.polimi.ingsw.psp52.view.client.drawers.components.ComponentDrawerFactory;
-import it.polimi.ingsw.psp52.view.client.commands.Command;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.BoardDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.SpaceshipDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.cards.CardDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.cards.CardDrawerFactory;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.components.ComponentDrawer;
+import it.polimi.ingsw.psp52.view.client.tui.drawers.components.ComponentDrawerFactory;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -88,7 +88,7 @@ public class ShipBuildPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         currentGameSerial = -1;
         changingPage = false;
         pageView = PageView.SPACESHIP;
@@ -667,8 +667,8 @@ public class ShipBuildPage extends TUIPage {
 
     private void startHourglass(int duration) {
         timer = new Timer();
-        int delay = duration / 60;
-        hourglassTime = 60;
+        int delay = 1;
+        hourglassTime = duration;
         updateHourglass();
         timer.scheduleAtFixedRate(new TimerTask() {
             public void run() {
