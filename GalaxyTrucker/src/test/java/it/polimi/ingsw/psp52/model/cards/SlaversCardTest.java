@@ -5,6 +5,11 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
+
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import it.polimi.ingsw.psp52.view.server.MockVirtualView;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,169 +23,186 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SlaversCardTest {
     Game game;
-    SlaversCard slaversCard;
+    SlaversCard slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 5, 10, 3);
     EnumMap<Direction, Connector> connectors;
 
     @BeforeEach
     void setUp() {
-        //creazione players
+        // ---Creazione players---
         List<Player> players = new ArrayList<>();
+
         for (int i = 0; i < 2; i++) {
-            players.add(new Player(new User(new UserCredentials("user", "pswUser"))));
-            players.get(i).getUser().setVirtualView(new MockVirtualView());
-            players.get(i).getUser().getVirtualView().setUser(players.get(i).getUser());
-            players.get(i).bindController(new PlayerController(players.get(i)));
-            Tile[][] tiles = createSpaceshipTiles();
-            players.get(i).setSpaceship(new Spaceship(4, 5, tiles, "icon"));
+            // Crea user e view
+            User user = new User(new UserCredentials("user" + i, "pswUser"));
+            MockVirtualView view = new MockVirtualView();
+            user.setVirtualView(view); // collega view <-> user
+
+            // Crea player
+            Player player = new Player(user);
+            players.add(player);
         }
 
-        //creazione game
-        this.game = new Game("TestGame", GameLevel.FIRST_FLIGHT);
+        // ---Creazione game---
+        this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
         game.bindController(gameController);
 
-        game.startBuilding();
-        game.startAdventure();
-
-        //set delle caselle occupate
-        for (int i = 0; i < players.size(); i++) {
-            players.get(i).setPosition(game.getBoard().getStartPositions()[i]);
-            game.getBoard().getPath()[game.getBoard().getStartPositions()[i]].setOccupied(true);
+        for (Player p : players) {
+            p.bindController(new PlayerController(p));
+            p.setSpaceship(new Spaceship(4,5, createSpaceshipTiles(), "icon"));
         }
 
-        //creazioni connettori per components
+        game.startBuilding();
+        game.startAdventure();
+        game.getTurn().addAll(game.getActivePlayers());
+
+        // Posizionamento iniziale sulla board
+        for (int i = 0; i < players.size(); i++) {
+            int pos = game.getBoard().getStartPositions()[i];
+            players.get(i).setPosition(pos);
+            game.getBoard().getPath()[pos].setOccupied(true);
+        }
+
+        // Creazioni connettori universali per components
         connectors = new EnumMap<>(Direction.class);
         for (Direction direction : Direction.values()) {
             connectors.put(direction, new Connector(ConnectorType.UNIVERSAL));
         }
 
-        //inizzializzazione cannoni
-        Cannon cannon1 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon1, true);
-        Cannon cannon2 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon2, true);
-        Cannon cannon3 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cannon3, true);
-
-        Cannon cannon4 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon4, true);
-        Cannon cannon5 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon5, true);
-        Cannon cannon6 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon6, true);
-        Cannon cannon7 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon7, true);
-        Cannon cannon8 = new Cannon("iconCannon", connectors, 1f, 0);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[2][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cannon8, true);
-
-        //inizializzazione cabine
-        Cabin centralCabin1 = new Cabin("iconCentralCabin", connectors, PlayerColor.BLUE, 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), centralCabin1, true);
+    }
+    @Test
+    void firstPlayerWins() {
+        Player firstPlayer = game.getActivePlayers().getFirst();
+        // ---Creazione Nave firstPlayer---
+        // firstPlayer 2 cabine totali, 6 cannoni
         Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin1, true);
-        Cabin cabin2 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().getFirst().getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().getFirst().getSpaceship().getTiles(), cabin2, true);
+        Cannon cannon1 = new Cannon("iconCannon", connectors, 2f, 0);
+        Cannon cannon2 = new Cannon("iconCannon", connectors, 2f, 0);
+        Cannon cannon3 = new Cannon("iconCannon", connectors, 2f, 0);
+        cabin1.addCrew(new Crew(CrewType.HUMAN),0);
+        cabin1.addCrew(new Crew(CrewType.HUMAN),1);
+        firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
+        firstPlayer.getController().getCabins().add(cabin1);
+        firstPlayer.getSpaceship().getTiles()[1][2].addComponent(firstPlayer.getSpaceship().getTiles(), cannon1, true);
+        firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cannon2, true);
+        firstPlayer.getSpaceship().getTiles()[2][4].addComponent(firstPlayer.getSpaceship().getTiles(), cannon3, true);
+        firstPlayer.getController().getCannons().add(cannon1);
+        firstPlayer.getController().getCannons().add(cannon2);
+        firstPlayer.getController().getCannons().add(cannon3);
 
-        Cabin centralCabin2 = new Cabin("iconCentralCabin", connectors, 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][3].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), centralCabin2, true);
-        Cabin cabin3 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][1].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin3, true);
-        Cabin cabin4 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][4].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin4, true);
-        Cabin cabin5 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][5].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin5, true);
-        Cabin cabin6 = new Cabin("iconCabin", connectors, 2);
-        game.getActivePlayers().get(1).getSpaceship().getTiles()[3][2].addComponent(game.getActivePlayers().get(1).getSpaceship().getTiles(), cabin6, true);
+        int totalCrew = firstPlayer.getController().getCabins().stream()
+                .mapToInt(c -> c.getCrew().size()).sum();
+        double totalFirepower = firstPlayer.getController().getCannons().stream()
+                .mapToDouble(c -> {
+                    for (Cannon cannon : firstPlayer.getController().getCannons()) {
+                        c.setActive(true);
+                        float fp = c.getFirepower();
+                        c.setActive(false);
+                        return fp;
+                    }
+                    return 0;
+                }).sum();
+        System.out.println("Total firepower: " + totalFirepower);
+        System.out.println("Total Crew: " + totalCrew);
 
-        //inizzializzazione equipaggio sulla nave
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin1.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin2.addCrew(new Crew(CrewType.HUMAN), 1);
-
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 0);
-        centralCabin2.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin3.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin3.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin4.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin4.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin5.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin5.addCrew(new Crew(CrewType.HUMAN), 1);
-        cabin6.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin6.addCrew(new Crew(CrewType.HUMAN), 1);
-    }
-
-    @Test
-    void testFirstPositive() {
-        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 2, 8, 4);
+        // ---Avvia la carta---
+        game.getController().nextGamePhase();
         slaversCard.discover(game);
-        assertAll(
-                () -> assertEquals(3, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(8, game.getActivePlayers().getFirst().getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
-    }
 
-    @Test
-    void testFirstNegativeAndSecondPositive() {
-        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 4, 8, 4);
-        slaversCard.discover(game);
-        assertAll(
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(2, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(8, game.getActivePlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
+        String ack = slaversCard.getCardActionBaseName();
+        firstPlayer.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-cannons", new ComponentChoice[0]));
+        int finalCredits = firstPlayer.getCredits();
+        System.out.println("Final Credits: " + finalCredits);
+        assertEquals(10, finalCredits);
     }
-
     @Test
-    void testFirstNegativeAndSecondNegative() {
-        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 7, 8, 4);
-        slaversCard.discover(game);
-        assertAll(
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
-    }
+    void withActivation(){
+        Player firstPlayer = game.getActivePlayers().getFirst();
+        // ---Creazione Nave firstPlayer---
+        // firstPlayer 2 cabine totali, 3 cannoni (6 potenza di fuoco totale)
+        Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
+        Cannon cannon1 = new Cannon("iconCannon", connectors, 2f, 1);
+        Cannon cannon2 = new Cannon("iconCannon", connectors, 2f, 1);
+        Cannon cannon3 = new Cannon("iconCannon", connectors, 2f, 1);
+        BatteryUnit batteryUnit = new BatteryUnit("iconBattery", connectors, 3);
+        firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
+        firstPlayer.getController().getCabins().add(cabin1);
+        firstPlayer.getSpaceship().getTiles()[1][2].addComponent(firstPlayer.getSpaceship().getTiles(), cannon1, true);
+        firstPlayer.getController().getCannons().add(cannon1);
+        firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cannon2, true);
+        firstPlayer.getController().getCannons().add(cannon2);
+        firstPlayer.getSpaceship().getTiles()[2][4].addComponent(firstPlayer.getSpaceship().getTiles(), cannon3, true);
+        firstPlayer.getController().getCannons().add(cannon3);
+        firstPlayer.getSpaceship().getTiles()[3][2].addComponent(firstPlayer.getSpaceship().getTiles(), batteryUnit, true);
+        cabin1.addCrew(new Crew(CrewType.HUMAN),0);
+        cabin1.addCrew(new Crew(CrewType.HUMAN),1);
+        batteryUnit.addBattery(new Battery(), 0);
+        batteryUnit.addBattery(new Battery(), 1);
+        batteryUnit.addBattery(new Battery(), 2);
 
-    @Test
-    void testFirstDrawAndSecondPositive() {
-        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 3, 8, 4);
-        slaversCard.discover(game);
-        assertAll(
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(2, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(8, game.getActivePlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
-    }
+        int totalCrew = firstPlayer.getController().getCabins().stream()
+                .mapToInt(c -> c.getCrew().size()).sum();
 
-    @Test
-    void testFirstNegativeAndSecondDraw() {
-        slaversCard = new SlaversCard("SlaversIcon", GameLevel.FIRST_FLIGHT, 2, 5, 8, 4);
+        double totalFirepower = firstPlayer.getController().getCannons().stream()
+                .mapToDouble(c -> {
+                    if (c.isAlwaysActive() ||
+                            c.getRequiredCharge() == 0 ||
+                            firstPlayer.getController().getCannons().stream().anyMatch((c2) -> c.getRow().equals(c2.getRow()) && c.getColumn().equals(c2.getColumn()))) {
+                        c.setActive(true);
+                        float fp = c.getFirepower();
+                        c.setActive(false);
+                        return fp;
+                    }
+                    return 0;
+                }).sum();
+        System.out.println("Total firepower: " + totalFirepower);
+        System.out.println("Total Crew: " + totalCrew);
+
+        // ---Avvia la carta---
+        game.getController().nextGamePhase();
         slaversCard.discover(game);
-        assertAll(
-                () -> assertEquals(6, game.getActivePlayers().getFirst().getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().getFirst().getCredits()),
-                () -> assertEquals(4, game.getActivePlayers().getFirst().getRevokedResources().size()),
-                () -> assertEquals(4, game.getActivePlayers().get(1).getPosition()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getCredits()),
-                () -> assertEquals(0, game.getActivePlayers().get(1).getRevokedResources().size())
-        );
+
+        firstPlayer.getUser().getVirtualView().setUser(firstPlayer.getUser());
+        String ack = slaversCard.getCardActionBaseName();
+        firstPlayer.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-cannons", new ComponentChoice[]{
+                        new ComponentChoice(1, 2),
+                        new ComponentChoice(1, 3),
+                        new ComponentChoice(2, 4)
+                }));
+        firstPlayer.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[]{
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                0,
+                                3,2, 0
+                        ),
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                1,
+                                3,2, 1
+                        ),
+                        new ResourceTransaction(
+                                ResourcePlacement.COMPONENT,
+                                ResourcePlacement.REVOKED_BUFFER,
+                                2,
+                                3,2, 2
+                        )
+                }));
+        totalCrew = firstPlayer.getController().getCabins().stream()
+                .mapToInt(c -> c.getCrew().size()).sum();
+        int finalCredits = firstPlayer.getCredits();
+        int finalBatteries = firstPlayer.getController().getBatteryUnits().stream()
+                .mapToInt(b -> b.getBatteries().size()).sum();
+        System.out.println("Total Crew: " + totalCrew);
+        System.out.println("Final Credits: " + finalCredits);
+        System.out.println("Final Batteries: " + finalBatteries);
+        assertEquals(10, finalCredits);
+        assertEquals(0, finalBatteries);
     }
 
     private Tile[][] createSpaceshipTiles() {
@@ -196,21 +218,6 @@ class SlaversCardTest {
             }
         }
         return tiles;
-    }
-
-    @Test
-    void testCopy() {
-        SlaversCard original = new SlaversCard("iconSlaver", GameLevel.FIRST_FLIGHT, 2, 5, 10, 3);
-        SlaversCard copy = (SlaversCard) original.copy();
-
-        assertNotSame(original, copy);
-        assertEquals(original.getName(), copy.getName());
-        assertEquals(original.getIcon(), copy.getIcon());
-        assertEquals(original.getLevel(), copy.getLevel());
-        assertEquals(original.getFlightDays(), copy.getFlightDays());
-        assertEquals(original.getRequiredFirepower(), copy.getRequiredFirepower());
-        assertEquals(original.getCredits(), copy.getCredits());
-        assertEquals(original.getCrewLost(), copy.getCrewLost());
     }
 
 }

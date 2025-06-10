@@ -59,13 +59,14 @@ class GameTest {
                     }
                 },
                 () -> assertEquals(0, game.getActivePlayers().size()),
-                () -> assertNull(game.getAbandonedPlayers()),
-                () -> assertNull(game.getTurn()),
+                () -> assertTrue(game.getAbandonedPlayers().isEmpty()),
+                () -> assertTrue(game.getTurn().isEmpty()),
                 () -> assertNull(game.getComponents()),
                 () -> assertNull(game.getBoard()),
                 () -> assertNull(game.getDiscoveredCard())
         );
     }
+
 
     @Test
     void testStartBuilding() {

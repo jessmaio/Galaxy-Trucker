@@ -12,13 +12,15 @@ class SewerPipesTest {
 
     @Test
     void testConstructorAndGetters() {
-        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
-        SewerPipes pipes = new SewerPipes("icon", connectors);
+        SewerPipes pipes = new SewerPipes("icon", new EnumMap<>(Direction.class));
 
         assertEquals("Sewer Pipes", pipes.getName());
         assertEquals("icon", pipes.getIcon());
         assertEquals(Direction.UP, pipes.getOrientation());
-        assertEquals(connectors, pipes.getConnectors());
+        assertEquals(4, pipes.getConnectors().size());
+        for (Direction dir : Direction.values()) {
+            assertNotNull(pipes.getConnectors().get(dir));
+        }
     }
 
 

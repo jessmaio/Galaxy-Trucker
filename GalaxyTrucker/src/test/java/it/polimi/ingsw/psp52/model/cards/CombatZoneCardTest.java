@@ -88,7 +88,7 @@ class CombatZoneCardTest {
         // ---Spaceships creation---
         // Components creation
         Cabin cabin0 = new Cabin("cabinIcon", connectors, 2);
-        Cabin cabin1 = new Cabin("cabinIcon", connectors, 2);
+        //Cabin cabin1 = new Cabin("cabinIcon", connectors, 2);
         Engine engine0 = new Engine("engineIcon", connectors, 1, 0);
         Engine engine1 = new Engine("engineIcon", connectors, 2, 1);
         CargoHold cargo0 = new CargoHold("cargoIcon", connectors, "Standard", 3);
@@ -122,14 +122,14 @@ class CombatZoneCardTest {
         Player p1 = game.getActivePlayers().get(1);
         // Player p1 ship
         // 1 cabin(1), 1 Engine (2), 1 CargoHold(2 sp), 1 BatteryUnit(3), 2 Cannon(3)
-        p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), cabin1, true);
+        //p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), cabin1, true);
         p1.getSpaceship().getTiles()[3][3].addComponent(p1.getSpaceship().getTiles(), engine1, true);
         p1.getSpaceship().getTiles()[3][2].addComponent(p1.getSpaceship().getTiles(), batteryUnit1, true);
         p1.getSpaceship().getTiles()[1][2].addComponent(p1.getSpaceship().getTiles(), cargo1, true);
         p1.getSpaceship().getTiles()[1][3].addComponent(p1.getSpaceship().getTiles(), cannon1, true);
         p1.getSpaceship().getTiles()[2][4].addComponent(p1.getSpaceship().getTiles(), cannon2, true);
         // adding Resources to Player 2
-        cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
+        //cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
         cargo1.addGood(new Good(GoodType.RED),0);
         cargo1.addGood(new Good(GoodType.GREEN),1);
         batteryUnit1.addBattery(new Battery(),0);

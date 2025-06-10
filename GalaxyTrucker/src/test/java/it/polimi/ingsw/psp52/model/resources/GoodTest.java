@@ -9,6 +9,8 @@ import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class GoodTest {
@@ -41,8 +43,8 @@ class GoodTest {
         Spaceship spaceship = new Spaceship(0, 0, tiles, "icon");
         player.setSpaceship(spaceship);
 
-        cargoHold1 = new CargoHold("", null, "Special",3);
-        cargoHold2 = new CargoHold("", null, "", 2);
+        cargoHold1 = new CargoHold("", new EnumMap<>(Direction.class), "Special",3);
+        cargoHold2 = new CargoHold("", new EnumMap<>(Direction.class), "", 2);
         boolean check1 = spaceship.getTiles()[0][0].addComponent(spaceship.getTiles(), cargoHold1, true);
         boolean check2 = spaceship.getTiles()[0][1].addComponent(spaceship.getTiles(), cargoHold2, true);
         assertTrue(check1 && check2, "Battery Units correctly added to the spaceship");
