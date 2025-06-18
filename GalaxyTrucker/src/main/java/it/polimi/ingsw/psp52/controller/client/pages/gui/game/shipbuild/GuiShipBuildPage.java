@@ -5,51 +5,10 @@ import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 
-import java.util.HashMap;
-import java.util.Map;
+public class GuiShipBuildPage extends GuiGamePage {
 
-public class GuiShipBuildPage {
-    private static final GamePhase gamePhase = GamePhase.SHIP_BUILD;
-
-    private Game game;
-
-    private Player player;
-
-    private long currentGameSerial;
-
-    public Game getGame() {
-        return game;
-    }
-
-    public void setGame(Game game) {
-        if (game.getPhase() != gamePhase) {
-            Map<String, Object> params = new HashMap<>();
-            params.put("game", game);
-            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
-        }
-        else if (currentGameSerial < game.getSerial()) {
-            this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
-            this.currentGameSerial = game.getSerial();
-        }
-    }
-
-    public Player getPlayer() {
-        return player;
-    }
-
-    public long getCurrentGameSerial() {
-        return currentGameSerial;
-    }
-
-    public void setCurrentGameSerial(long currentGameSerial) {
-        this.currentGameSerial = currentGameSerial;
-    }
-
-    public boolean needsUpdate(long currentGameSerial) {
-        return this.currentGameSerial < currentGameSerial;
+    public GuiShipBuildPage() {
+        gamePhase = GamePhase.SHIP_BUILD;
     }
 
     public String takeComponent(int index) {

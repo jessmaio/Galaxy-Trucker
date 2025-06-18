@@ -88,15 +88,29 @@ public class GuiBoardDrawer {
     }
 
     public void createClickableHourglassCircles(double radius, AnchorPane anchorPane) {
-        Circle circle1 = createCircle(639, 65, radius);
-        Circle circle2 = createCircle(708, 93, radius);
-        Circle circle3 = createCircle(748, 154, radius);
-        circle1.setFill(Color.RED);
-        circle2.setFill(Color.RED);
-        circle3.setFill(Color.RED);
+        Circle clickableCircle1 = createCircle(639, 65, radius);
+        Circle clickableCircle2 = createCircle(708, 93, radius);
+        Circle clickableCircle3 = createCircle(748, 154, radius);
+        ImageView circle1 = createCircleHourglass(639, 65, radius);
+        ImageView circle2 = createCircleHourglass(708, 93, radius);
+        ImageView circle3 = createCircleHourglass(748, 154, radius);
         anchorPane.getChildren().add(circle1);
         anchorPane.getChildren().add(circle2);
         anchorPane.getChildren().add(circle3);
+        anchorPane.getChildren().add(clickableCircle1);
+        anchorPane.getChildren().add(clickableCircle2);
+        anchorPane.getChildren().add(clickableCircle3);
+    }
+
+    private ImageView createCircleHourglass(int x, int y, double radius) {
+        ImageView circleIcon = new ImageView(new Image(Objects.requireNonNull(getClass()
+                .getResourceAsStream("/images/rockets/launch.png"))));
+        circleIcon.setFitHeight(radius);
+        circleIcon.setLayoutX(x-(radius/2));
+        circleIcon.setLayoutY(y-(radius/2));
+        circleIcon.setPreserveRatio(true);
+        circleIcon.setOpacity(0.0);
+        return circleIcon;
     }
 
     private Circle createCircle(double x, double y, double radius){
@@ -104,6 +118,8 @@ public class GuiBoardDrawer {
         circle.setRadius(radius);
         circle.setLayoutX(x);
         circle.setLayoutY(y);
+        //circle.setFill(Color.RED);
+        circle.setOpacity(0.0);
         return circle;
     }
 

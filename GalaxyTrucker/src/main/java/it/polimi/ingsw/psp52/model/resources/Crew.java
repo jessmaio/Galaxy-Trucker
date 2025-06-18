@@ -9,7 +9,7 @@ public class Crew extends Resource {
     private final int housingSpace;
 
     public Crew(CrewType crewType) {
-        super("Crew", "");
+        super("Crew", "crew/" + crewType.name().toLowerCase() + ".png");
         this.crewType = crewType;
         switch (this.crewType) {
             case ANY -> this.housingSpace = 0;

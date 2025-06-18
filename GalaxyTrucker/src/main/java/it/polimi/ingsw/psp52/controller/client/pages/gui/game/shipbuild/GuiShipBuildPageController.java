@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
-import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiPageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
@@ -9,14 +8,12 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.animation.KeyFrame;
+import javafx.animation.RotateTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
@@ -25,7 +22,7 @@ import javafx.util.Duration;
 import java.util.*;
 import java.util.List;
 
-public class GuiShipBuildPageController extends GuiPageController {
+public class GuiShipBuildPageController extends GuiGamePageController {
     private final GuiShipBuildPage shipBuild = new GuiShipBuildPage();
 
     @FXML private Label result;
@@ -44,6 +41,8 @@ public class GuiShipBuildPageController extends GuiPageController {
     private StackPane[] componentPanes;
 
     @FXML private StackPane handPane;
+    @FXML private Button rotate_left_button;
+    @FXML private Button rotate_right_button;
 
     @FXML private ImageView boardIcon;
     @FXML private ImageView rocketIcon;
@@ -60,19 +59,12 @@ public class GuiShipBuildPageController extends GuiPageController {
     @FXML private VBox hourglassVBox;
     @FXML private Label timerLabel;
     @FXML private ProgressBar progressBarTimer;
-/*
-    //buffers
-    @FXML private TilePane grantedResourcesTilePane;
-    @FXML private TilePane revokedResourcesTilePane;
-    private List<StackPane> grantedResources = new ArrayList<>();
-    private List<StackPane> revokedResources = new ArrayList<>();
- */
+
     //drawers
     private final GuiComponentDrawer genericDrawer = new GuiComponentDrawer();
     private GuiComponentDrawer specificDrawer;
     private final GuiCardDrawer cardDrawer = new GuiCardDrawer();
     private GuiBoardDrawer boardDrawer;
-
 
     private Timeline timeline;
     private int secondsRemaining;
@@ -80,39 +72,6 @@ public class GuiShipBuildPageController extends GuiPageController {
 
     private int hourglassTurn = -1;
 
-/*
-    private void playersGenerator(){
-        for(int i = 0; i < PlayerColor.values().length; i++){
-            Player player = new Player(new User(new UserCredentials("Player " + i, "password")));
-            player.setColor(PlayerColor.values()[i]);
-            player.setSpaceship(SpaceshipsGenerator.generateSpaceship(gameLevel, player));
-            //player.setPosition(currentGame.getBoard().getStartPositions()[i]);
-            players.add(player);
-        }
-        this.player = players.getFirst();
-    }
-
-
-
-    private void initializeBoard(GameLevel gameLevel){
-        if(gameLevel == GameLevel.TWO){
-            currentGame.getBoard().getStartPositions() = new int[]{6, 3, 1, 0};
-        }else{
-            currentGame.getBoard().getStartPositions() = new int[]{4, 2, 1, 0};
-        }
-    }
-
-
-    private Tile[][] spaceshipGenerator(){
-        Tile[][] spaceship = new Tile[5][7];
-        for(int i = 0; i < spaceship.length; i++){
-            for(int j = 0; j < spaceship[i].length; j++){
-                spaceship[i][j] = new BuildingTile(i, j);
-            }
-        }
-        return spaceship;
-    }
- */
     @Override
     public void loadWithParams(Map<String, Object> params) {
         shipBuild.setCurrentGameSerial(-1);
@@ -128,31 +87,12 @@ public class GuiShipBuildPageController extends GuiPageController {
                 return;
             }
             shipBuild.setGame(game);
-            if (!game.getLevel().equals(GameLevel.TWO)) {
-                rightSideVBox.getChildren().remove(hourglassVBox);
-            }
-            initializeBoard(shipBuild.getGame().getLevel());
-            //initializeBoardcurrentGame.getBoard().getStartPositions()(gameLevel);
 
-            //playersGenerator();
+            initializeBoard(shipBuild.getGame().getLevel(), boardIcon);
 
-            //player.setSpaceship(SpaceshipsGenerator.generateSpaceship(gameLevel, player));
             initializeSpaceship(shipBuild.getPlayer(), spaceshipIcon, spaceshipGridPane);
-/*
-    specificDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[2][3].getComponent());
-    specificDrawer.drawComponent(spaceshipTiles[2][3].getComponent(), getGridPaneCell(spaceshipGridPane, 2, 3), 100, 100);
 
-
-*/
-            //adding spaceship click listeners
-            for (int row = 0; row < spaceshipGridPane.getRowCount(); row++) {
-                for (int col = 0; col < spaceshipGridPane.getColumnCount(); col++) {
-                    StackPane cell = getGridPaneCell(spaceshipGridPane, row, col);
-                    if (cell != null) {
-                        addSpaceshipPaneClickListener(cell, col, row);
-                    }
-                }
-            }
+            addSpaceshipClickListener(spaceshipGridPane);
 
             //adding hand click listener
             addHandClickListener(handPane);
@@ -176,17 +116,22 @@ public class GuiShipBuildPageController extends GuiPageController {
             //adding clickable Hourglass Circles
             if (shipBuild.getGame().getLevel().equals(GameLevel.TWO)) {
                 boardDrawer.createClickableHourglassCircles(33, hourglassSlotsPane);
-                for(int i = 0; i < hourglassSlotsPane.getChildren().size(); i++){
-                    Circle circle = (Circle) hourglassSlotsPane.getChildren().get(i);
+                for(int i = 0; i < hourglassSlotsPane.getChildren().size() - 3; i++){
+                    Circle circle = (Circle) hourglassSlotsPane.getChildren().get(i + 3);
                     addCircleClickListener(circle, i);
                 }
             }
 
             initializeDecks(shipBuild.getGame().getLevel());
 
-            addOtherPlayersSpaceships();
+            addOtherPlayersSpaceships(shipBuild.getGame().getPlayers(), shipBuild.getPlayer(), otherPlayersTabPane);
+
             String color = shipBuild.getPlayer().getColor().toString().toLowerCase();
             progressBarTimer.setStyle("-fx-accent: " + "light" + color);
+            timerLabel.setVisible(false);
+            if (!game.getLevel().equals(GameLevel.TWO)) {
+                rightSideVBox.getChildren().remove(hourglassVBox);
+            }
             drawAll();
         }
     }
@@ -225,8 +170,8 @@ public class GuiShipBuildPageController extends GuiPageController {
     public void initialize() {
         super.setContentRoot(this.contentRoot);
     }
-
-    private ScrollPane createScrollPaneOtherPlayersSpaceships(){
+/*
+    private ScrollPane createScrollPaneOtherPlayersSpaceships(Player player){
         GridPane gridPane = new GridPane();
         for(int i = 0; i < 5; i++){
             RowConstraints rowConstraints = new RowConstraints();
@@ -252,7 +197,7 @@ public class GuiShipBuildPageController extends GuiPageController {
         imageView.setPickOnBounds(true);
         imageView.setLayoutX(28);
         imageView.setLayoutY(10);
-        initializeSpaceship(shipBuild.getPlayer(), imageView, gridPane);
+        initializeSpaceship(player, imageView, gridPane);
 
         anchorPane.getChildren().add(imageView);
 
@@ -267,53 +212,28 @@ public class GuiShipBuildPageController extends GuiPageController {
         scrollPane.setContent(anchorPane);
         return scrollPane;
     }
-
-    private String capitalizeFirstLetter(String originalString) {
-        if (originalString == null || originalString.isEmpty()) {
-            return originalString;
-        }
-        return originalString.substring(0, 1).toUpperCase() + originalString.substring(1).toLowerCase();
-    }
-/*
-    private void createFakeSpaceship(Player player){
-        List<Component> components = new ArrayList<>(ComponentsGenerator.generateComponents());
-        Random random = new Random();
-        for (Component component : components) {
-            for (int i = 0; i < random.nextInt(4); i++) {
-                component.rotate(Direction.LEFT);
-            }
-            component.discover();
-        }
-
-        player.getSpaceship().getTiles()[3][1].addComponent( player.getSpaceship().getTiles(), components.get(0), true);
-        player.getSpaceship().getTiles()[2][1].addComponent( player.getSpaceship().getTiles(), components.get(12), true);
-        player.getSpaceship().getTiles()[2][2].addComponent( player.getSpaceship().getTiles(), components.get(23), true);
-        player.getSpaceship().getTiles()[2][4].addComponent( player.getSpaceship().getTiles(), components.get(28), true);
-        player.getSpaceship().getTiles()[2][5].addComponent( player.getSpaceship().getTiles(), components.get(40), true);
-        player.getSpaceship().getTiles()[3][5].addComponent( player.getSpaceship().getTiles(), components.get(62), true);
-        player.getSpaceship().getTiles()[1][3].addComponent( player.getSpaceship().getTiles(), components.get(63), true);
-    }
 */
+/*
     private void addOtherPlayersSpaceships(){
         for (Player player : shipBuild.getGame().getPlayers()) {
             if (!player.equals(shipBuild.getPlayer())) {
-
-                //player.setSpaceship(SpaceshipsGenerator.generateSpaceship(gameLevel, player));
-                //createFakeSpaceship(player);
-
                 Tab tab = new Tab();
-                tab.setText(capitalizeFirstLetter(player.getColor().toString().toLowerCase()));
-                tab.setContent(createScrollPaneOtherPlayersSpaceships());
+
+                Label username = new Label(player.getUser().getDisplayUsername(10));
+                username.setTextFill(Color.valueOf(player.getColor().toString().toLowerCase()));
+                tab.setGraphic(username);
+
+                //tab.setText(player.getUser().getUsername());
+                tab.setContent(createScrollPaneOtherPlayersSpaceships(player));
                 otherPlayersTabPane.getTabs().add(tab);
             }
         }
     }
-
+ */
+/*
     private void initializeSpaceship(Player player, ImageView spaceshipIcon, GridPane spaceshipGridPane) {
-
         spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
                 .getResourceAsStream("/images/" + player.getSpaceship().getIcon()))));
-
         for (int i = 0; i < player.getSpaceship().getTiles().length; i++) {
             for (int j = 0; j < player.getSpaceship().getTiles()[0].length; j++) {
                 if (player.getSpaceship().getTiles()[i][j] instanceof BuildingTile) {
@@ -322,35 +242,9 @@ public class GuiShipBuildPageController extends GuiPageController {
                 }
             }
         }
-/*
-        if(gameLevel.toString().equals("TWO")){
-            spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/spaceship-two.jpg"))));
-            for(int row = 0; row < spaceshipGridPane.getRowCount(); row++){
-                for(int col = 0; col < spaceshipGridPane.getColumnCount(); col++){
-                    if(!((row==0 && (col!=2 && col!=4)) || (row==1 && (col==0 || col==6)) || (row==4 && col==3))){
-                        StackPane stackPane = new StackPane();
-                        spaceshipGridPane.add(stackPane, col, row);
-                    }
-                }
-            }
-        }
-        else{
-            spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/galaxy_trucker_imgs/cardboard/spaceship-first_flight.jpg"))));
-            for(int row = 0; row < spaceshipGridPane.getRowCount(); row++){
-                for(int col = 0; col < spaceshipGridPane.getColumnCount(); col++){
-                    if(!(col==0 || col==6 || (row==0 && col!=3) || (row==1 && (col!=2 && col!=3 && col!=4)) || (row==4 && col==3))){
-                        StackPane stackPane = new StackPane();
-                        spaceshipGridPane.add(stackPane, col, row);
-                    }
-                }
-            }
-        }
-
- */
     }
-
+*/
+/*
     private void initializeBoard(GameLevel gameLevel) {
         if (gameLevel.equals(GameLevel.TWO)) {
             boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
@@ -361,30 +255,14 @@ public class GuiShipBuildPageController extends GuiPageController {
                     .getResourceAsStream("/images/cardboard/cardboard-first_flight.png"))));
         }
     }
-
+*/
     private void initializeReserved() {
         for (int col = 0; col < reservedGridPane.getColumnCount(); col++) {
             StackPane stackPane = new StackPane();
             reservedGridPane.add(stackPane, col, 0);
         }
     }
-/*
-    private Component[] componentsGenerator(){
-        List<Component> components = new ArrayList<>(ComponentsGenerator.generateComponents());
-        Collections.shuffle(components);
-        // Randomly rotates components
-        Random random = new Random();
-        for (Component component : components) {
-            for (int i = 0; i < random.nextInt(4); i++) {
-                component.rotate(Direction.LEFT);
-            }
-            component.discover();
-        }
-        return components.toArray(Component[]::new);
-    }
 
-
- */
     private void initializeComponentsTilePane() {
         //setting tilePane
         componentsTilePane.setHgap(10);
@@ -397,7 +275,6 @@ public class GuiShipBuildPageController extends GuiPageController {
             componentsTilePane.getChildren().add(stackPane);
             componentPanes[i] = stackPane;
         }
-
         //resize tilePane
         if (componentsScrollPane != null) {
             componentsScrollPane.widthProperty().addListener((_, _, newValue) -> {
@@ -409,71 +286,7 @@ public class GuiShipBuildPageController extends GuiPageController {
             });
         }
     }
-/*
-    private void resourcesGenerator(){
-        player.addGrantedResource(new Good(GoodType.BLUE));
-        player.addGrantedResource(new Good(GoodType.BLUE));
-        player.addGrantedResource(new Good(GoodType.GREEN));
-        player.addGrantedResource(new Good(GoodType.YELLOW));
-        player.addGrantedResource(new Crew(CrewType.HUMAN));
-        player.addGrantedResource(new Crew(CrewType.HUMAN));
-        player.addGrantedResource(new Battery());
-    }
 
-    private void initializeBufferTilePane(TilePane tilePane){
-        tilePane.setHgap(10);
-        tilePane.setVgap(10);
-        tilePane.setPadding(new Insets(10, 0, 10, 5));
-    }
-
-    private List<Deck> decksGenerator(GameLevel level){
-        EnumMap<GameLevel, List<Card>> cardsByLevel = new EnumMap<>(GameLevel.class);
-        for (GameLevel gameLevel : GameLevel.values()) {
-            cardsByLevel.put(gameLevel, CardsGenerator.generateCards(gameLevel));
-            Collections.shuffle(cardsByLevel.get(gameLevel));
-        }
-        List<Deck> piles = new ArrayList<>(4);
-        switch (level) {
-            case FIRST_FLIGHT -> {
-                // One deck with just the cards given back by the generator
-                Deck deck = new Deck();
-                deck.addAll(cardsByLevel.get(GameLevel.FIRST_FLIGHT));
-                piles.add(deck);
-            }
-            case ONE -> {
-                // Four decks with two level 1 cards each
-                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
-                sizeByLevel.put(GameLevel.ONE, 2);
-                for (int i = 0; i < 4; i++) {
-                    Deck deck = new Deck();
-                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
-                        if (sizeByLevel.get(gameLevel) != null) {
-                            deck.addAll(cardsByLevel.get(gameLevel)
-                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
-                        }
-                    }
-                    piles.add(deck);
-                }
-            }
-            case TWO -> {
-                EnumMap<GameLevel, Integer> sizeByLevel = new EnumMap<>(GameLevel.class);
-                sizeByLevel.put(GameLevel.ONE, 1);
-                sizeByLevel.put(GameLevel.TWO, 2);
-                for (int i = 0; i < 4; i++) {
-                    Deck deck = new Deck();
-                    for (GameLevel gameLevel : sizeByLevel.keySet()) {
-                        if (sizeByLevel.get(gameLevel) != null) {
-                            deck.addAll(cardsByLevel.get(gameLevel)
-                                    .subList(i * sizeByLevel.get(gameLevel), (i + 1) * sizeByLevel.get(gameLevel)));
-                        }
-                    }
-                    piles.add(deck);
-                }
-            }
-        }
-        return piles;
-    }
-*/
     private void initializeDecks(GameLevel gameLevel) {
         if (!gameLevel.equals(GameLevel.FIRST_FLIGHT)) {
             List<Deck> piles = shipBuild.getGame().getPiles();
@@ -491,16 +304,6 @@ public class GuiShipBuildPageController extends GuiPageController {
         }
     }
 /*
-    private BoardPosition[] boardPositionsGenerator(GameLevel gameLevel) {
-        BoardPosition[] boardPositions;
-        if(gameLevel.equals(GameLevel.TWO)){
-            boardPositions = new BoardPosition[24];
-        }else{
-            boardPositions = new BoardPosition[18];
-        }
-        return boardPositions;
-    }
- */
     private StackPane getGridPaneCell(GridPane gridPane, int row, int column) {
         for (Node node : gridPane.getChildren()) {
             if (GridPane.getRowIndex(node) != null && GridPane.getColumnIndex(node) != null &&
@@ -510,128 +313,95 @@ public class GuiShipBuildPageController extends GuiPageController {
         }
         return null;
     }
+*/
+    private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent, boolean highlightPlaceable) {
+        if(spaceshipTiles != null && spaceshipGridPane != null){
+            for(int i = 0; i < spaceshipTiles.length; i++){
+                for(int j = 0; j < spaceshipTiles[i].length; j++){
+                    StackPane gridPaneCell = getGridPaneCell(spaceshipGridPane, i, j);
+                    if(gridPaneCell != null){
 
-    private int componentSlotIndex = -1;
+                        if (highlightPlaceable && spaceshipTiles[i][j].isPlaceable()) {
+                            gridPaneCell.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 100%, rgba(0, 128, 0, 0.3), rgba(0, 128, 0, 0.8))");
+                        }
+                        genericDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), gridPaneCell, hComponent, wComponent, true);
 
-    private void setSlotClickListener(StackPane crew, int index){
-        crew.setOnMouseClicked(_ -> {
-            /*
-            Random random = new Random();
-            int color = random.nextInt(0xFFFFFF + 1);
-            String hexColor = String.format("#%06X", color);
-            crew.setStyle("-fx-background-color: " + hexColor);
-             */
-            componentSlotIndex = index;
-        });
-    }
-
-    private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent) {
-        for(int i = 0; i < spaceshipTiles.length; i++){
-            for(int j = 0; j < spaceshipTiles[i].length; j++){
-                genericDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), getGridPaneCell(spaceshipGridPane, i, j), hComponent, wComponent);
-                /*
-                specificDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[i][j].getComponent());
-                specificDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), getGridPaneCell(spaceshipGridPane, i, j), hComponent, wComponent);
-
-                //setting Resources Slots Click Listeners
-                StackPane stackPane = getGridPaneCell(spaceshipGridPane, i, j);
-                if(stackPane != null && stackPane.getChildren().size() > 1){
-                    for(int index = 1; index < stackPane.getChildren().size(); index++){
-                        StackPane slot = (StackPane) stackPane.getChildren().get(index);
-                        setSlotClickListener(slot, index-1);
                     }
                 }
-                 */
             }
         }
     }
-
-    public Tab findTabByName(TabPane tabPane, String tabName) {
+/*
+    private Tab findTabByName(TabPane tabPane, String tabName) {
         if (tabPane == null || tabName == null) {
             return null;
         }
-
         for (Tab tab : tabPane.getTabs()) {
-            if (tabName.equalsIgnoreCase(tab.getText())) {
+            Label tabText = (Label) tab.getGraphic();
+            if (tabName.equalsIgnoreCase(tabText.getText())) {
                 return tab;
             }
         }
         return null;
     }
-
+*/
+/*
     private GridPane getSpaceshipGridPaneFromTabPane(Player player) {
-        if (findTabByName(otherPlayersTabPane, player.getColor().toString()) != null) {
-            ScrollPane scrollPane = (ScrollPane) findTabByName(otherPlayersTabPane, player.getColor().toString()).getContent();
+        Tab tab = findTabByName(otherPlayersTabPane, player.getUser().getDisplayUsername(10));
+        if (tab != null) {
+            ScrollPane scrollPane = (ScrollPane) tab.getContent();
             AnchorPane anchorPane = (AnchorPane) scrollPane.getContent();
             return (GridPane) anchorPane.getChildren().get(1);
         }
         return null;
     }
-
-    public static void removeAllClickedListeners(Node node) {
-        if (node == null) {
-            return;
-        }
-        node.setOnMouseClicked(null);
-        if (node instanceof Parent parent) {
-            for (Node child : parent.getChildrenUnmodifiable()) {
-                removeAllClickedListeners(child);
-            }
-        }
-    }
-
+*/
     private void drawOtherSpaceships() {
         for (Player player : shipBuild.getGame().getPlayers()) {
-            GridPane spaceshipGridPane = getSpaceshipGridPaneFromTabPane(player);
+            GridPane spaceshipGridPane = getSpaceshipGridPaneFromTabPane(player, otherPlayersTabPane);
             if (spaceshipGridPane != null) {
-                drawSpaceship(player.getSpaceship().getTiles(), spaceshipGridPane, 40, 40);
-                //removeAllClickedListeners(spaceshipGridPane);
+                drawSpaceship(player.getSpaceship().getTiles(), spaceshipGridPane, 40, 40, false);
             }
         }
     }
 
     private void drawReserved() {
         for(int i = 0; i < shipBuild.getPlayer().getReservedComponents().length; i++){
-            genericDrawer.drawComponent(shipBuild.getPlayer().getReservedComponents()[i], getGridPaneCell(reservedGridPane, 0, i), 100, 100);
+            genericDrawer.drawComponent(shipBuild.getPlayer().getReservedComponents()[i], getGridPaneCell(reservedGridPane, 0, i), 100, 100, true);
         }
     }
 
     private void drawHand() {
-        genericDrawer.drawComponent(shipBuild.getPlayer().getHand(), handPane, 100, 100);
+        genericDrawer.drawComponent(shipBuild.getPlayer().getHand(), handPane, 100, 100, true);
     }
 
     private void drawAllComponents() {
         for(int i = 0; i < componentPanes.length; i++){
-            genericDrawer.drawComponent(shipBuild.getGame().getComponents()[i], componentPanes[i], 100, 100);
+            genericDrawer.drawComponent(shipBuild.getGame().getComponents()[i], componentPanes[i], 100, 100, true);
         }
     }
-
+/*
     private void drawRocketsOnBoard() {
         boardDrawer.drawAllRockets(shipBuild.getGame().getPlayers());
     }
-
-    private void drawAll() {
-        drawSpaceship(shipBuild.getPlayer().getSpaceship().getTiles(), spaceshipGridPane, 100, 100);
+*/
+    @Override
+    protected void drawAll() {
+        drawSpaceship(shipBuild.getPlayer().getSpaceship().getTiles(), spaceshipGridPane, 100, 100, true);
         drawOtherSpaceships();
         drawReserved();
         drawAllComponents();
         drawHand();
-        drawRocketsOnBoard();
+        drawRocketsOnBoard(boardDrawer, shipBuild.getGame().getPlayers());
     }
 
-    private void addSpaceshipPaneClickListener(StackPane cellPane, int col, int row) {
+    @Override
+    protected void addSpaceshipPaneClickListener(StackPane cellPane, int col, int row) {
         if (cellPane != null) {
             cellPane.setOnMouseClicked(_ -> {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getSpaceship().getTiles()[row][col] != null &&
                             shipBuild.getPlayer().getSpaceship().getTiles()[row][col].getComponent() == null && shipBuild.getPlayer().getHand() != null) {
-                        result.setText("Placed in Row: " + row + " Col: " + col);
-                        //result.setText("Row: " + row + " Col: " + col + " Index: " + componentSlotIndex);
-/*
-                        //simulating server
-                        player.getSpaceship().getTiles()[row][col].addComponent(player.getSpaceship().getTiles(), player.getHand(), true);
-                        player.setHand(null);
-*/
                         shipBuild.placeComponent(row, col);
                     }
                 }
@@ -644,15 +414,10 @@ public class GuiShipBuildPageController extends GuiPageController {
             cellPane.setOnMouseClicked(_ -> {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getHand() == null) {
-/*
-                        //simulating server
-                        currentGame.getComponents()[index].discover();
-                        player.setHand(currentGame.getComponents()[index]);
-                        currentGame.getComponents()[index] = null;
-*/
                         shipBuild.takeComponent(index);
-                        result.setText("Take component: " + index);
-                        generalTabPane.getSelectionModel().select(0);
+                        if(shipBuild.getPlayer().getHand() != null){
+                            generalTabPane.getSelectionModel().select(0);
+                        }
                     }
                 }
             });
@@ -664,22 +429,9 @@ public class GuiShipBuildPageController extends GuiPageController {
             cellPane.setOnMouseClicked(_ -> {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getReservedComponents()[index] == null && shipBuild.getPlayer().getHand() != null) {
-                        result.setText("Reserved");
-/*
-                        //simulating server
-                        player.getReservedComponents()[index] = player.getHand();
-                        player.setHand(null);
- */
                         shipBuild.reserveComponent();
-
                     }
                     else if (shipBuild.getPlayer().getReservedComponents()[index] != null && shipBuild.getPlayer().getHand() == null) {
-                        result.setText("De-reserve: " + index);
-/*
-                        //simulating server
-                        player.setHand(player.getReservedComponents()[index]);
-                        player.getReservedComponents()[index] = null;
- */
                         shipBuild.deReserveComponent(index);
                     }
                 }
@@ -692,16 +444,6 @@ public class GuiShipBuildPageController extends GuiPageController {
             cellPane.setOnMouseClicked(_ -> {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getHand() != null && !shipBuild.getPlayer().getHand().isReserved()) {
-                        result.setText("Return");
-/*
-                        //simulating server
-                        int index = 0;
-                        while(currentGame.getComponents()[index] != null){
-                            index++;
-                        }
-                        currentGame.getComponents()[index] = player.getHand();
-                        player.setHand(null);
-*/
                         shipBuild.returnComponent();
                         generalTabPane.getSelectionModel().select(1);
                     }
@@ -713,25 +455,32 @@ public class GuiShipBuildPageController extends GuiPageController {
     private void addRocketClickListener(ImageView rocket) {
         rocket.setOnMouseClicked(_ -> {
             if (shipBuild.getPlayer().getPosition() == -1) {
-                result.setText("Place-rocket");
-
-                //simulating server
                 shipBuild.placeRocket();
-
                 rocketIcon.setVisible(false);
-                drawAll();
+                generalTabPane.getSelectionModel().select(2);
             }
         });
+    }
+
+    //rotate hand animation
+    private void rotateHand(int degrees, Button button) {
+        button.setDisable(true);
+        RotateTransition rotateTransition = new RotateTransition(Duration.millis(200), handPane);
+        rotateTransition.setFromAngle(handPane.getRotate());
+        rotateTransition.setToAngle(handPane.getRotate() + degrees);
+        rotateTransition.setCycleCount(1);
+        rotateTransition.setAutoReverse(false);
+        rotateTransition.setOnFinished(_ -> {
+            button.setDisable(false);
+        });
+        rotateTransition.play();
     }
 
     @FXML
     public void rotateLeft() {
         if (shipBuild.getPlayer().getPosition() == -1) {
             if (shipBuild.getPlayer().getHand() != null) {
-                result.setText("Rotate left");
-
-                //simulating server
-                //player.getHand().rotate(Direction.LEFT);
+                rotateHand(-90, rotate_left_button);
                 shipBuild.rotateComponent(Direction.LEFT);
             }
         }
@@ -741,16 +490,19 @@ public class GuiShipBuildPageController extends GuiPageController {
     public void rotateRight() {
         if (shipBuild.getPlayer().getPosition() == -1) {
             if (shipBuild.getPlayer().getHand() != null) {
-                result.setText("Rotate right");
-
-                //simulating server
-                //player.getHand().rotate(Direction.RIGHT);
+                rotateHand(+90, rotate_right_button);
                 shipBuild.rotateComponent(Direction.RIGHT);
             }
         }
     }
 
     private void startHourglass(int duration) {
+        ImageView currentCircle = (ImageView) hourglassSlotsPane.getChildren().get(hourglassTurn + 1);
+        currentCircle.setOpacity(1);
+        if(hourglassTurn != -1){
+            ImageView prevCircle = (ImageView) hourglassSlotsPane.getChildren().get(hourglassTurn);
+            prevCircle.setOpacity(0);
+        }
         int delay = 1;
         secondsRemaining = duration;
         totalTime = duration;
@@ -798,7 +550,6 @@ public class GuiShipBuildPageController extends GuiPageController {
     private void addCircleClickListener(Circle circle, int index) {
         circle.setOnMouseClicked(_ -> {
             if (hourglassTurn == index - 1) {
-                result.setText("Hourglass slot: " + index + ", turn: " + hourglassTurn);
                 shipBuild.rotateHourglass();
             }
         });
