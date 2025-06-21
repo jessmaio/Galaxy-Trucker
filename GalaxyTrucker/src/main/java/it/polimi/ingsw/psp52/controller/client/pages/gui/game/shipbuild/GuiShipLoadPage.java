@@ -96,7 +96,6 @@ public class GuiShipLoadPage extends GuiGamePage {
         ResourceTransaction[] resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(gamePhase.name() + "/spaceship/load", resourceTransactions));
-        System.out.println(response);
         return response.getDescription();
     }
 }

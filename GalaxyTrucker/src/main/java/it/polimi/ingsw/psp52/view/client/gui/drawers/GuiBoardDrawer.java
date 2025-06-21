@@ -21,36 +21,7 @@ public class GuiBoardDrawer {
         this.gameLevel = gameLevel;
         this.rocketsContainerPane = rocketsContainerPane;
     }
-/*
-    private void setCoordinates() {
-        if(gameLevel.equals(GameLevel.TWO)){
-            boardPositions[0] = new BoardPosition(177, 96, 66);
-            boardPositions[1] = new BoardPosition(234, 74, 75);
-            boardPositions[2] = new BoardPosition(294, 61, 83);
-            boardPositions[3] = new BoardPosition(352, 55, 88);
-            boardPositions[4] = new BoardPosition(413, 56, 95);
-            boardPositions[5] = new BoardPosition(473, 63, 101);
-            boardPositions[6] = new BoardPosition(530, 78, 110);
 
-            //TODO: finire le coordinate
-            for (int i = 7; i < boardPositions.length; i++) {
-                boardPositions[i] = new BoardPosition(0,0,0);
-            }
-        }
-        else{
-            boardPositions[0] = new BoardPosition(195, 82, 70);
-            boardPositions[1] = new BoardPosition(268, 59, 80);
-            boardPositions[2] = new BoardPosition(344, 48, 87);
-            boardPositions[3] = new BoardPosition(419, 49, 95);
-            boardPositions[4] = new BoardPosition(496, 60, 106);
-
-            //TODO: finire le coordinate
-            for (int i = 5; i < boardPositions.length; i++) {
-                boardPositions[i] = new BoardPosition(0,0,0);
-            }
-        }
-    }
- */
     private ImageView createRocket(PlayerColor playerColor) {
         ImageView rocket = new ImageView(new Image(Objects.requireNonNull(getClass()
                 .getResourceAsStream("/images/rockets/" + playerColor.toString().toLowerCase() + "-rocket.png"))));
@@ -104,10 +75,10 @@ public class GuiBoardDrawer {
 
     private ImageView createCircleHourglass(int x, int y, double radius) {
         ImageView circleIcon = new ImageView(new Image(Objects.requireNonNull(getClass()
-                .getResourceAsStream("/images/rockets/launch.png"))));
-        circleIcon.setFitHeight(radius);
-        circleIcon.setLayoutX(x-(radius/2));
-        circleIcon.setLayoutY(y-(radius/2));
+                .getResourceAsStream("/images/assets/hourglass-icon.png"))));
+        circleIcon.setFitHeight(radius*2);
+        circleIcon.setLayoutX(x-(radius));
+        circleIcon.setLayoutY(y-(radius));
         circleIcon.setPreserveRatio(true);
         circleIcon.setOpacity(0.0);
         return circleIcon;
@@ -118,7 +89,6 @@ public class GuiBoardDrawer {
         circle.setRadius(radius);
         circle.setLayoutX(x);
         circle.setLayoutY(y);
-        //circle.setFill(Color.RED);
         circle.setOpacity(0.0);
         return circle;
     }

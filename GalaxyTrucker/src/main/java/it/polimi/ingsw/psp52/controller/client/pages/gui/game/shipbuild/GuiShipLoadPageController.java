@@ -311,6 +311,12 @@ public class GuiShipLoadPageController extends GuiGamePageController {
         result.setText("commit");
         shipLoad.commit();
         toDoTransactions = false;
-        commit_button.setDisable(false);
+        if(grantedResourcesTilePane != null){
+            grantedResourcesTilePane.setPrefColumns(1);
+        }
+        if(revokedResourcesTilePane != null){
+            revokedResourcesTilePane.setPrefColumns(1);
+        }
+        commit_button.setDisable(true);
     }
 }
