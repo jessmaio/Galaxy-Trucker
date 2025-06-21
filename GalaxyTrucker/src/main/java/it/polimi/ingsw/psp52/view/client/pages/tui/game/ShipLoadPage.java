@@ -249,7 +249,7 @@ public class ShipLoadPage extends TUIPage {
                 row = Integer.parseInt(selectedTargetRow) - player.getSpaceship().getStartingRow();
                 col = Integer.parseInt(selectedTargetCol) - player.getSpaceship().getStartingCol();
                 slot = Integer.parseInt(selectedTargetSlot) - 1;
-                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size() - 1, row, col, slot));
+                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size(), row, col, slot));
             }
         }
         catch (NumberFormatException e) {

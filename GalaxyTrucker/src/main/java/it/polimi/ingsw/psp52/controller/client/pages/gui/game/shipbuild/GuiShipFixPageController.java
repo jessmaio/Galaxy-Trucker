@@ -160,29 +160,7 @@ public class GuiShipFixPageController extends GuiGamePageController {
         scrollPane.setContent(anchorPane);
         return scrollPane;
     }
-/*
-    protected void initializeBoard(GameLevel gameLevel, ImageView boardIcon) {
-        if (gameLevel.equals(GameLevel.TWO)) {
-            boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/images/cardboard/cardboard-two.png"))));
-        }
-        else {
-            boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
-                    .getResourceAsStream("/images/cardboard/cardboard-first_flight.png"))));
-        }
-    }
- */
-/*
-    private StackPane getGridPaneCell(GridPane gridPane, int row, int column) {
-        for (Node node : gridPane.getChildren()) {
-            if (GridPane.getRowIndex(node) != null && GridPane.getColumnIndex(node) != null &&
-                    GridPane.getRowIndex(node) == row && GridPane.getColumnIndex(node) == column) {
-                return (StackPane) node;
-            }
-        }
-        return null;
-    }
-*/
+
     private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane) {
         if(spaceshipGridPane != null && spaceshipTiles != null) {
             for(int i = 0; i < spaceshipTiles.length; i++){
@@ -235,11 +213,7 @@ public class GuiShipFixPageController extends GuiGamePageController {
     private void drawMainSpaceship(){
         drawSpaceship(shipFix.getPlayer().getSpaceship().getTiles(), mainSpaceshipsGridPane);
     }
-/*
-    private void drawRocketsOnBoard() {
-        boardDrawer.drawAllRockets(shipFix.getGame().getPlayers());
-    }
-*/
+
     @Override
     protected void drawAll() {
         drawSpaceshipPieces(shipFix.getPlayer().getSpaceshipPieces());
@@ -250,8 +224,8 @@ public class GuiShipFixPageController extends GuiGamePageController {
     private void addRocketClickListener(ImageView rocket) {
         rocket.setOnMouseClicked(_ -> {
             if (shipFix.getPlayer().getPosition() == -1) {
-                shipFix.placeRocket();
-                if(shipFix.getPlayer().getPosition() != -1){
+                String response = shipFix.placeRocket();
+                if(response == null){
                     rocketIcon.setVisible(false);
                 }
             }
@@ -265,8 +239,6 @@ public class GuiShipFixPageController extends GuiGamePageController {
                 if (shipFix.getPlayer().getPosition() == -1) {
                     if (shipFix.getPlayer().getSpaceship().getTiles()[row][col] != null &&
                             shipFix.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null) {
-                        //result.setText("Row: " + row + " Col: " + col);
-                        //result.setText("Row: " + row + " Col: " + col + " Index: " + componentSlotIndex);
                         shipFix.discardComponent(row, col);
                     }
                 }

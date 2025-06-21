@@ -129,15 +129,23 @@
                               </Label>
                               <HBox>
                                  <children>
-                                    <Button fx:id="commit_button" mnemonicParsing="false" onAction="#commit" text="Commit" />
-                                    <Button fx:id="unload_button" mnemonicParsing="false" onAction="#unload" text="Unload">
+                                    <Button fx:id="commit_button" mnemonicParsing="false" onAction="#commit" prefHeight="26.0" text="Commit">
                                        <HBox.margin>
-                                          <Insets left="30.0" />
+                                          <Insets top="20.0" />
+                                       </HBox.margin></Button>
+                                    <Button fx:id="unload_button" mnemonicParsing="false" onAction="#unload" prefHeight="26.0" text="Unload">
+                                       <HBox.margin>
+                                          <Insets left="30.0" top="20.0" />
                                        </HBox.margin>
                                     </Button>
+                                    <ImageView fx:id="trashBinIcon" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true">
+                                       <HBox.margin>
+                                          <Insets left="30.0" top="15.0" />
+                                       </HBox.margin>
+                                    </ImageView>
                                  </children>
                                  <padding>
-                                    <Insets left="84.0" />
+                                    <Insets left="40.0" />
                                  </padding>
                               </HBox>
                            </children>

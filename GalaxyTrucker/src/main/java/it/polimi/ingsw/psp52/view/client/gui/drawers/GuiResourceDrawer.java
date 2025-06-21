@@ -18,14 +18,12 @@ public final class GuiResourceDrawer {
         pane.setPrefWidth(width);
         if(resource != null){
             pane.getChildren().clear();
-            System.out.println(resource.getIcon());
             ImageView resourceIcon = new ImageView(new Image(Objects.requireNonNull(GuiResourceDrawer.class
                     .getResourceAsStream("/images/assets/" + resource.getIcon()))));
             resourceIcon.setFitHeight(height);
             resourceIcon.setFitWidth(width);
             resourceIcon.setPreserveRatio(true);
             pane.getChildren().add(resourceIcon);
-            //pane.setStyle("-fx-background-color: yellow");
         }
         else if (voidAndVisible){
             pane.getChildren().clear();
@@ -33,7 +31,6 @@ public final class GuiResourceDrawer {
         }
         else{
             pane.getChildren().clear();
-            //pane.setStyle("-fx-background-color: grey");
         }
     }
 }
