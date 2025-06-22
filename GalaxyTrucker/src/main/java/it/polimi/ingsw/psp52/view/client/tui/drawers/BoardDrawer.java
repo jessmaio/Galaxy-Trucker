@@ -94,7 +94,13 @@ public class BoardDrawer implements Drawer {
         if (board.getPath()[index].isOccupied()) {
             Player player = players.stream().filter((p) -> p.getPosition() == index).findFirst().orElse(null);
             if (player != null) {
-                ConsoleColor playerColor = ConsoleColor.valueOf(player.getColor().name());
+                ConsoleColor playerColor;
+                if (player.isConnected()) {
+                    playerColor = ConsoleColor.valueOf(player.getColor().name());
+                }
+                else {
+                    playerColor = ConsoleColor.GREY;
+                }
                 switch (direction) {
                     case UP -> ConsoleUtils.printTo(new ConsoleString("▲", playerColor), row, col);
                     case DOWN -> ConsoleUtils.printTo(new ConsoleString("▼", playerColor), row, col);

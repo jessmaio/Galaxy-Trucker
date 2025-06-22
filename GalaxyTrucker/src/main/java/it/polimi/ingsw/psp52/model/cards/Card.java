@@ -81,7 +81,10 @@ public abstract class Card implements Serializable {
         if (getGame().getTurn().contains(player) && getGame().getTurn().getFirst().equals(player)) {
             actionAutoplay(player);
         }
-        // else do nothing: autoplay will handle it when it's time
+        else {
+            // else do nothing but update: autoplay will handle it when it's time
+            getGame().updateSerial();
+        }
     }
 
     protected synchronized void actionAutoplay(Player player) {

@@ -84,13 +84,13 @@ class LobbiesControllerTest {
         UserCredentials creds1 = new UserCredentials("user1_" + System.nanoTime(), "pwd");
         AccessController.getInstance().signup(view1, creds1);
 
-        GameInfo gameInfo = new GameInfo(1, "TestGame", GameLevel.FIRST_FLIGHT, 0);
+        GameInfo gameInfo = new GameInfo(1, "TestGame3", GameLevel.FIRST_FLIGHT, 0);
         Message<Game> creationMessage = LobbiesController.getInstance().newGame(view1, gameInfo);
 
         assertEquals(ServerMessageType.GAME_MODEL.name(), creationMessage.getType());
         Game createdGame = creationMessage.getBody();
         assertNotNull(createdGame);
-        assertEquals("TestGame", createdGame.getGameName());
+        assertEquals("TestGame3", createdGame.getGameName());
 
         long gameId = createdGame.getGameId();
 

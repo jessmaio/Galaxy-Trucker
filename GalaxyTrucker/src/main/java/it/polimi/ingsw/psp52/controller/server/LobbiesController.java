@@ -180,7 +180,7 @@ public class LobbiesController {
 
     public synchronized void updateSerial() {
         updateSerial++;
-        views.removeIf(v -> System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout() || v.getUser() == null);
+        removeInactiveViews();
         views.parallelStream().forEach((v) -> {
             v.reset();
             v.sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAMES_UPDATE, "", updateSerial));
@@ -200,7 +200,7 @@ public class LobbiesController {
 
     private void removeInactiveViews() {
         synchronized (views) {
-            views.removeIf((v) -> v.isInactive() || v.getUser() == null);
+            views.removeIf(v -> System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout() || v.getUser() == null);
         }
     }
 }

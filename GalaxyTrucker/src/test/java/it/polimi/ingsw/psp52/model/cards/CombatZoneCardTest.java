@@ -188,7 +188,7 @@ class CombatZoneCardTest {
         game.getController().nextGamePhase();
         combatZoneCard1.discover(game);
 
-        int startCrew1 = p1.getController().getCabins().stream()
+        int startCrew1 = p1.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
         int startBatteries2 = p2.getSpaceship().getBatteryUnits().stream()
                 .mapToInt(bu -> bu.getBatteries().size()).sum();

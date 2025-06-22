@@ -80,7 +80,7 @@ class GoodTest {
         cargoHold2.addGood(goods[3], 0);
         cargoHold2.addGood(goods[4], 1);
 
-        Good good = new Good(null);
+        Good good = new Good(GoodType.RED);
         good.revoke(player, 3);
 
         assertEquals(3, player.getRevokedResources().size(), "goods revoked");

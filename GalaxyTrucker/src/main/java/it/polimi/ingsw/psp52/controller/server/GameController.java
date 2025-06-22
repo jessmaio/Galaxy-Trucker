@@ -77,7 +77,7 @@ public class GameController {
         for (int i = 0; i < game.getPlayers().size(); i++) {
             Player player = game.getPlayers().get(i);
             VirtualView v = player.getUser().getVirtualView();
-            if (System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout()) {
+            if (player.isConnected() && System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout()) {
                 // Disconnected
                 System.out.printf("User %s is disconnected\n", player.getUser().getUsername());
                 v.handleDisconnect();
@@ -98,12 +98,12 @@ public class GameController {
                         LobbiesController.getInstance().updateSerial();
                     }
                     case SHIP_BUILD -> {
-                        if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                        if (game.getActivePlayers().stream().filter(Player::isConnected).allMatch(Player::hasFinishedBuilding)) {
                             nextGamePhase();
                         }
                     }
                     case SHIP_FIX -> {
-                        if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                        if (game.getActivePlayers().stream().filter(Player::isConnected).allMatch(Player::hasFinishedBuilding)) {
                             // Don't wait for player
                             if (!player.hasFinishedBuilding()) {
                                 game.removePlayer(player);
@@ -618,9 +618,7 @@ public class GameController {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/spaceship/choose",
                                 this::chooseSpaceship, Integer.class, String.class);
                     }
-                    else if (player.getSpaceship().checkIntegrity()) {
-                        view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
-                                this::placeRocket, Void.class, String.class);
+                    else if (!player.getSpaceship().checkIntegrity()) {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
                                 this::discardComponent, ComponentChoice.class, String.class);
                     }

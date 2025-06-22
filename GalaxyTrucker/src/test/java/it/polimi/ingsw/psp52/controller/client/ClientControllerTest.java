@@ -82,6 +82,11 @@ class ClientControllerTest {
         }
 
         @Override
+        public void sendPingMessage() throws Exception {
+
+        }
+
+        @Override
         public void close() {}
     }
 

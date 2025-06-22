@@ -34,9 +34,6 @@ public abstract class ClientView {
 
     public void receiveMessage(Message<?> message) {
         ClientController.getInstance().pushMessage(message);
-        for (Consumer<Message<?>> l : guiListeners) {
-            l.accept(message);
-        }
     }
 
     public abstract void sendPingMessage() throws Exception;

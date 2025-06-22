@@ -83,19 +83,19 @@ class SlaversCardTest {
         cabin1.addCrew(new Crew(CrewType.HUMAN),0);
         cabin1.addCrew(new Crew(CrewType.HUMAN),1);
         firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
-        firstPlayer.getController().getCabins().add(cabin1);
+        firstPlayer.getSpaceship().getCabins().add(cabin1);
         firstPlayer.getSpaceship().getTiles()[1][2].addComponent(firstPlayer.getSpaceship().getTiles(), cannon1, true);
         firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cannon2, true);
         firstPlayer.getSpaceship().getTiles()[2][4].addComponent(firstPlayer.getSpaceship().getTiles(), cannon3, true);
-        firstPlayer.getController().getCannons().add(cannon1);
-        firstPlayer.getController().getCannons().add(cannon2);
-        firstPlayer.getController().getCannons().add(cannon3);
+        firstPlayer.getSpaceship().getCannons().add(cannon1);
+        firstPlayer.getSpaceship().getCannons().add(cannon2);
+        firstPlayer.getSpaceship().getCannons().add(cannon3);
 
-        int totalCrew = firstPlayer.getController().getCabins().stream()
+        int totalCrew = firstPlayer.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
-        double totalFirepower = firstPlayer.getController().getCannons().stream()
+        double totalFirepower = firstPlayer.getSpaceship().getCannons().stream()
                 .mapToDouble(c -> {
-                    for (Cannon cannon : firstPlayer.getController().getCannons()) {
+                    for (Cannon cannon : firstPlayer.getSpaceship().getCannons()) {
                         c.setActive(true);
                         float fp = c.getFirepower();
                         c.setActive(false);
@@ -139,13 +139,13 @@ class SlaversCardTest {
         Cannon cannon3 = new Cannon("iconCannon", connectors, 2f, 1);
         BatteryUnit batteryUnit = new BatteryUnit("iconBattery", connectors, 3);
         firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
-        firstPlayer.getController().getCabins().add(cabin1);
+        firstPlayer.getSpaceship().getCabins().add(cabin1);
         firstPlayer.getSpaceship().getTiles()[1][2].addComponent(firstPlayer.getSpaceship().getTiles(), cannon1, true);
-        firstPlayer.getController().getCannons().add(cannon1);
+        firstPlayer.getSpaceship().getCannons().add(cannon1);
         firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cannon2, true);
-        firstPlayer.getController().getCannons().add(cannon2);
+        firstPlayer.getSpaceship().getCannons().add(cannon2);
         firstPlayer.getSpaceship().getTiles()[2][4].addComponent(firstPlayer.getSpaceship().getTiles(), cannon3, true);
-        firstPlayer.getController().getCannons().add(cannon3);
+        firstPlayer.getSpaceship().getCannons().add(cannon3);
         firstPlayer.getSpaceship().getTiles()[3][2].addComponent(firstPlayer.getSpaceship().getTiles(), batteryUnit, true);
         cabin1.addCrew(new Crew(CrewType.HUMAN),0);
         cabin1.addCrew(new Crew(CrewType.HUMAN),1);
@@ -153,14 +153,14 @@ class SlaversCardTest {
         batteryUnit.addBattery(new Battery(), 1);
         batteryUnit.addBattery(new Battery(), 2);
 
-        int totalCrew = firstPlayer.getController().getCabins().stream()
+        int totalCrew = firstPlayer.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
 
-        double totalFirepower = firstPlayer.getController().getCannons().stream()
+        double totalFirepower = firstPlayer.getSpaceship().getCannons().stream()
                 .mapToDouble(c -> {
                     if (c.isAlwaysActive() ||
                             c.getRequiredCharge() == 0 ||
-                            firstPlayer.getController().getCannons().stream().anyMatch((c2) -> c.getRow().equals(c2.getRow()) && c.getColumn().equals(c2.getColumn()))) {
+                            firstPlayer.getSpaceship().getCannons().stream().anyMatch((c2) -> c.getRow().equals(c2.getRow()) && c.getColumn().equals(c2.getColumn()))) {
                         c.setActive(true);
                         float fp = c.getFirepower();
                         c.setActive(false);
@@ -205,10 +205,10 @@ class SlaversCardTest {
                                 3,2, 2
                         )
                 }));
-        totalCrew = firstPlayer.getController().getCabins().stream()
+        totalCrew = firstPlayer.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
         int finalCredits = firstPlayer.getCredits();
-        int finalBatteries = firstPlayer.getController().getBatteryUnits().stream()
+        int finalBatteries = firstPlayer.getSpaceship().getBatteryUnits().stream()
                 .mapToInt(b -> b.getBatteries().size()).sum();
         System.out.println("Total Crew: " + totalCrew);
         System.out.println("Final Credits: " + finalCredits);

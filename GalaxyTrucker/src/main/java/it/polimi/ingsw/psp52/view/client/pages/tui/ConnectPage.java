@@ -6,8 +6,6 @@ import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.client.network.ClientView;
 import it.polimi.ingsw.psp52.view.client.network.ClientViewRmi;
 import it.polimi.ingsw.psp52.view.client.network.ClientViewSocket;
-import it.polimi.ingsw.psp52.view.messages.Message;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,7 +16,7 @@ public class ConnectPage extends TUIPage {
     }
 
     @Override
-    public void renderSpecific(Map<String, Object> params) {
+    public void loadWithParams(Map<String, Object> params) {
         if (params != null && params.containsKey("disconnected")) {
             ConsoleUtils.printToAndRestore("""
                 GALAXY TRUCKER

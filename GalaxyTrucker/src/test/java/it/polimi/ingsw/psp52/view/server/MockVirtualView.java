@@ -10,6 +10,11 @@ public class MockVirtualView extends VirtualView {
     private final List<Message<?>> receivedMessages = new ArrayList<>();
 
     @Override
+    public long getLastPingTime() {
+        return System.currentTimeMillis();
+    }
+
+    @Override
     public boolean sendMessage(Message<?> message) {
         receivedMessages.add(message);
         return true;

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.psp52.controller.server;
 
-import it.polimi.ingsw.psp52.controller.MessageDispatcher;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.*;

@@ -170,7 +170,7 @@ class OpenSpaceCardTest {
         assertTrue(playerWithBattery.getPosition() > posIniziale1, "Player con batterie deve muoversi.");
         assertFalse(playerWithBattery.hasAbandoned(), "Player con batterie non deve abbandonare.");
 
-        assertEquals(2, playerNoBattery.getPosition(), "Player senza batterie deve rimanere fermo, perché va a meno uno quando finisce il 'turno'.");
+        assertEquals(-1, playerNoBattery.getPosition(), "Player senza batterie va a meno uno quando finisce il 'turno'.");
         assertTrue(playerNoBattery.hasAbandoned(), "Player senza batterie deve abbandonare.");
     }
 }

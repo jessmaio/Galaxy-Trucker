@@ -819,49 +819,49 @@ public class CardDiscoveredPage extends TUIPage {
     }
 
     private void renderSpaceshipChoices(Object argument) {
-        Spaceship spaceship = null;
         synchronized (gameLock) {
+            Spaceship spaceship = null;
             Player player = this.player;
             if (player != null && player.getSpaceship() != null) {
                 spaceship = player.getSpaceshipPieces().get(spaceshipPieceIndex);
             }
-        }
-        if (spaceship != null) {
-            int baseRow = (ConsoleUtils.getHeight() - 5 - spaceship.getTiles().length * 3) / 2;
-            int baseCol = (ConsoleUtils.getWidth() - spaceship.getTiles()[0].length * 5 - 2) / 2;
-            int printedIndex = spaceshipPieceIndex + 1;
-            ConsoleUtils.printToAndRestore(
-                    "Spaceship " + printedIndex,
-                    baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - ("Spaceship " + printedIndex).length()) / 2
-            );
-            SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(spaceship);
-            spaceshipDrawer.draw(baseRow, baseCol);
+            if (spaceship != null) {
+                int baseRow = (ConsoleUtils.getHeight() - 5 - spaceship.getTiles().length * 3) / 2;
+                int baseCol = (ConsoleUtils.getWidth() - spaceship.getTiles()[0].length * 5 - 2) / 2;
+                int printedIndex = spaceshipPieceIndex + 1;
+                ConsoleUtils.printToAndRestore(
+                        "Spaceship " + printedIndex,
+                        baseRow > 3 ? 2 : 1,
+                        (ConsoleUtils.getWidth() - ("Spaceship " + printedIndex).length()) / 2
+                );
+                SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(spaceship);
+                spaceshipDrawer.draw(baseRow, baseCol);
+            }
         }
     }
 
     private void renderPlayers(Object argument) {
-        PlayerColor playerColor = (PlayerColor) argument;
-        Player player;
         synchronized (gameLock) {
-            player = game.getPlayers().stream()
+            PlayerColor playerColor = (PlayerColor) argument;
+            Player player = game.getPlayers().stream()
                     .filter((p) -> !p.getUser().equals(ClientController.getInstance().getUser()) && p.getColor() == playerColor)
                     .findFirst()
                     .orElse(null);
-        }
-        if (player != null && player.getSpaceship() != null) {
-            int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
-            int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
-            ConsoleUtils.printToAndRestore(
-                    new ConsoleString(
-                            player.getUser().getDisplayUsername(32),
-                            ConsoleColor.valueOf(player.getColor().name())
-                    ),
-                    baseRow > 3 ? 2 : 1,
-                    (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
-            );
-            SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
-            spaceshipDrawer.draw(baseRow, baseCol);
+
+            if (player != null && player.getSpaceship() != null) {
+                int baseRow = (ConsoleUtils.getHeight() - 5 - player.getSpaceship().getTiles().length * 3) / 2;
+                int baseCol = (ConsoleUtils.getWidth() - player.getSpaceship().getTiles()[0].length * 5 - 2) / 2;
+                ConsoleUtils.printToAndRestore(
+                        new ConsoleString(
+                                player.getUser().getDisplayUsername(32),
+                                ConsoleColor.valueOf(player.getColor().name())
+                        ),
+                        baseRow > 3 ? 2 : 1,
+                        (ConsoleUtils.getWidth() - player.getUser().getDisplayUsername(32).length()) / 2
+                );
+                SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
+                spaceshipDrawer.draw(baseRow, baseCol);
+            }
         }
     }
 

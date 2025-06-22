@@ -43,7 +43,7 @@ class ClientPlayerControllerTest {
         Cabin cabin = new Cabin("cabinIcon", generateUniversalConnectors(), 2);
         tiles = player.getSpaceship().getTiles();
         tiles[2][3].addComponent(tiles, cabin, true);
-        controller.getCabins().add(cabin);
+        player.getSpaceship().getCabins().add(cabin);
 
         Crew crew = new Crew(CrewType.HUMAN);
         player.addGrantedResource(crew);
