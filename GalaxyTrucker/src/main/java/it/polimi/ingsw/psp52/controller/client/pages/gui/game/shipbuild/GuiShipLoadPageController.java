@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.Resource;
@@ -20,7 +21,6 @@ import javafx.scene.layout.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Stack;
 
 public class GuiShipLoadPageController extends GuiGamePageController {
     private final GuiShipLoadPage shipLoad = new GuiShipLoadPage();

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;

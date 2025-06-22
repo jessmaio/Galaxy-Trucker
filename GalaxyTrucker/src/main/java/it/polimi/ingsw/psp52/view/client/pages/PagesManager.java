@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.view.client.pages.tui.game.*;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -81,6 +82,7 @@ public class PagesManager {
                     guiPageController.updateBackgroundForScene(pageName);
                     if (scene == null) {
                         scene = new Scene(newPage);
+                        Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
                         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
                     }
                     scene.setRoot(newPage);

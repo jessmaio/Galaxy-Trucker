@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
+package it.polimi.ingsw.psp52.controller.client.pages.gui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;

@@ -24,4 +24,8 @@ module it.polimi.ingsw.psp52 {
     opens it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild to javafx.fxml;
     exports it.polimi.ingsw.psp52.view.client.gui.drawers;
     opens it.polimi.ingsw.psp52.view.client.gui.drawers to javafx.fxml;
+    exports it.polimi.ingsw.psp52.controller.client.pages.gui.game;
+    opens it.polimi.ingsw.psp52.controller.client.pages.gui.game to javafx.fxml;
+    exports it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
+    opens it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover to javafx.fxml;
 }

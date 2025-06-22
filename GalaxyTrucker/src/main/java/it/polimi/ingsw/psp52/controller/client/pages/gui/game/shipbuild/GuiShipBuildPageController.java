@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
