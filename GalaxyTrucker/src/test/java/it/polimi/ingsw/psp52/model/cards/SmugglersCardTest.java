@@ -139,6 +139,7 @@ class SmugglersCardTest {
 
         // Avvia la carta
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         smugglersCard.discover(game);
 
         // --- Simulazione turni ---

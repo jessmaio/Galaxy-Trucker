@@ -93,6 +93,7 @@ class AbandonedShipCardTest {
 
        // ---Avvia la carta---
        game.getController().nextGamePhase();
+       game.getController().nextGamePhase();
        abandonedShipCard.discover(game);
 
        String ack = abandonedShipCard.getCardActionBaseName();
@@ -157,6 +158,7 @@ class AbandonedShipCardTest {
 
         // ---Avvia la carta---
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         abandonedShipCard.discover(game);
 
         String ack = abandonedShipCard.getCardActionBaseName();
@@ -211,5 +213,23 @@ class AbandonedShipCardTest {
             }
         }
         return tiles;
+    }
+
+    @Test
+    void testGetFlightDays() {
+        AbandonedShipCard card = new AbandonedShipCard("icon.png", GameLevel.ONE, 3, 5, 2);
+        assertEquals(3, card.getFlightDays());
+    }
+
+    @Test
+    void testGetCredits() {
+        AbandonedShipCard card = new AbandonedShipCard("icon.png", GameLevel.ONE, 3, 5, 2);
+        assertEquals(5, card.getCredits());
+    }
+
+    @Test
+    void testGetCrewLost() {
+        AbandonedShipCard card = new AbandonedShipCard("icon.png", GameLevel.ONE, 3, 5, 2);
+        assertEquals(2, card.getCrewLost());
     }
 }

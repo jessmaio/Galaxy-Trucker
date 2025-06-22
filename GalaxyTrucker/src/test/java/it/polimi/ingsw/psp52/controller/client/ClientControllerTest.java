@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -90,6 +91,11 @@ class ClientControllerTest {
         @Override
         public void forwardMessage(Message<?> message) {
             this.lastReceivedMessage = message;
+        }
+
+        @Override
+        public void loadWithParams(Map<String, Object> params) {
+            // No-op for testing
         }
     }
 }

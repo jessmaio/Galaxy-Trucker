@@ -113,6 +113,7 @@ class PlanetsCardTest {
 
         // Avvio carta
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         planetsCard.discover(game);
 
         

@@ -138,6 +138,7 @@ class AbandonedStationCardTest {
 
         // Avvio carta
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         abandonedStationCard.discover(game);
 
         // Player1 rifiuta
@@ -147,6 +148,9 @@ class AbandonedStationCardTest {
         // Player2 accetta ma non ha abbastanza crew ( fallisce)
         player2.getUser().getVirtualView().setUser(player2.getUser());
         player2.getUser().getVirtualView().handleMessage(new Message<>("card/abandoned-station/take", true));
+
+        //error
+        player2.getUser().getVirtualView().handleMessage(new Message<>("card/abandoned-station/take", false));
 
         // Player3 accetta
         player3.getUser().getVirtualView().setUser(player3.getUser());
