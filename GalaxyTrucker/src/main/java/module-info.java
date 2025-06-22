@@ -13,7 +13,7 @@ module it.polimi.ingsw.psp52 {
     exports it.polimi.ingsw.psp52.model.cards to java.rmi;
     exports it.polimi.ingsw.psp52.model.components to java.rmi;
     exports it.polimi.ingsw.psp52.model.resources to java.rmi;
-    exports it.polimi.ingsw.psp52.controller to java.rmi;
+    exports it.polimi.ingsw.psp52.controller.server to java.rmi;
     exports it.polimi.ingsw.psp52.view.server to java.rmi;
     exports it.polimi.ingsw.psp52.view.client.network to java.rmi;
     exports it.polimi.ingsw.psp52.view.messages to java.rmi;

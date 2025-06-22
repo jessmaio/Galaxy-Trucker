@@ -15,14 +15,18 @@ public class RmiView extends VirtualView {
 
     @Override
     public boolean sendMessage(Message<?> message) {
-        try {
-            System.out.println("Sent message: " + message);
-            client.pullMessage(message);
-            return true;
-        } catch (RemoteException e) {
-            System.out.println("Exception while writing message: " + e);
-            return false;
+        if (isActive()) {
+            try {
+                System.out.println("Sent message: " + message);
+                client.pullMessage(message);
+                return true;
+            }
+            catch (RemoteException e) {
+                System.out.println("Exception while writing message: " + e);
+                return false;
+            }
         }
+        return false;
     }
 
     @Override

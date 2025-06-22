@@ -163,25 +163,25 @@ public class IncomingFire implements Serializable {
     }
 
     private boolean hasShieldActive(Player player) {
-        return player.getController().getShields().stream().anyMatch((s) -> s.isShielded(direction));
+        return player.getSpaceship().getShields().stream().anyMatch((s) -> s.isShielded(direction));
     }
 
     private boolean hasCannonActive(Player player, GameLevel gameLevel) {
         return switch (gameLevel) {
             case FIRST_FLIGHT, ONE -> direction == Direction.UP &&
-                    player.getController().getCannons().stream().anyMatch((c) ->
+                    player.getSpaceship().getCannons().stream().anyMatch((c) ->
                             c.isActive() &&
                                     c.getOrientation() == direction &&
                                     c.getColumn() == file - player.getSpaceship().getStartingCol()
                     );
             case TWO ->
                     switch (direction) {
-                        case UP -> player.getController().getCannons().stream().anyMatch((c) ->
+                        case UP -> player.getSpaceship().getCannons().stream().anyMatch((c) ->
                                 c.isActive() &&
                                         c.getOrientation() == direction &&
                                         c.getColumn() == file - player.getSpaceship().getStartingCol()
                         );
-                        case LEFT, RIGHT -> player.getController().getCannons().stream().anyMatch((c) ->
+                        case LEFT, RIGHT -> player.getSpaceship().getCannons().stream().anyMatch((c) ->
                                 c.isActive() &&
                                         c.getOrientation() == direction &&
                                         c.getRow() >= file - player.getSpaceship().getStartingRow() - 1 &&

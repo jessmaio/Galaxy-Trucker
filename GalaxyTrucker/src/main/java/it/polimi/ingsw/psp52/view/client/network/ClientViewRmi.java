@@ -54,7 +54,18 @@ public class ClientViewRmi extends ClientView implements ClientRemoteView {
     }
 
     @Override
+    public void sendPingMessage() throws Exception {
+        ping();
+    }
+
+    @Override
+    public void ping() throws RemoteException {
+        server.ping(clientStub);
+    }
+
+    @Override
     public void close() {
+        super.close();
         clientStub = null;
         server = null;
     }

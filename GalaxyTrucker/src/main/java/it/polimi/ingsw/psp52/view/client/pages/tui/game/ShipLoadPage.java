@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
+import it.polimi.ingsw.psp52.controller.strategies.ResourceTransactionsStrategy;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
@@ -56,6 +57,7 @@ public class ShipLoadPage extends TUIPage {
         commands.add(new Command("load", "Loads the resource to the component", this::loadResource));
         commands.add(new Command("unload", "Unloads the resource from the component", this::unloadResource));
         commands.add(new Command("move", "Moves the resource from one component to another", this::moveResource));
+        commands.add(new Command("autoload", "Loads and unloads the resources automatically", this::autoloadResources));
         commands.add(new Command("commit", "Commits all the resource transactions", this::commitTransactions));
 
         commands.add(new Command("switch", "Switches to the specified page", this::switchPage));
@@ -249,7 +251,7 @@ public class ShipLoadPage extends TUIPage {
                 row = Integer.parseInt(selectedTargetRow) - player.getSpaceship().getStartingRow();
                 col = Integer.parseInt(selectedTargetCol) - player.getSpaceship().getStartingCol();
                 slot = Integer.parseInt(selectedTargetSlot) - 1;
-                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size() - 1, row, col, slot));
+                newTransactions.add(new ResourceTransaction(to, from, player.getGrantedResources().size(), row, col, slot));
             }
         }
         catch (NumberFormatException e) {
@@ -263,6 +265,19 @@ public class ShipLoadPage extends TUIPage {
             }
             else {
                 printCommandResult("Transaction failed");
+            }
+        }
+    }
+
+    private void autoloadResources(String[] args) {
+        synchronized (gameLock) {
+            List<ResourceTransaction> newTransactions = Arrays.stream((new ResourceTransactionsStrategy()).getDefault(player)).toList();
+            if (player.getController().storeResources(newTransactions)) {
+                transactions.addAll(newTransactions);
+                updateGameStatus(game, true);
+            }
+            else {
+                printCommandResult("Transactions failed");
             }
         }
     }
@@ -348,11 +363,11 @@ public class ShipLoadPage extends TUIPage {
     private void renderHelp(Object argument) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }

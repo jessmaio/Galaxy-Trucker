@@ -57,11 +57,11 @@ public class BeforeStartPage extends TUIPage {
     protected void help(String[] args) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -78,7 +78,7 @@ public class BeforeStartPage extends TUIPage {
         ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
     }
 
-    private void updateGameStatus(Game game) {
+    private synchronized void updateGameStatus(Game game) {
         if (game.getSerial() <= currentGameSerial) {
             return;
         }
@@ -88,21 +88,18 @@ public class BeforeStartPage extends TUIPage {
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
             return;
         }
-        currentGameSerial = game.getSerial();
-        ConsoleUtils.printToAndRestore(game.getGameName(), 1, 1);
-        ConsoleUtils.printToAndRestore(String.format("ID: %08d", game.getGameId()), 3, 1);
-        ConsoleUtils.printToAndRestore(String.format("Level: %s", game.getLevel().name().toLowerCase()), 5, 1);
-        ConsoleUtils.printToAndRestore("Players", 7, 1);
-        int baseIndex = 8;
 
         ConsoleUtils.saveCursorPosition();
         ConsoleUtils.saveColor();
-        for (int i = baseIndex; i < ConsoleUtils.getHeight() - 2; i++) {
-            ConsoleUtils.moveCursorTo(i, 1);
-            ConsoleUtils.clearLine();
-        }
-        ConsoleUtils.restoreCursorPosition();
-        ConsoleUtils.restoreColor();
+        ConsoleUtils.moveCursorTo(ConsoleUtils.getHeight() - 2, ConsoleUtils.getWidth());
+        ConsoleUtils.clearScreen(1);
+
+        currentGameSerial = game.getSerial();
+        ConsoleUtils.printTo(game.getGameName(), 1, 1);
+        ConsoleUtils.printTo(String.format("ID: %08d", game.getGameId()), 3, 1);
+        ConsoleUtils.printTo(String.format("Level: %s", game.getLevel().name().toLowerCase()), 5, 1);
+        ConsoleUtils.printTo("Players", 7, 1);
+        int baseIndex = 8;
         
         for (int i = 0; i < game.getPlayers().size(); i++) {
             Player player = game.getPlayers().get(i);
@@ -110,7 +107,10 @@ public class BeforeStartPage extends TUIPage {
             if (!game.getActivePlayers().contains(player)) {
                 printColor = ConsoleColor.GREY;
             }
-            ConsoleUtils.printToAndRestore(new ConsoleString(player.getUser().getDisplayUsername(32), printColor), baseIndex + i, 0);
+            ConsoleUtils.printTo(new ConsoleString(player.getUser().getDisplayUsername(32), printColor), baseIndex + i, 0);
         }
+
+        ConsoleUtils.restoreCursorPosition();
+        ConsoleUtils.restoreColor();
     }
 }

@@ -171,9 +171,9 @@ class CombatZoneCardTest {
         Player p2 = game.getActivePlayers().get(1);
 
         /* Makes sure the engine are active ?
-        double totalEnginePower = p1.getController().getEngines().stream()
+        double totalEnginePower = p1.getSpaceship().getEngines().stream()
                 .mapToDouble(e -> {
-                    for (Engine engine : p1.getController().getEngines()) {
+                    for (Engine engine : p1.getSpaceship().getEngines()) {
                         e.setActive(true);
                         float fp = e.getEnginePower();
                         e.setActive(false);
@@ -182,9 +182,9 @@ class CombatZoneCardTest {
                     return 0;
                 }).sum();
          */
-        int startCrew1 = p1.getController().getCabins().stream()
+        int startCrew1 = p1.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
-        int startBatteries2 = p2.getController().getBatteryUnits().stream()
+        int startBatteries2 = p2.getSpaceship().getBatteryUnits().stream()
                 .mapToInt(bu -> bu.getBatteries().size()).sum();
 
         System.out.println("Initial crew p1: " + startCrew1);
@@ -228,9 +228,9 @@ class CombatZoneCardTest {
                         )
                 }));
 
-        int finalCrew1 = p1.getController().getCabins().stream()
+        int finalCrew1 = p1.getSpaceship().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
-        int finalBatteries2 = p2.getController().getBatteryUnits().stream()
+        int finalBatteries2 = p2.getSpaceship().getBatteryUnits().stream()
                 .mapToInt(bu -> bu.getBatteries().size()).sum();
 
         System.out.println("Final crew p1: " + finalCrew1);
@@ -397,11 +397,11 @@ class CombatZoneCardTest {
         p1.getSpaceship().getTiles()[2][2].addComponent(p1.getSpaceship().getTiles(), c0, true);
         c0.addCrew(new Crew(CrewType.HUMAN), 0);
         c0.addCrew(new Crew(CrewType.HUMAN), 1);
-        p1.getController().getCabins().add(c0);
+        p1.getSpaceship().getCabins().add(c0);
         // Player 2 ship
         p2.getSpaceship().getTiles()[2][2].addComponent(p2.getSpaceship().getTiles(), c1, true);
         c1.addCrew(new Crew(CrewType.HUMAN), 0);
-        p2.getController().getCabins().add(c1);
+        p2.getSpaceship().getCabins().add(c1);
 
 * // ---Spaceships creation---
         Engine engine0 = new Engine("engineIcon", connectors, 1, 0);

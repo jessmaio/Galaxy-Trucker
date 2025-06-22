@@ -79,8 +79,8 @@ class AbandonedShipCardTest {
        cabin1.addCrew(new Crew(CrewType.HUMAN),0);
        cabin1.addCrew(new Crew(CrewType.HUMAN),1);
        firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
-       firstPlayer.getController().getCabins().add(cabin1);
-       int totalCrew = firstPlayer.getController().getCabins().stream()
+       firstPlayer.getSpaceship().getCabins().add(cabin1);
+       int totalCrew = firstPlayer.getSpaceship().getCabins().stream()
                .mapToInt(cabin -> cabin.getCrew().size())
                .sum();
        int initialCrew = cabin1.getCrew().size();
@@ -118,7 +118,7 @@ class AbandonedShipCardTest {
        int finalCrew = cabin1.getCrew().size();
        int finalCredits = firstPlayer.getCredits();
        int finalPosition = firstPlayer.getPosition();
-       totalCrew = firstPlayer.getController().getCabins().stream()
+       totalCrew = firstPlayer.getSpaceship().getCabins().stream()
                .mapToInt(cabin -> cabin.getCrew().size())
                .sum();
        System.out.println("Crew in cabin1: " + finalCrew);
@@ -143,8 +143,8 @@ class AbandonedShipCardTest {
         cabin1.addCrew(new Crew(CrewType.HUMAN),0);
         cabin1.addCrew(new Crew(CrewType.HUMAN),1);
         secondPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
-        secondPlayer.getController().getCabins().add(cabin1);
-        int totalCrew = secondPlayer.getController().getCabins().stream()
+        secondPlayer.getSpaceship().getCabins().add(cabin1);
+        int totalCrew = secondPlayer.getSpaceship().getCabins().stream()
                 .mapToInt(cabin -> cabin.getCrew().size())
                 .sum();
         int initialCrew = cabin1.getCrew().size();
@@ -183,7 +183,7 @@ class AbandonedShipCardTest {
         int finalCrew = cabin1.getCrew().size();
         int finalCredits = secondPlayer.getCredits();
         int finalPosition = secondPlayer.getPosition();
-        totalCrew = secondPlayer.getController().getCabins().stream()
+        totalCrew = secondPlayer.getSpaceship().getCabins().stream()
                 .mapToInt(cabin -> cabin.getCrew().size())
                 .sum();
         System.out.println("Crew in cabin1: " + finalCrew);

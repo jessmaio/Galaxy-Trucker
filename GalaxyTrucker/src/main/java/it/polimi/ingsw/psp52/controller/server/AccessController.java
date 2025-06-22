@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.controller.server;
 
-import it.polimi.ingsw.psp52.controller.MessageDispatcher;
+import it.polimi.ingsw.psp52.Server;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.HashUtil;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -9,9 +9,11 @@ import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.io.*;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class AccessController {
 
@@ -21,6 +23,8 @@ public class AccessController {
 
     private final MessageDispatcher accessDispatcher = new MessageDispatcher();
 
+    private final int syncTime = 2;
+
     private AccessController() {
         accessDispatcher.registerHandler("users/login", this::login, UserCredentials.class, User.class);
         accessDispatcher.registerHandler("users/signup", this::signup, UserCredentials.class, User.class);
@@ -29,11 +33,12 @@ public class AccessController {
             readUsersFromFile();
         }
         catch (IOException e) {
-            // Do nothing
+            System.out.println("Error reading users from file: " + e.getMessage());
         }
 
-        // Thread to sync users
-        new Thread(this::syncUsers).start();
+        // Sync users
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+        scheduler.scheduleAtFixedRate(this::syncUsers, 0, syncTime, TimeUnit.MINUTES);
     }
 
     public static AccessController getInstance() {
@@ -50,8 +55,9 @@ public class AccessController {
                 User user = users.stream()
                         .filter((u) -> u.getUsername().equals(credentials.username()) &&
                                 u.getPassword().equals(HashUtil.getHash(credentials.password()))).findFirst().orElse(null);
-                if (user != null && user.getVirtualView() == null) {
-                    virtualView.setUser(user);
+                if (user != null &&
+                        (user.getVirtualView() == null || System.currentTimeMillis() - user.getVirtualView().getLastPingTime() > Server.getTimeout())) {
+                    user.setVirtualView(virtualView);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
                     return new Message<>(ServerMessageType.USER, user);
@@ -76,7 +82,7 @@ public class AccessController {
                     User user = new User(credentials);
                     users.add(user);
                     appendUserToFile(user);
-                    virtualView.setUser(user);
+                    user.setVirtualView(virtualView);
                     virtualView.getDispatcher().clearAll();
                     virtualView.getDispatcher().registerAllHandlers(HomeController.getInstance().getDispatcher());
                     return new Message<>(ServerMessageType.USER, user);
@@ -95,23 +101,13 @@ public class AccessController {
      * Syncs users to save file every 2 minutes
      */
     private void syncUsers() {
-        // TODO: maybe exit condition
-        try {
-            while (true) {
-                Thread.sleep(Duration.ofMinutes(2));
-                synchronized (users) {
-                    try {
-                        writeUsersToFile();
-                    }
-                    catch (IOException e) {
-                        // TODO: error handling
-                        return;
-                    }
-                }
+        synchronized (users) {
+            try {
+                writeUsersToFile();
             }
-        }
-        catch (InterruptedException e) {
-            // Do nothing
+            catch (IOException e) {
+                System.out.println("Error writing users to file: " + e.getMessage());
+            }
         }
     }
 

@@ -321,16 +321,17 @@ public class ShipBuildPage extends TUIPage {
         String selectedRow = args[0];
         String selectedCol = args[1];
         ComponentChoice position;
+        Player player;
+        synchronized (gameLock) {
+            player = this.player;
+        }
         try {
-            int row = Integer.parseInt(selectedRow);
-            int col = Integer.parseInt(selectedCol);
+            int row = Integer.parseInt(selectedRow) - player.getSpaceship().getStartingRow();
+            int col = Integer.parseInt(selectedCol) - player.getSpaceship().getStartingCol();
             position = new ComponentChoice(row, col);
         }
         catch (NumberFormatException e) {
-            Player player;
-            synchronized (gameLock) {
-                player = this.player;
-            }
+
             if (player != null && player.getSpaceship() != null) {
                 Spaceship spaceship = player.getSpaceship();
                 printCommandResult("Row must be a number between " +
@@ -451,11 +452,11 @@ public class ShipBuildPage extends TUIPage {
     private void renderHelp(Object argument) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -667,8 +668,8 @@ public class ShipBuildPage extends TUIPage {
 
     private void startHourglass(int duration) {
         timer = new Timer();
-        int delay = duration / 60;
-        hourglassTime = 60;
+        int delay = 1;
+        hourglassTime = duration;
         updateHourglass();
         timer.scheduleAtFixedRate(new TimerTask() {
             public void run() {

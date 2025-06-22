@@ -2,6 +2,8 @@ package it.polimi.ingsw.psp52.view.client.pages.tui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.*;
+import it.polimi.ingsw.psp52.model.components.Cannon;
+import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
@@ -12,6 +14,7 @@ import it.polimi.ingsw.psp52.view.client.commands.Command;
 import it.polimi.ingsw.psp52.view.client.pages.tui.TUIPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -77,6 +80,17 @@ public class AdventureIdlePage extends TUIPage {
             try {
                 Game game = (Game) message.getBody();
                 updateGameStatus(game);
+            }
+            catch (ClassCastException e) {
+                // Do nothing
+            }
+        }
+        else if (message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
+            try {
+                GameResults[] results = (GameResults[]) message.getBody();
+                Map<String, Object> params = new HashMap<>();
+                params.put("game_results", results);
+                ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
             }
             catch (ClassCastException e) {
                 // Do nothing
@@ -219,11 +233,11 @@ public class AdventureIdlePage extends TUIPage {
     private void renderHelp(Object argument) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -242,12 +256,14 @@ public class AdventureIdlePage extends TUIPage {
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
                 DeckDrawer deckDrawer = new DeckDrawer(game.getPiles().getFirst());
                 deckDrawer.draw(baseRow, baseCol);
-                baseRow = 5;
+                baseRow = 3;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
                 boardDrawer.draw(baseRow, baseCol);
-                baseRow += (dimensions[0] + 5);
+                baseRow += (dimensions[0] + 3);
                 ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
+                baseRow += 3;
+                renderSpaceshipsStats(baseRow, baseCol);
             }
         }
     }
@@ -275,6 +291,28 @@ public class AdventureIdlePage extends TUIPage {
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
             spaceshipDrawer.draw(baseRow, baseCol);
         }
+    }
+
+    private void renderSpaceshipsStats(int baseRow, int baseCol) {
+        ConsoleUtils.saveCursorPosition();
+        ConsoleUtils.saveColor();
+        ConsoleUtils.printTo("Spaceship stats", baseRow++, baseCol);
+        ConsoleUtils.printTo(new ConsoleString("║", ConsoleColor.FUCHSIA), baseRow, baseCol + 2);
+        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY), baseRow, baseCol + 7);
+        baseRow++;
+        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.FUCHSIA), baseRow, baseCol + 2);
+        ConsoleUtils.printTo(new ConsoleString("▲", ConsoleColor.OLIVE), baseRow, baseCol + 7);
+        ConsoleUtils.printTo(new ConsoleString("◉", ConsoleColor.WHITE), baseRow, baseCol + 10);
+        baseRow++;
+        for (Player p : game.getActivePlayers()) {
+            double firepower = p.getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
+            int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+            int crew = p.getSpaceship().getCabins().stream().mapToInt(c -> c.getCrew().size()).sum();
+            ConsoleUtils.printTo(new ConsoleString("■", ConsoleColor.valueOf(p.getColor().name())), baseRow, baseCol);
+            ConsoleUtils.printTo(String.format("%-5.1f%-3d%-3d", firepower, enginePower, crew), baseRow++, baseCol + 2);
+        }
+        ConsoleUtils.restoreCursorPosition();
+        ConsoleUtils.restoreColor();
     }
 }
 

@@ -70,7 +70,7 @@ public class CombatZoneCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         if (game.getActivePlayers().size() == 1) {
             return;
@@ -79,7 +79,7 @@ public class CombatZoneCard extends Card {
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         shotsFired = 0;
         cannonsToActivate.clear();
         enginesToActivate.clear();
@@ -98,7 +98,7 @@ public class CombatZoneCard extends Card {
         }
 
         if (getGame().getTurn().isEmpty()) {
-            // Non ci sono giocatori attivi → termino la carta
+            // Non ci sono giocatori attivi -> termino la carta
             getGame().getController().nextGamePhase();
             return;
         }
@@ -121,11 +121,11 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
-    private void crewCriterion() {
+    private synchronized void crewCriterion() {
         Player target = null;
         int min = Integer.MAX_VALUE;
         for (Player p : getGame().getActivePlayers()) {
-            int crewMembers = p.getController().getCabins().stream()
+            int crewMembers = p.getSpaceship().getCabins().stream()
                     .mapToInt(c -> c.getCrew().size()).sum();
             if (crewMembers < min) {
                 target = p;
@@ -134,7 +134,6 @@ public class CombatZoneCard extends Card {
             getGame().nextTurn();
         }
         if (target != null) {
-            getGame().getTurn().add(target);
             switch (getLevel()) {
                 case FIRST_FLIGHT, ONE -> {
                     removeFlightDays(getGame(), target);
@@ -146,11 +145,11 @@ public class CombatZoneCard extends Card {
         }
     }
 
-    private void enginePowerCriterion() {
+    private synchronized void enginePowerCriterion() {
         int min = Integer.MAX_VALUE;
         Player target = null;
         for (Player p : getGame().getActivePlayers()) {
-            int enginePower = p.getController().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+            int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
             if (enginePower > 0) {
                 Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
                 enginePower += brownAlien.count(p) * 2;
@@ -159,7 +158,7 @@ public class CombatZoneCard extends Card {
                 target = p;
                 min = enginePower;
             }
-            p.getController().getEngines().forEach((e) -> e.setActive(false));
+            p.getSpaceship().getEngines().forEach((e) -> e.setActive(false));
         }
         if (target != null) {
             getGame().getTurn().add(target);
@@ -167,11 +166,11 @@ public class CombatZoneCard extends Card {
         }
     }
 
-    private void firepowerCriterion() {
+    private synchronized void firepowerCriterion() {
         double min = Float.MAX_VALUE;
         Player target = null;
         for (Player p : getGame().getActivePlayers()) {
-            double firepower = p.getController().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
+            double firepower = p.getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
             if (firepower > 0) {
                 Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
                 firepower += purpleAlien.count(p) * 2;
@@ -180,7 +179,7 @@ public class CombatZoneCard extends Card {
                 target = p;
                 min = firepower;
             }
-            p.getController().getCannons().forEach((c) -> c.setActive(false));
+            p.getSpaceship().getCannons().forEach((c) -> c.setActive(false));
         }
         if (target != null) {
             getGame().getTurn().add(target);
@@ -195,8 +194,8 @@ public class CombatZoneCard extends Card {
         }
     }
 
-    private void startEngineActivation() {
-        for (Player p : getGame().getActivePlayers()) {
+    private synchronized void startEngineActivation() {
+        for (Player p : getGame().getPlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
         if (getGame().getTurn().isEmpty()){
@@ -206,11 +205,14 @@ public class CombatZoneCard extends Card {
         Player current = getGame().getTurn().getFirst();
         current.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(current, "activate-components", this::activateEngines, ComponentChoice[].class, Void.class);
+        if (current.getUser().getVirtualView().isInactive()) {
+            actionAutoplay(current);
+        }
         getGame().updateSerial();
     }
 
-    private void startCannonActivation() {
-        for (Player p : getGame().getActivePlayers()) {
+    private synchronized void startCannonActivation() {
+        for (Player p : getGame().getPlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
         if (getGame().getTurn().isEmpty()){
@@ -220,14 +222,17 @@ public class CombatZoneCard extends Card {
         Player current = getGame().getTurn().getFirst();
         current.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(current, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        if (current.getUser().getVirtualView().isInactive()) {
+            actionAutoplay(current);
+        }
         getGame().updateSerial();
     }
 
-    private void removeFlightDays(Game game, Player p) {
+    private synchronized void removeFlightDays(Game game, Player p) {
         game.changePosition(p, -flightDays);
     }
 
-    private void removeResource(Player p) {
+    private synchronized void removeResource(Player p) {
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Resource removedResource = null;
         switch (getLevel()) {
@@ -236,17 +241,20 @@ public class CombatZoneCard extends Card {
         }
         if (removedResource != null) {
             removedResource.revoke(p, resourceLost);
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.LOADING);
+            p.setPlayerPhase(PlayerPhase.LOADING);
             registerAction(p,
                     "resources-transaction",
                     this::resourcesTransactionRevoked,
                     ResourceTransaction[].class,
                     Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
         }
     }
 
-    private Message<Void> resourcesTransactionRevoked(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransactionRevoked(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -263,7 +271,7 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
+    private synchronized Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         cannonsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
@@ -302,11 +310,14 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -314,7 +325,7 @@ public class CombatZoneCard extends Card {
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
             return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
-        p.getController().getCannons().forEach(c -> {
+        p.getSpaceship().getCannons().forEach(c -> {
             if (c.isAlwaysActive() ||
                     cannonsToActivate.stream().anyMatch((c2) -> c.getRow().equals(c2.getRow()) && c.getColumn().equals(c2.getColumn()))) {
                 c.setActive(true);
@@ -327,7 +338,7 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
+    private synchronized Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (enginesChosen == null) {
@@ -366,11 +377,14 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionEngines,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransactionEngines(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransactionEngines(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -378,7 +392,7 @@ public class CombatZoneCard extends Card {
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
             return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
-        p.getController().getEngines().forEach(e -> {
+        p.getSpaceship().getEngines().forEach(e -> {
             if (e.isAlwaysActive() ||
                     enginesToActivate.stream().anyMatch((e2) -> e.getRow().equals(e2.getRow()) && e.getColumn().equals(e2.getColumn()))) {
                 e.setActive(true);
@@ -391,34 +405,38 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private void fireShots(Player p) {
+    private synchronized void fireShots(Player p) {
         shotsFired = 0;
         p.setPlayerPhase(PlayerPhase.THROWING);
         getGame().clearDiceValues();
         registerAction(p, "throw-dice", this::throwDice, Void.class, Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
     }
 
-    private Message<Void> throwDice(VirtualView virtualView, Object body) {
-        Player p = getGame().getTurn().getFirst();
+    private synchronized Message<Void> throwDice(VirtualView virtualView, Object body) {
+        Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         getGame().getController().throwDice();
         incomingFire.get(shotsFired).setFile(Arrays.stream(getGame().getDiceValues()).mapToInt((d) -> d).sum());
-        if (!getGame().getTurn().isEmpty()) {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.ACTIVATING);
-            registerAction(getGame().getTurn().getFirst(),
-                    "activate-components",
-                    this::activateShields,
-                    ComponentChoice[].class,
-                    Void.class);
+        p.setPlayerPhase(PlayerPhase.ACTIVATING);
+        registerAction(p,
+                "activate-components",
+                this::activateShields,
+                ComponentChoice[].class,
+                Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
         }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
+    private synchronized Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
         shieldsToActivate.clear();
-        Player p = getGame().getTurn().getFirst();
+        Player p = virtualView.getUser().getPlayer();
         if (shieldsChosen == null) {
             shieldsChosen = new ComponentChoice[0];
         }
@@ -455,12 +473,15 @@ public class CombatZoneCard extends Card {
                 this::resourcesTransactionShields,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
-        Player p = getGame().getTurn().getFirst();
+    private synchronized Message<Void> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+        Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
         }
@@ -470,14 +491,14 @@ public class CombatZoneCard extends Card {
         if (shotsFired < 0 || shotsFired >= incomingFire.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getShields().forEach(s -> {
+        p.getSpaceship().getShields().forEach(s -> {
             if (s.isAlwaysActive() ||
                     shieldsToActivate.stream().anyMatch((c) -> s.getRow().equals(c.getRow()) && s.getColumn().equals(c.getColumn()))) {
                 s.setActive(true);
             }
         });
         incomingFire.get(shotsFired).fire(p, getGame().getLevel());
-        for (Shield s : p.getController().getShields()) {
+        for (Shield s : p.getSpaceship().getShields()) {
             s.setActive(false);
         }
         shotsFired++;
@@ -492,14 +513,18 @@ public class CombatZoneCard extends Card {
                     this::chooseSpaceship,
                     Integer.class,
                     Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
         }
         else if (shotsFired < incomingFire.size()) {
-            if (!getGame().getTurn().isEmpty()) {
-                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                getGame().clearDiceValues();
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
-                getGame().updateSerial();
+            p.setPlayerPhase(PlayerPhase.THROWING);
+            getGame().clearDiceValues();
+            registerAction(p, "throw-dice", this::throwDice, Void.class, Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
             }
+            getGame().updateSerial();
         }
         else {
             getGame().nextTurn();
@@ -509,19 +534,20 @@ public class CombatZoneCard extends Card {
     }
 
     private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
-        Player player = virtualView.getUser().getPlayer();
-        List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
+        Player p = virtualView.getUser().getPlayer();
+        List<Spaceship> spaceshipPieces = p.getSpaceshipPieces();
         if (index == null || index < 0 || index >= spaceshipPieces.size()) {
             return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
         }
-        player.setSpaceship(spaceshipPieces.get(index));
+        p.setSpaceship(spaceshipPieces.get(index));
         if (shotsFired < incomingFire.size()) {
-            if (!getGame().getTurn().isEmpty()) {
-                getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
-                getGame().clearDiceValues();
-                registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
-                getGame().updateSerial();
+            p.setPlayerPhase(PlayerPhase.THROWING);
+            getGame().clearDiceValues();
+            registerAction(p, "throw-dice", this::throwDice, Void.class, Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
             }
+            getGame().updateSerial();
         }
         else {
             getGame().nextTurn();

@@ -13,7 +13,8 @@ public class Player implements Serializable {
     private final User user;
     private PlayerColor color;
 
-    private GamePhase gamePhase;
+    private boolean connected;
+
     private PlayerPhase playerPhase;
 
     private boolean finishedBuilding = false;
@@ -33,7 +34,8 @@ public class Player implements Serializable {
 
     public Player(User user) {
         this.user = user;
-        user.setPlayer(this);
+        this.user.setPlayer(this);
+        this.connected = true;
     }
 
     public User getUser() {
@@ -48,12 +50,12 @@ public class Player implements Serializable {
         this.color = color;
     }
 
-    public GamePhase getGamePhase() {
-        return this.gamePhase;
+    public boolean isConnected() {
+        return connected;
     }
 
-    public void setGamePhase(GamePhase gamePhase) {
-        this.gamePhase = gamePhase;
+    public void setConnected(boolean connected) {
+        this.connected = connected;
     }
 
     public PlayerPhase getPlayerPhase() {
@@ -61,11 +63,6 @@ public class Player implements Serializable {
     }
 
     public void setPlayerPhase(PlayerPhase playerPhase) {
-        this.playerPhase = playerPhase;
-    }
-
-    public void setPhase(GamePhase gamePhase, PlayerPhase playerPhase) {
-        this.gamePhase = gamePhase;
         this.playerPhase = playerPhase;
     }
 
@@ -160,6 +157,7 @@ public class Player implements Serializable {
         }
         for (int i = 0; i < reservedComponents.length; i++) {
             if (reservedComponents[i] == null) {
+                hand.reserve();
                 reservedComponents[i] = hand;
                 hand = null;
                 return true;

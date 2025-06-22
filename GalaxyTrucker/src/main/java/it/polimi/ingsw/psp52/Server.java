@@ -17,6 +17,8 @@ public class Server {
     private static final int defaultRMIPort = 1099;
     private static final int defaultSocketPort = 45000;
 
+    private static final int timeout = 5000;
+
     private boolean running;
     private final int rmiPort;
     private final int socketPort;
@@ -45,6 +47,10 @@ public class Server {
 
     public int getSocketPort() {
         return socketPort;
+    }
+
+    public static int getTimeout() {
+        return timeout;
     }
 
     private void shutdown() {

@@ -51,18 +51,22 @@ public class AbandonedStationCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
         if (!getGame().getTurn().isEmpty()) {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.CHOOSING);
-            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
+            Player p = getGame().getTurn().getFirst();
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p, "take", this::chooseToTake, Boolean.class, Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
         }
         else {
@@ -70,7 +74,7 @@ public class AbandonedStationCard extends Card {
         }
     }
 
-    private Message<Void> chooseToTake(VirtualView virtualView, Object body) {
+    private synchronized Message<Void> chooseToTake(VirtualView virtualView, Object body) {
         Boolean response;
         try {
             response = (Boolean) body;
@@ -89,12 +93,15 @@ public class AbandonedStationCard extends Card {
                 g.grant(p,1);
             }
             p.setPlayerPhase(PlayerPhase.LOADING);
-            registerAction(getGame().getTurn().getFirst(),
+            registerAction(p,
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class
             );
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
@@ -106,7 +113,7 @@ public class AbandonedStationCard extends Card {
         }
     }
 
-    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];

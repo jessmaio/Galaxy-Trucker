@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.controller;
+package it.polimi.ingsw.psp52.controller.server;
 
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
@@ -10,10 +10,7 @@ import java.util.function.BiFunction;
 
 public class MessageDispatcher {
 
-    private record TypedHandler<Req, Res>(BiFunction<VirtualView, Req, Message<Res>> handler,
-                                          Class<Req> requestType,
-                                          Class<Res> responseType) {
-    }
+
 
     private final Map<String, TypedHandler<?, ?>> handlers = new HashMap<>();
 
@@ -37,14 +34,14 @@ public class MessageDispatcher {
             throw new IllegalArgumentException("No handler registered for: " + message.getType());
         }
 
-        if (!untypedHandler.requestType.equals(expectedRequestType)) {
+        if (!untypedHandler.requestType().equals(expectedRequestType)) {
             throw new IllegalArgumentException("Expected request type: " + expectedRequestType.getName() +
-                    ", but handler expects: " + untypedHandler.requestType.getName());
+                    ", but handler expects: " + untypedHandler.requestType().getName());
         }
 
-        if (!untypedHandler.responseType.equals(expectedResponseType)) {
+        if (!untypedHandler.responseType().equals(expectedResponseType)) {
             throw new IllegalArgumentException("Expected response type: " + expectedResponseType.getName() +
-                    ", but handler returns: " + untypedHandler.responseType.getName());
+                    ", but handler returns: " + untypedHandler.responseType().getName());
         }
 
         Object body = message.getBody();
@@ -57,7 +54,7 @@ public class MessageDispatcher {
         @SuppressWarnings("unchecked")
         TypedHandler<Req, Res> handler = (TypedHandler<Req, Res>) untypedHandler;
 
-        return handler.handler.apply(view, expectedRequestType.cast(body));
+        return handler.handler().apply(view, expectedRequestType.cast(body));
     }
 
     // For receiving raw messages (e.g. from client) with no type knowledge
@@ -69,24 +66,24 @@ public class MessageDispatcher {
         }
 
         Object body = incoming.getBody();
-        if (body != null && !handler.requestType.isInstance(body)) {
+        if (body != null && !handler.requestType().isInstance(body)) {
             return new Message<>(ServerMessageType.ERROR, "Invalid request body type for this action", null);
         }
 
         @SuppressWarnings("unchecked")
         TypedHandler<Object, ?> typed = (TypedHandler<Object, ?>) handler;
 
-        return typed.handler.apply(view, body);
+        return typed.handler().apply(view, body);
     }
 
     public Class<?> getExpectedRequestType(String type) {
         TypedHandler<?, ?> h = handlers.get(type);
-        return h != null ? h.requestType : null;
+        return h != null ? h.requestType() : null;
     }
 
     public Class<?> getExpectedResponseType(String type) {
         TypedHandler<?, ?> h = handlers.get(type);
-        return h != null ? h.responseType : null;
+        return h != null ? h.responseType() : null;
     }
 
     public void clear(String prefix) {

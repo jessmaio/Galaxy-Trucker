@@ -274,9 +274,9 @@ public class Game implements Serializable {
 
     public boolean autoLoad() {
         boolean noPlayerIntervention = true;
-        for (Player player : activePlayers) {
+        for (Player player : players) {
             // Places batteries automatically: no choice involved
-            List<BatteryUnit> batteryUnits = player.getController().getBatteryUnits();
+            List<BatteryUnit> batteryUnits = player.getSpaceship().getBatteryUnits();
             for (BatteryUnit batteryUnit : batteryUnits) {
                 for (int i = 0; i < batteryUnit.getMaxCapacity(); i++) {
                     batteryUnit.addBattery(new Battery(), i);
@@ -284,7 +284,7 @@ public class Game implements Serializable {
             }
 
             // For crew, the cabins that can hold more than one crew type are filled manually
-            List<Cabin> cabins = player.getController().getCabins();
+            List<Cabin> cabins = player.getSpaceship().getCabins();
             EnumMap<CrewType, Integer> crewToPlace = new EnumMap<>(CrewType.class);
             for (CrewType crewType : CrewType.values()) {
                 crewToPlace.put(crewType, 0);
@@ -404,7 +404,7 @@ public class Game implements Serializable {
         // Computes min exposed connectors
         int minExposedConnectors = Integer.MAX_VALUE;
         for (Player activePlayer : activePlayers) {
-            int playerExposedConnectors = activePlayer.getController().countExposedConnectors();
+            int playerExposedConnectors = activePlayer.getSpaceship().countExposedConnectors();
             if (playerExposedConnectors < minExposedConnectors) {
                 minExposedConnectors = playerExposedConnectors;
             }
@@ -422,7 +422,7 @@ public class Game implements Serializable {
 
             // Sell goods
             int creditsForGoods = 0;
-            List<Good> spaceshipGoods = player.getController().getCargoHolds().stream()
+            List<Good> spaceshipGoods = player.getSpaceship().getCargoHolds().stream()
                     .flatMap(ch -> ch.getGoods().stream()).toList();
             for (Good good : spaceshipGoods) {
                 creditsForGoods += good.getGoodType().getValue() * board.getGoodsValueMultiplier();
@@ -438,7 +438,7 @@ public class Game implements Serializable {
             player.creditsTransaction(discardedComponentsPenalty);
 
             int bestShipAward = 0;
-            if (!player.hasAbandoned() && player.getController().countExposedConnectors() == minExposedConnectors) {
+            if (!player.hasAbandoned() && player.getSpaceship().countExposedConnectors() == minExposedConnectors) {
                 bestShipAward = board.getBestShipAwardPoints();
             }
             player.creditsTransaction(bestShipAward);

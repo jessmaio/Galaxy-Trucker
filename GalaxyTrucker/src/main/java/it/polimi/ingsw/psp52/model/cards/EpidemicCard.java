@@ -32,10 +32,10 @@ public class EpidemicCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         for (Player p : getGame().getActivePlayers()) {
-            List<Cabin> cabins = p.getController().getCabins();
+            List<Cabin> cabins = p.getSpaceship().getCabins();
             Set<Cabin> toRemove = new HashSet<>(); // cabin che devono perdere crew
 
             while (!cabins.isEmpty()) {
@@ -68,7 +68,12 @@ public class EpidemicCard extends Card {
         getGame().updateSerial();
     }
 
-    private Message<Void> continueGame(VirtualView virtualView, Void body) {
+    @Override
+    public void playerDisconnected(Player player) {
+        // Nothing needed in this case: prevents auto skipping
+    }
+
+    private synchronized Message<Void> continueGame(VirtualView virtualView, Void body) {
         getGame().getController().nextGamePhase();
         return new Message<>(ServerMessageType.ACK, null);
     }

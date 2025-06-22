@@ -54,12 +54,12 @@ public class PlanetsCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
@@ -67,13 +67,17 @@ public class PlanetsCard extends Card {
             getGame().getController().nextGamePhase();
         }
         else {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.LANDING);
-            registerAction(getGame().getTurn().getFirst(), "land", this::choosePlanet, Integer.class, Void.class);
+            Player p = getGame().getTurn().getFirst();
+            p.setPlayerPhase(PlayerPhase.LANDING);
+            registerAction(p, "land", this::choosePlanet, Integer.class, Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
         }
     }
 
-    private Message<Void> choosePlanet(VirtualView virtualView, Integer choice) {
+    private synchronized Message<Void> choosePlanet(VirtualView virtualView, Integer choice) {
         if (choice == null) {
             choice = -1;
         }
@@ -91,11 +95,14 @@ public class PlanetsCard extends Card {
                 goods.grant(p,1);
             }
             p.setPlayerPhase(PlayerPhase.LOADING);
-            registerAction(getGame().getTurn().getFirst(),
+            registerAction(p,
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
@@ -107,7 +114,7 @@ public class PlanetsCard extends Card {
         }
     }
 
-    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];

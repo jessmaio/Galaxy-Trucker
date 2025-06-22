@@ -10,6 +10,7 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import java.util.Arrays;
 
 public class AbandonedShipCard extends Card {
+
     private final int flightDays;
     private final int credits;
     private final int crewLost;
@@ -50,18 +51,22 @@ public class AbandonedShipCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
         }
         if (!getGame().getTurn().isEmpty()) {
-            getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.CHOOSING);
-            registerAction(getGame().getTurn().getFirst(), "take", this::chooseToTake, Boolean.class, Void.class);
+            Player p = getGame().getTurn().getFirst();
+            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            registerAction(p, "take", this::chooseToTake, Boolean.class, Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
         }
         else {
@@ -69,7 +74,7 @@ public class AbandonedShipCard extends Card {
         }
     }
 
-    private Message<Void> chooseToTake(VirtualView virtualView, Boolean response) {
+    private synchronized Message<Void> chooseToTake(VirtualView virtualView, Boolean response) {
         if (response == null) {
             response = false;
         }
@@ -82,12 +87,15 @@ public class AbandonedShipCard extends Card {
             p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
             crew.revoke(p, crewLost);
             p.setPlayerPhase(PlayerPhase.LOADING);
-            registerAction(getGame().getTurn().getFirst(),
+            registerAction(p,
                     "resources-transaction",
                     this::resourcesTransaction,
                     ResourceTransaction[].class,
                     Void.class
             );
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
             getGame().updateSerial();
             return new Message<>(ServerMessageType.ACK, null);
         }
@@ -99,7 +107,7 @@ public class AbandonedShipCard extends Card {
         }
     }
 
-    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];

@@ -64,14 +64,14 @@ class StardustCardTest {
         Player firstPlayer = game.getActivePlayers().getFirst();
         Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         firstPlayer.getSpaceship().getTiles()[2][2].addComponent(firstPlayer.getSpaceship().getTiles(), cabin1, true);
-        //firstPlayer.getController().getCabins().add(cabin1);
+        //firstPlayer.getSpaceship().getCabins().add(cabin1);
         Player secondPlayer = game.getActivePlayers().get(1);
         Cabin cabin2 = new Cabin("iconCabin", connectors, 2);
         firstPlayer.getSpaceship().getTiles()[1][3].addComponent(firstPlayer.getSpaceship().getTiles(), cabin2, true);
-        //firstPlayer.getController().getCabins().add(cabin2);
+        //firstPlayer.getSpaceship().getCabins().add(cabin2);
         Cabin cabin3 = new Cabin("iconCabin", connectors, 2);
         secondPlayer.getSpaceship().getTiles()[2][2].addComponent(secondPlayer.getSpaceship().getTiles(), cabin3, true);
-        //secondPlayer.getController().getCabins().add(cabin3);
+        //secondPlayer.getSpaceship().getCabins().add(cabin3);
 
         game.startAdventure();
         game.getController().nextGamePhase();
@@ -82,8 +82,8 @@ class StardustCardTest {
         Player player1 = game.getActivePlayers().getFirst();
         Player player2 = game.getActivePlayers().get(1);
 
-        int exposed1 = player1.getController().countExposedConnectors();
-        int exposed2 = player2.getController().countExposedConnectors();
+        int exposed1 = player1.getSpaceship().countExposedConnectors();
+        int exposed2 = player2.getSpaceship().countExposedConnectors();
 
         System.out.println("Pos iniziale p1: " + player1.getPosition() + " exposed connectors: " + exposed1);
         System.out.println("Pos iniziale p2: " + player2.getPosition() + " exposed connectors: " + exposed2);

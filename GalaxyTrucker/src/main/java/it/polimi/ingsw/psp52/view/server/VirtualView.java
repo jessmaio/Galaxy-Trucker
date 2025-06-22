@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.view.server;
 
-import it.polimi.ingsw.psp52.controller.MessageDispatcher;
+import it.polimi.ingsw.psp52.controller.server.MessageDispatcher;
 import it.polimi.ingsw.psp52.controller.server.AccessController;
 import it.polimi.ingsw.psp52.model.User;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -10,8 +10,13 @@ public abstract class VirtualView {
 
     private final MessageDispatcher dispatcher = new MessageDispatcher();
 
+    private long lastPingTime;
+
+    private boolean active;
+
     public VirtualView() {
         dispatcher.registerAllHandlers(AccessController.getInstance().getDispatcher());
+        active = true;
     }
 
     public User getUser() {
@@ -19,14 +24,23 @@ public abstract class VirtualView {
     }
 
     public void setUser(User user) {
-        if (this.user == null) {
-            this.user = user;
-            user.setVirtualView(this);
-        }
+        this.user = user;
     }
 
     public MessageDispatcher getDispatcher() {
         return dispatcher;
+    }
+
+    public long getLastPingTime() {
+        return lastPingTime;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public boolean isInactive() {
+        return !active;
     }
 
     public Message<?> handleMessage(Message<?> message) {
@@ -34,6 +48,17 @@ public abstract class VirtualView {
     }
 
     public abstract boolean sendMessage(Message<?> message);
+
+    public void updateLastPing() {
+        this.lastPingTime = System.currentTimeMillis();
+    }
+
+    public void handleDisconnect() {
+        active = false;
+        if (user != null && user.getPlayer() != null) {
+            user.getPlayer().setConnected(false);
+        }
+    }
 
     public abstract void reset();
 }

@@ -47,13 +47,18 @@ public class ClientController {
 
     public void run(boolean cli) {
         if (cli) {
-            ConsoleUtils.clearScreen();
-            Scanner scanner = new Scanner(System.in);
-            ConsoleUtils.printTo("Resize the terminal if you want, then press ENTER", 10, 20);
-            scanner.nextLine();
-            ConsoleUtils.clearScreen();
-            ConsoleUtils.printTo("Press ENTER to continue...", 10, 20);
-            ConsoleUtils.updateConsoleSize();
+            try {
+                ConsoleUtils.clearScreen();
+                Scanner scanner = new Scanner(System.in);
+                ConsoleUtils.printTo("Resize the terminal if you want, then press ENTER", 10, 20);
+                scanner.nextLine();
+                ConsoleUtils.clearScreen();
+                ConsoleUtils.printTo("Press ENTER to continue...", 10, 20);
+                ConsoleUtils.updateConsoleSize();
+            }
+            catch (Exception e) {
+                ConsoleUtils.printTo("Error: closing program", 11, 20);
+            }
         }
         pagesManager = new PagesManager(cli);
     }

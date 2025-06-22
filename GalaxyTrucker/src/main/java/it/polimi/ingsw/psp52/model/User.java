@@ -83,7 +83,7 @@ public class User implements Serializable {
 
     public void setVirtualView(VirtualView virtualView) {
         this.virtualView = virtualView;
-        if (virtualView.getUser() == null) {
+        if (virtualView != null) {
             virtualView.setUser(this);
         }
     }
