@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class SlaversCard extends Card {
+
     private final int flightDays;
     private final int requiredFirepower;
     private final int credits;
@@ -67,12 +68,12 @@ public class SlaversCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         cannonsToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -84,10 +85,13 @@ public class SlaversCard extends Card {
         Player p = getGame().getTurn().getFirst();
         p.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(p, "activate-components", this::activateCannons, ComponentChoice[].class, Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
     }
 
-    private Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
+    private synchronized Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
             cannonsChosen = new ComponentChoice[0];
@@ -120,16 +124,19 @@ public class SlaversCard extends Card {
             // Nothing to activate, proceed directly to next function
             return resourcesTransactionCannons(virtualView, null);
         }
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransactionCannons,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -137,13 +144,12 @@ public class SlaversCard extends Card {
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
             return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
-        double totalFirepower = p.getController().getCannons().stream().mapToDouble(c -> {
+        virtualView.getDispatcher().clear(getCardActionBaseName());
+        double totalFirepower = p.getSpaceship().getCannons().stream().mapToDouble(c -> {
             if (c.isAlwaysActive() ||
                     cannonsToActivate.stream().anyMatch((c2) -> c.getRow().equals(c2.getRow()) && c.getColumn().equals(c2.getColumn()))) {
                 c.setActive(true);
-                float firepower = c.getFirepower();
-                c.setActive(false);
-                return firepower;
+                return c.getFirepower();
             }
             return 0;
         }).sum();
@@ -152,32 +158,35 @@ public class SlaversCard extends Card {
             Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
             totalFirepower += purpleAlien.count(p) * 2;
         }
-        virtualView.getDispatcher().clear(getCardActionBaseName());
+        for (Cannon c : p.getSpaceship().getCannons()) {
+            c.setActive(false);
+        }
         if (totalFirepower > requiredFirepower) {
             getGame().changePosition(p, -flightDays);
             p.creditsTransaction(credits);
-            getGame().getController().nextGamePhase();
-            return new Message<>(ServerMessageType.ACK, null);
+            getGame().updateSerial();
+        }
+        else if (totalFirepower < requiredFirepower) {
+            Crew crew = new Crew(CrewType.ANY); // Type doesn't matter
+            crew.revoke(p, crewLost);
+            registerAction(p,
+                    "resources-transaction",
+                    this::resourcesTransactionCrew,
+                    ResourceTransaction[].class,
+                    Void.class);
+            if (!p.isConnected()) {
+                actionAutoplay(p);
+            }
+            getGame().updateSerial();
         }
         else {
-            if (totalFirepower < requiredFirepower) {
-                Crew crew = new Crew(CrewType.ANY);
-                crew.revoke(p, crewLost);
-                registerAction(getGame().getTurn().getFirst(),
-                        "resources-transaction",
-                        this::resourcesTransactionCrew,
-                        ResourceTransaction[].class,
-                        Void.class);
-                getGame().updateSerial();
-                return new Message<>(ServerMessageType.ACK, null);
-            }
             getGame().nextTurn();
             newTurnStart();
-            return new Message<>(ServerMessageType.ACK, null);
         }
+        return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransactionCrew(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransactionCrew(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];

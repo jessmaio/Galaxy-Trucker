@@ -10,5 +10,7 @@ public interface ServerRemoteInterface extends Remote {
     void registerClient(ClientRemoteView client) throws RemoteException;
 
     Message<?> pushMessage(Message<?> message, ClientRemoteView sender) throws RemoteException;
+
+    void ping(ClientRemoteView sender) throws RemoteException;
 }
 

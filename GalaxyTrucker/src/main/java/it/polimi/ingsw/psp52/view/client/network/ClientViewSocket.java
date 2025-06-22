@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.view.client.network;
 import it.polimi.ingsw.psp52.Client;
 import it.polimi.ingsw.psp52.view.ConnectionType;
 import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
 import java.io.IOException;
@@ -30,13 +31,18 @@ public class ClientViewSocket extends ClientView {
                 throw new RuntimeException("Invalid TCP port number");
             }
             this.socket = new Socket(host, port);
+            this.socket.setSoTimeout(defaultConnectionTimeout);
             this.outputStream = new ObjectOutputStream(socket.getOutputStream());
             this.outputStream.flush();
             this.inputStream = new ObjectInputStream(socket.getInputStream());
 
             new Thread(this::listenLoop).start();
-        } catch (IOException e) {
+        }
+        catch (IOException e) {
             throw new RuntimeException(e);
+        }
+        finally {
+            close();
         }
     }
 
@@ -54,7 +60,8 @@ public class ClientViewSocket extends ClientView {
                     syncMessage = null;
                     return response;
                 }
-            } catch (IOException | InterruptedException e) {
+            }
+            catch (IOException | InterruptedException e) {
                 return new Message<>(ServerMessageType.ERROR, "Error calling server: " + e.getMessage(), e.getMessage());
             }
         }
@@ -65,8 +72,9 @@ public class ClientViewSocket extends ClientView {
             try {
                 Object read = inputStream.readObject();
                 return (Message<?>) read;
-            } catch (IOException | ClassNotFoundException | ClassCastException ignored) {
-                return null;
+            }
+            catch (IOException | ClassNotFoundException | ClassCastException e) {
+                return new Message<>(ServerMessageType.ERROR, "Error while reading server message: " + e.getMessage(), e.getMessage());
             }
         }
     }
@@ -77,7 +85,7 @@ public class ClientViewSocket extends ClientView {
             if (message != null) {
                 switch (message.getMode()) {
                     case ASYNCHRONOUS -> new Thread(() -> receiveMessage(message)).start();
-                    case SYNCHRONOUS -> {
+                    case SYNCHRONOUS, CHECK_CONNECTION -> {
                         synchronized (syncMessageLock) {
                             syncMessage = message;
                             syncMessageLock.notify();
@@ -89,7 +97,16 @@ public class ClientViewSocket extends ClientView {
     }
 
     @Override
+    public void sendPingMessage() throws Exception {
+        Message<?> response = sendMessage(new Message<>(MessageMode.CHECK_CONNECTION, ServerMessageType.ACK, "", null));
+        if (!(response.getMode() == MessageMode.CHECK_CONNECTION && response.getType().equals(ServerMessageType.ACK.name()))) {
+            throw new IOException("Invalid server response");
+        }
+    }
+
+    @Override
     public void close() {
+        super.close();
         try {
             inputStream.close();
         }

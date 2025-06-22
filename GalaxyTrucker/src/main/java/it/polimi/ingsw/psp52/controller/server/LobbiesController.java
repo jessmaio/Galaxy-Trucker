@@ -1,6 +1,6 @@
 package it.polimi.ingsw.psp52.controller.server;
 
-import it.polimi.ingsw.psp52.controller.MessageDispatcher;
+import it.polimi.ingsw.psp52.Server;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.messages.MessageMode;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
@@ -8,11 +8,13 @@ import it.polimi.ingsw.psp52.view.messages.dto.GameInfo;
 import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class LobbiesController {
     private final static LobbiesController instance = new LobbiesController();
@@ -25,6 +27,10 @@ public class LobbiesController {
 
     private final Set<VirtualView> views = new HashSet<>();
 
+    private final int syncTime = 5;
+
+    private final int disconnectTime = 10;
+
     private LobbiesController() {
         lobbiesDispatcher.registerHandler("games/list", this::getGames, GameLevel.class, GameInfo[].class);
         lobbiesDispatcher.registerHandler("games/new", this::newGame, GameInfo.class, Game.class);
@@ -32,8 +38,10 @@ public class LobbiesController {
 
         updateSerial = 0;
 
-        // Thread to remove empty games
-        new Thread(this::removeEmptyGames).start();
+        // Remove empty games
+        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
+        scheduler.scheduleAtFixedRate(this::removeEmptyGames, 0, syncTime, TimeUnit.MINUTES);
+        scheduler.scheduleAtFixedRate(this::removeInactiveViews, disconnectTime, disconnectTime, TimeUnit.SECONDS);
     }
 
     public static LobbiesController getInstance() {
@@ -42,6 +50,23 @@ public class LobbiesController {
 
     public MessageDispatcher getDispatcher() {
         return lobbiesDispatcher;
+    }
+
+    public Game isInGame(VirtualView virtualView) {
+        synchronized (games) {
+            Game game = games.stream().filter((g) -> !g.getActivePlayers().isEmpty() && g.getPlayers().stream()
+                    .anyMatch((p) -> p.getUser().equals(virtualView.getUser()))).findFirst().orElse(null);
+            if (game != null) {
+                game.getPlayers().stream()
+                        .filter((p) -> p.getUser().equals(virtualView.getUser())).findFirst()
+                        .ifPresent((p) -> {
+                            p.getUser().setVirtualView(virtualView);
+                            p.setConnected(true);
+                        });
+                game.updateSerial();
+            }
+            return game;
+        }
     }
 
     public Message<GameInfo[]> getGames(VirtualView virtualView, GameLevel level) {
@@ -70,6 +95,7 @@ public class LobbiesController {
 
     public Message<Game> newGame(VirtualView virtualView, GameInfo gameInfo) {
         // User not in other games
+        removeEmptyGames();
         synchronized (games) {
             if (games.stream()
                     .anyMatch(g -> g.getActivePlayers().stream()
@@ -81,8 +107,13 @@ public class LobbiesController {
             }
         }
 
-        String gameName = gameInfo.getGameName();
-        gameName = gameName.substring(0, Math.min(gameName.length(), 32));
+        String gameName = gameInfo.getGameName().substring(0, Math.min(gameInfo.getGameName().length(), 32));
+        synchronized (games) {
+            if (games.stream().anyMatch((g) -> g.getGameName().equals(gameName))) {
+                return new Message<>(ServerMessageType.ERROR, "Game with this name already exists", null);
+            }
+        }
+
         Game newGame = new Game(gameName, gameInfo.getLevel());
         newGame.bindController(new GameController(newGame));
         Player p = new Player(virtualView.getUser());
@@ -149,6 +180,7 @@ public class LobbiesController {
 
     public synchronized void updateSerial() {
         updateSerial++;
+        views.removeIf(v -> System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout() || v.getUser() == null);
         views.parallelStream().forEach((v) -> {
             v.reset();
             v.sendMessage(new Message<>(MessageMode.ASYNCHRONOUS, ServerMessageType.GAMES_UPDATE, "", updateSerial));
@@ -159,19 +191,16 @@ public class LobbiesController {
      * Removes empty games (those with zero players) every 5 minutes
      */
     private void removeEmptyGames() {
-        // TODO: maybe exit condition
-        try {
-            while (true) {
-                Thread.sleep(Duration.ofMinutes(5));
-                synchronized (games) {
-                    if (!games.isEmpty()) {
-                        games.removeIf((g) -> g.getActivePlayers().isEmpty());
-                    }
-                }
+        synchronized (games) {
+            if (!games.isEmpty()) {
+                games.removeIf((g) -> g.getActivePlayers().isEmpty());
             }
         }
-        catch (InterruptedException e) {
-            // Do nothing
+    }
+
+    private void removeInactiveViews() {
+        synchronized (views) {
+            views.removeIf((v) -> v.isInactive() || v.getUser() == null);
         }
     }
 }

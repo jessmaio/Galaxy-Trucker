@@ -62,7 +62,6 @@ class GameControllerTest{
         view2.getDispatcher().registerAllHandlers(controller.getDispatcher());
     }
 
-
     @Test
     void testExit() {
         Player player2 = players.get(1);
@@ -103,7 +102,6 @@ class GameControllerTest{
         assertEquals(GamePhase.ADVENTURE_IDLE, game.getPhase());
     }
 
-
     @Test
     void testStart() {
 
@@ -118,7 +116,6 @@ class GameControllerTest{
         // La fase deve essere SHIP_BUILD dopo l'avvio
         assertEquals(GamePhase.SHIP_BUILD, game.getPhase());
     }
-
 
     @Test
     void testDiscard() {
@@ -173,8 +170,6 @@ class GameControllerTest{
 
     }
 
-
-
     static class DummyCard extends Card {
         public DummyCard() {
             super("dummy", "icon", GameLevel.FIRST_FLIGHT);
@@ -213,8 +208,6 @@ class GameControllerTest{
         assertEquals(dummyCard, game.getDiscoveredCard());
         assertNotEquals(GamePhase.ADVENTURE_IDLE, game.getPhase());
     }
-
-
 
     @Test
     void testResourcesTransactionSuccessful() {
@@ -268,9 +261,6 @@ class GameControllerTest{
         assertTrue(alien.getCrew().stream().anyMatch(c -> c.getCrewType() == CrewType.PURPLE_ALIEN));
         assertTrue(player1.getGrantedResources().isEmpty());
     }
-
-
-
     @Test
     void testRotateHourglass() {
         controller.nextGamePhase();
@@ -476,15 +466,6 @@ class GameControllerTest{
         assertNull(dispatcher2.getExpectedRequestType("ADVENTURE_IDLE/draw-card"));
     }
 
-
-
-
-
-
-
-
-
-
     @Test
     void testChooseSpaceship_validAndInvalidIndex() {
         controller.nextGamePhase();
@@ -523,20 +504,4 @@ class GameControllerTest{
         Message<?> errorMessage = view.handleMessage(new Message<>("SHIP_FIX/spaceship/choose", -1));
         assertEquals(ServerMessageType.ERROR.name(), errorMessage.getType());
     }
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-

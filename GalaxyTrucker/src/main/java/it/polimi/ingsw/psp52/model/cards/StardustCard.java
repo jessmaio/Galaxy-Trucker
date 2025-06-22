@@ -24,22 +24,23 @@ public class StardustCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
-        for (int i = game.getActivePlayers().size() - 1; i >= 0; i--) {
-            Player p = game.getActivePlayers().get(i);
-            int flightDays = p.getController().countExposedConnectors();
+        for (Player p : game.getActivePlayers()) {
+            int flightDays = p.getSpaceship().countExposedConnectors();
             game.changePosition(p, -flightDays);
-        }
-
-        for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.IDLE);
             registerAction(p, "continue", this::continueGame, Void.class, Void.class);
         }
         getGame().updateSerial();
     }
 
-    private Message<Void> continueGame(VirtualView virtualView, Void body) {
+    @Override
+    public void playerDisconnected(Player player) {
+        // Nothing needed in this case: prevents auto skipping
+    }
+
+    private synchronized Message<Void> continueGame(VirtualView virtualView, Void body) {
         getGame().getController().nextGamePhase();
         return new Message<>(ServerMessageType.ACK, null);
     }

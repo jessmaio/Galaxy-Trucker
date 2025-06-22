@@ -8,6 +8,5 @@ public enum PlayerPhase {
     LANDING,
     THROWING,
     ACTIVATING,
-    LOADING,
-    DISCONNECTED
+    LOADING
 }

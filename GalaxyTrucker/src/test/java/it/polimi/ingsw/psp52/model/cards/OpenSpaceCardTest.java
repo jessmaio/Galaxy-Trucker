@@ -115,7 +115,7 @@ class OpenSpaceCardTest {
         // Aggiungi Engine valido
         Engine engine1 = new Engine("engineIcon", new EnumMap<>(connectors), 2, 1);
         tiles1[2][3].addComponent(tiles1, engine1, true);
-        playerWithBattery.getController().getEngines().add(engine1);
+        playerWithBattery.getSpaceship().getEngines().add(engine1);
 
         int posIniziale1 = playerWithBattery.getPosition();
 
@@ -126,7 +126,7 @@ class OpenSpaceCardTest {
 
         Engine engine2 = new Engine("engineIcon", new EnumMap<>(connectors), 2, 1);
         tiles2[2][3].addComponent(tiles2, engine2, true);
-        playerNoBattery.getController().getEngines().add(engine2);
+        playerNoBattery.getSpaceship().getEngines().add(engine2);
 
         int posIniziale2 = playerNoBattery.getPosition();
 

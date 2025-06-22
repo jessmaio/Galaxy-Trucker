@@ -109,13 +109,13 @@ class AbandonedStationCardTest {
         CargoHold cargo3 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Standard", 3);
 
         player1.getSpaceship().getTiles()[1][2].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
-        player1.getController().getCargoHolds().add(cargo1);
+        player1.getSpaceship().getCargoHolds().add(cargo1);
 
         player2.getSpaceship().getTiles()[1][2].addComponent(player2.getSpaceship().getTiles(), cargo2, true);
-        player2.getController().getCargoHolds().add(cargo2);
+        player2.getSpaceship().getCargoHolds().add(cargo2);
 
         player3.getSpaceship().getTiles()[1][2].addComponent(player3.getSpaceship().getTiles(), cargo3, true);
-        player3.getController().getCargoHolds().add(cargo3);
+        player3.getSpaceship().getCargoHolds().add(cargo3);
 
         // Aggiunta cabine:
         //Player1: 4 membri equipaggio
@@ -124,7 +124,7 @@ class AbandonedStationCardTest {
         cabin1.addCrew(new Crew(CrewType.HUMAN), 0);
         cabin1.addCrew(new Crew(CrewType.HUMAN), 1);
         player1.getSpaceship().getTiles()[1][3].addComponent(player1.getSpaceship().getTiles(), cabin1, true);
-        player1.getController().getCabins().add(cabin1);
+        player1.getSpaceship().getCabins().add(cabin1);
 
 
         // Player3: 4 membri equipaggio
@@ -133,7 +133,7 @@ class AbandonedStationCardTest {
         cabin4.addCrew(new Crew(CrewType.HUMAN), 0);
         cabin4.addCrew(new Crew(CrewType.HUMAN), 1);
         player3.getSpaceship().getTiles()[1][3].addComponent(player3.getSpaceship().getTiles(), cabin4, true);
-        player3.getController().getCabins().add(cabin4);
+        player3.getSpaceship().getCabins().add(cabin4);
 
 
         // Avvio carta
@@ -166,7 +166,7 @@ class AbandonedStationCardTest {
         assertTrue(player3.getPosition() < initialPosition3 || player3.getPosition() > initialPosition3,
                 "Player3 deve essersi mosso indietro oppure aver fatto wrap-around.");
 
-        boolean player3HasGoods = player3.getController().getCargoHolds().stream()
+        boolean player3HasGoods = player3.getSpaceship().getCargoHolds().stream()
                 .flatMap(cargo -> cargo.getGoods().stream())
                 .count() >= 2;
         assertTrue(player3HasGoods, "Il CargoHold di Player3 deve contenere almeno due goods.");

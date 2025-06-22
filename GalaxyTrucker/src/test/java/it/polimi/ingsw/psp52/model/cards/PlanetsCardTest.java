@@ -105,11 +105,11 @@ class PlanetsCardTest {
         // Aggiungi CargoHold per entrambi i giocatori
         CargoHold cargo1 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
         player1.getSpaceship().getTiles()[1][3].addComponent(player1.getSpaceship().getTiles(), cargo1, true);
-        //player1.getController().getCargoHolds().add(cargo1);
+        //player1.getSpaceship().getCargoHolds().add(cargo1);
 
         CargoHold cargo2 = new CargoHold("cargoIcon", new EnumMap<>(connectors), "Normal", 2);
         player2.getSpaceship().getTiles()[1][3].addComponent(player2.getSpaceship().getTiles(), cargo2, true);
-        //player2.getController().getCargoHolds().add(cargo2);
+        //player2.getSpaceship().getCargoHolds().add(cargo2);
 
         // Avvio carta
         game.getController().nextGamePhase();
@@ -173,14 +173,14 @@ class PlanetsCardTest {
                 "Player2 deve essersi mosso indietro oppure aver fatto wrap-around.");
 
         // Player1 deve avere almeno una Good nella spaceship
-        boolean hasGood1 = player1.getController().getCargoHolds().stream()
+        boolean hasGood1 = player1.getSpaceship().getCargoHolds().stream()
                 .flatMap(cargo -> cargo.getGoods().stream())
                 .findAny()
                 .isPresent();
         assertTrue(hasGood1, "Player1 deve avere almeno una Good nella nave.");
 
         // Player2 deve avere almeno una Good nella spaceship
-        boolean hasGood2 = player2.getController().getCargoHolds().stream()
+        boolean hasGood2 = player2.getSpaceship().getCargoHolds().stream()
                 .flatMap(cargo -> cargo.getGoods().stream())
                 .findAny()
                 .isPresent();

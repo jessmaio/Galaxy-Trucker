@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.pages.tui;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -29,11 +30,11 @@ public class PlayPage extends TUIPage {
     protected void help(String[] args) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -43,8 +44,13 @@ public class PlayPage extends TUIPage {
         Map<String, Object> params = new HashMap<>();
         if (response.getType().equals(ServerMessageType.GAMES.name())) {
             params.put("games", response.getBody());
+            ClientController.getInstance().getPagesManager().loadPage("lobby", params);
         }
-        ClientController.getInstance().getPagesManager().loadPage("lobby", params);
+        else if (response.getType().equals(ServerMessageType.GAME_MODEL.name())) {
+            Game game = (Game) response.getBody();
+            params.put("game", game);
+            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
+        }
     }
 
     private void rules(String[] args) {

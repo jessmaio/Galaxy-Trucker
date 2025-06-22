@@ -1,6 +1,8 @@
 package it.polimi.ingsw.psp52.view.server;
 
+import it.polimi.ingsw.psp52.Server;
 import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.MessageMode;
 
 import java.io.*;
 import java.net.Socket;
@@ -22,7 +24,7 @@ public class SocketView extends VirtualView {
             this.outputStream = new ObjectOutputStream(socket.getOutputStream());
             this.outputStream.flush();
             this.inputStream = new ObjectInputStream(socket.getInputStream());
-
+            this.socket.setSoTimeout(Server.getTimeout());
 
             listenLoopThread = new Thread(this::listenLoop);
             listenLoopThread.start();
@@ -45,16 +47,22 @@ public class SocketView extends VirtualView {
 
     private void listenLoop() {
         boolean running = true;
-        while (running) {
+        while (running && isActive()) {
             Message<?> message = receiveMessage();
             System.out.println("Received message: " + message);
-            if (message != null) {
+            if (message != null && message.getMode() == MessageMode.CHECK_CONNECTION) {
+                System.out.println("Ping received from user: " + (getUser() != null ? getUser().getUsername() : "null"));
+                updateLastPing();
+                sendMessage(message);
+            }
+            else if (message != null) {
                 Message<?> response = handleMessage(message);
                 if (response != null) {
                     sendMessage(response);
                 }
             }
             else {
+                handleDisconnect();
                 close();
                 running = false;
             }
@@ -63,17 +71,20 @@ public class SocketView extends VirtualView {
 
     @Override
     public boolean sendMessage(Message<?> message) {
-        synchronized (outputLock) {
-            try {
-                System.out.println("Sent message: " + message);
-                outputStream.writeObject(message);
-                outputStream.flush();
-                return true;
-            } catch (IOException e) {
-                System.out.println("Exception while writing message: " + e);
-                return false;
+        if (isActive()) {
+            synchronized (outputLock) {
+                try {
+                    System.out.println("Sent message: " + message);
+                    outputStream.writeObject(message);
+                    outputStream.flush();
+                    return true;
+                } catch (IOException e) {
+                    System.out.println("Exception while writing message: " + e);
+                    return false;
+                }
             }
         }
+        return false;
     }
 
     @Override

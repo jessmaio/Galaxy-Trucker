@@ -38,12 +38,12 @@ public class OpenSpaceCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         enginesToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -55,10 +55,13 @@ public class OpenSpaceCard extends Card {
         Player p = getGame().getTurn().getFirst();
         p.setPlayerPhase(PlayerPhase.ACTIVATING);
         registerAction(p, "activate-components", this::activateEngines, ComponentChoice[].class, Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
     }
 
-    private Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
+    private synchronized Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (enginesChosen == null) {
@@ -92,16 +95,19 @@ public class OpenSpaceCard extends Card {
             return resourcesTransaction(virtualView, null);
         }
         p.setPlayerPhase(PlayerPhase.LOADING);
-        registerAction(getGame().getTurn().getFirst(),
+        registerAction(p,
                 "resources-transaction",
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -109,7 +115,7 @@ public class OpenSpaceCard extends Card {
         if (!p.getController().storeResources(Arrays.stream(resourceTransactions).toList())) {
             return new Message<>(ServerMessageType.ERROR, "Storing resources failed", null);
         }
-        int totalEnginePower = p.getController().getEngines().stream().mapToInt(e -> {
+        int totalEnginePower = p.getSpaceship().getEngines().stream().mapToInt(e -> {
             if (e.isAlwaysActive() ||
                     enginesToActivate.stream().anyMatch((e2) -> e.getRow().equals(e2.getRow()) && e.getColumn().equals(e2.getColumn()))) {
                 e.setActive(true);

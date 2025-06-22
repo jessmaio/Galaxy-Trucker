@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
+import it.polimi.ingsw.psp52.controller.strategies.ResourceTransactionsStrategy;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
@@ -116,6 +117,8 @@ public class CardDiscoveredPage extends TUIPage {
         commandsPerPhase.get(PlayerPhase.LOADING)
                 .add(new Command("move", "Moves the resource from one component to another", this::moveResource));
         commandsPerPhase.get(PlayerPhase.LOADING)
+                .add(new Command("autoload", "Loads and unloads the resources automatically", this::autoloadResources));
+        commandsPerPhase.get(PlayerPhase.LOADING)
                 .add(new Command("commit", "Commits all the resource transactions", this::commitTransactions));
 
         commands.add(new Command("switch", "Switches to the specified page", this::switchPage));
@@ -155,10 +158,15 @@ public class CardDiscoveredPage extends TUIPage {
             }
         }
         else if (message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
-            GameResults[] results = (GameResults[]) message.getBody();
-            Map<String, Object> params = new HashMap<>();
-            params.put("game_results", results);
-            ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
+            try {
+                GameResults[] results = (GameResults[]) message.getBody();
+                Map<String, Object> params = new HashMap<>();
+                params.put("game_results", results);
+                ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
+            }
+            catch (ClassCastException e) {
+                // Do nothing
+            }
         }
     }
 
@@ -169,14 +177,15 @@ public class CardDiscoveredPage extends TUIPage {
 
     private void switchPage(String[] args) {
         if (args.length < 1 || args.length > 2) {
-            printCommandResult("SYNTAX: switch [ main | loading | player <color> ]");
+            printCommandResult("SYNTAX: switch [ main | loading | choose | player <color> ]");
             return;
         }
         String pageString = args[0];
         PageView pageView;
         try {
             pageView = PageView.valueOf(pageString.toUpperCase());
-        } catch (IllegalArgumentException e) {
+        }
+        catch (IllegalArgumentException e) {
             printCommandResult("Invalid page. Options: main, loading, player");
             return;
         }
@@ -540,6 +549,19 @@ public class CardDiscoveredPage extends TUIPage {
         }
     }
 
+    private void autoloadResources(String[] args) {
+        synchronized (gameLock) {
+            List<ResourceTransaction> newTransactions = Arrays.stream((new ResourceTransactionsStrategy()).getDefault(player)).toList();
+            if (player.getController().storeResources(newTransactions)) {
+                transactions.addAll(newTransactions);
+                updateGameStatus(game, true);
+            }
+            else {
+                printCommandResult("Transactions failed");
+            }
+        }
+    }
+
     public void commitTransactions(String[] args) {
         ResourceTransaction[] resourceTransactions;
         synchronized (gameLock) {
@@ -641,10 +663,12 @@ public class CardDiscoveredPage extends TUIPage {
         Object argument = null;
         synchronized (changingPageLock) {
             if (player.getPlayerPhase() != null) {
-                switch (player.getPlayerPhase()) {
-                    // case CHOOSING, LANDING, ACTIVATING -> pageView = PageView.MAIN;
-                    case LOADING -> pageView = PageView.LOADING;
-                    default -> pageView = PageView.MAIN;
+                // case CHOOSING, LANDING, ACTIVATING -> pageView = PageView.MAIN;
+                if (player.getPlayerPhase() == PlayerPhase.LOADING) {
+                    pageView = PageView.LOADING;
+                }
+                else {
+                    pageView = PageView.MAIN;
                 }
             }
             if (pageView == PageView.PLAYER) {
@@ -704,11 +728,11 @@ public class CardDiscoveredPage extends TUIPage {
     private void renderHelp(Object argument) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -727,13 +751,15 @@ public class CardDiscoveredPage extends TUIPage {
                 baseCol += player.getSpaceship().getTiles()[0].length * 5 + 2 + colsGap;
                 CardDrawer cardDrawer = CardDrawerFactory.factory(game.getDiscoveredCard());
                 cardDrawer.draw(baseRow, baseCol);
-                baseRow = 5;
+                baseRow = 3;
                 baseCol += 21 + colsGap;
                 BoardDrawer boardDrawer = new BoardDrawer(game.getBoard(), game.getPlayers());
                 boardDrawer.draw(baseRow, baseCol);
-                baseRow += (dimensions[0] + 5);
+                baseRow += (dimensions[0] + 3);
                 ConsoleUtils.printToAndRestore(String.format("Credits: %d ¢", player.getCredits()), baseRow, baseCol);
-                baseRow += 5;
+                baseRow += 3;
+                renderSpaceshipsStats(baseRow, baseCol);
+                baseRow += 5 + game.getActivePlayers().size();
                 if (game.getDiceValues() != null &&
                         game.getDiceValues().length > 0 &&
                         !Arrays.stream(game.getDiceValues()).allMatch(Objects::isNull)) {
@@ -837,6 +863,28 @@ public class CardDiscoveredPage extends TUIPage {
             SpaceshipDrawer spaceshipDrawer = new SpaceshipDrawer(player.getSpaceship());
             spaceshipDrawer.draw(baseRow, baseCol);
         }
+    }
+
+    private void renderSpaceshipsStats(int baseRow, int baseCol) {
+        ConsoleUtils.saveCursorPosition();
+        ConsoleUtils.saveColor();
+        ConsoleUtils.printTo("Spaceship stats", baseRow++, baseCol);
+        ConsoleUtils.printTo(new ConsoleString("║", ConsoleColor.FUCHSIA), baseRow, baseCol + 2);
+        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.GREY), baseRow, baseCol + 7);
+        baseRow++;
+        ConsoleUtils.printTo(new ConsoleString("█", ConsoleColor.FUCHSIA), baseRow, baseCol + 2);
+        ConsoleUtils.printTo(new ConsoleString("▲", ConsoleColor.OLIVE), baseRow, baseCol + 7);
+        ConsoleUtils.printTo(new ConsoleString("◉", ConsoleColor.WHITE), baseRow, baseCol + 10);
+        baseRow++;
+        for (Player p : game.getActivePlayers()) {
+            double firepower = p.getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
+            int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+            int crew = p.getSpaceship().getCabins().stream().mapToInt(c -> c.getCrew().size()).sum();
+            ConsoleUtils.printTo(new ConsoleString("■", ConsoleColor.valueOf(p.getColor().name())), baseRow, baseCol);
+            ConsoleUtils.printTo(String.format("%-5.1f%-3d%-3d", firepower, enginePower, crew), baseRow++, baseCol + 2);
+        }
+        ConsoleUtils.restoreCursorPosition();
+        ConsoleUtils.restoreColor();
     }
 }
 

@@ -75,11 +75,11 @@ public class LobbyPage extends TUIPage {
     protected void help(String[] args) {
         int commandsSize = commands.size();
         int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
-        int maxCommandLength = commands.stream().mapToInt((c) -> c.command().length()).max().orElse(0);
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
         for (Command c : commands) {
-            int tabsNumber = (maxCommandLength - c.command().length()) / 4 + 1;
-            ConsoleUtils.printToAndRestore(String.format("%s%s%s", c.command(), "\t".repeat(Math.max(0, tabsNumber)), c.description()),
-                    startIndex, 1);
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
             startIndex++;
         }
     }
@@ -144,7 +144,7 @@ public class LobbyPage extends TUIPage {
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
         }
         else {
-            printCommandResult("Wrong message type: got " + response.getDescription());
+            printCommandResult(response.getDescription());
         }
     }
 
@@ -172,7 +172,7 @@ public class LobbyPage extends TUIPage {
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
         }
         else {
-            printCommandResult("Wrong message type: got " + response.getDescription());
+            printCommandResult(response.getDescription());
         }
     }
 

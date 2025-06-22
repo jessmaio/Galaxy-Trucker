@@ -19,6 +19,8 @@ public abstract class Card implements Serializable {
     // Only set when card is being used
     private transient Game game;
 
+    private transient String pendingOperation;
+
     public Card(String name, String icon, GameLevel level) {
         this.cardActionBaseName = "card/";
 
@@ -63,16 +65,38 @@ public abstract class Card implements Serializable {
         return game;
     }
 
-    public void discover(Game game) {
+    protected String getPendingOperation() {
+        return pendingOperation;
+    }
+
+    protected String getFullPendingOperation() {
+        return cardActionBaseName + pendingOperation;
+    }
+
+    public synchronized void discover(Game game) {
         this.game = game;
     }
 
-    protected <Req, Res> void registerAction(Player player,
+    public synchronized void playerDisconnected(Player player) {
+        if (getGame().getTurn().contains(player) && getGame().getTurn().getFirst().equals(player)) {
+            actionAutoplay(player);
+        }
+        // else do nothing: autoplay will handle it when it's time
+    }
+
+    protected synchronized void actionAutoplay(Player player) {
+        Object defaultRequestMessage = getGame().getController().getDefaultForOperation(getPendingOperation(), player);
+        System.out.printf("Autoplaying action %s for player %s with body %s\n", getFullPendingOperation(), player.getUser().getUsername(), defaultRequestMessage);
+        player.getUser().getVirtualView().handleMessage(new Message<>(getFullPendingOperation(), defaultRequestMessage));
+    }
+
+    protected synchronized <Req, Res> void registerAction(Player player,
                                              String name,
                                              BiFunction<VirtualView, Req, Message<Res>> handler,
                                              Class<Req> requestType,
                                              Class<Res> responseType) {
         player.getUser().getVirtualView()
                 .getDispatcher().registerHandler(cardActionBaseName + name, handler, requestType, responseType);
+        this.pendingOperation = name;
     }
 }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.controller.server;
 
-import it.polimi.ingsw.psp52.controller.MessageDispatcher;
+import it.polimi.ingsw.psp52.Server;
+import it.polimi.ingsw.psp52.controller.strategies.*;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.*;
@@ -13,6 +14,9 @@ import it.polimi.ingsw.psp52.view.server.VirtualView;
 import it.polimi.ingsw.psp52.view.messages.Message;
 
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class GameController {
     private final Random rand = new Random();
@@ -24,6 +28,10 @@ public class GameController {
 
     private boolean hourglassActive;
 
+    private final int syncTime = 10;
+
+    private final Map<String, AutoplayStrategy<?>> defaultStrategies = new HashMap<>();
+
     public GameController(String gameName, GameLevel level) {
         this(new Game(gameName, level));
     }
@@ -33,19 +41,19 @@ public class GameController {
         this.hourglassActive = false;
         game.bindController(this);
 
+        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
         beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/exit", this::exitGame, Void.class, Void.class);
 
-        /*
-        if (!this.game.getActivePlayers().isEmpty()) {
-            this.game.getActivePlayers().getFirst()
-                    .getUser().getVirtualView()
-                    .getDispatcher().registerHandler(GamePhase.BEFORE_START.name() + "/start",
-                            this::startGame,
-                            Void.class,
-                            Game.class);
-        }
-         */
-        beforeStartDispatcher.registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
+        defaultStrategies.put("take", new TakeStrategy());
+        defaultStrategies.put("land", new LandingStrategy());
+        defaultStrategies.put("throw-dice", new DiceStrategy());
+        defaultStrategies.put("activate-components", new ActivationStrategy());
+        defaultStrategies.put("resources-transaction", new ResourceTransactionsStrategy());
+        defaultStrategies.put("spaceship/choose", new SpaceshipChoiceStrategy());
+
+        // Checks for disconnects
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+        scheduler.scheduleAtFixedRate(this::checkDisconnects, 0, syncTime, TimeUnit.SECONDS);
     }
 
     public MessageDispatcher getDispatcher() {
@@ -54,6 +62,74 @@ public class GameController {
 
     public Game getGame() {
         return game;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <Req> Req getDefaultForOperation(String operationName, Object param) {
+        AutoplayStrategy<?> strategy = defaultStrategies.get(operationName);
+        if (strategy == null) {
+            return null;
+        }
+        return ((AutoplayStrategy<Req>) strategy).getDefault(param);
+    }
+
+    public synchronized void checkDisconnects() {
+        for (int i = 0; i < game.getPlayers().size(); i++) {
+            Player player = game.getPlayers().get(i);
+            VirtualView v = player.getUser().getVirtualView();
+            if (System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout()) {
+                // Disconnected
+                System.out.printf("User %s is disconnected\n", player.getUser().getUsername());
+                v.handleDisconnect();
+                switch (game.getPhase()) {
+                    case BEFORE_START -> {
+                        // If leader exits, lobby control passes to next player
+                        boolean wasFirst = game.getActivePlayers().getFirst().equals(player);
+                        game.removePlayer(player);
+                        if (!game.getActivePlayers().isEmpty() && wasFirst) {
+                            game.getActivePlayers().getFirst().getUser().getVirtualView()
+                                    .getDispatcher()
+                                    .registerHandler(GamePhase.BEFORE_START.name() + "/start", this::startGame, Void.class, Game.class);
+                        }
+                        else if (game.getActivePlayers().isEmpty()){
+                            game.setPhase(GamePhase.END_OF_GAME);
+                        }
+                        game.updateSerial();
+                        LobbiesController.getInstance().updateSerial();
+                    }
+                    case SHIP_BUILD -> {
+                        if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                            nextGamePhase();
+                        }
+                    }
+                    case SHIP_FIX -> {
+                        if (game.getActivePlayers().stream().allMatch(Player::hasFinishedBuilding)) {
+                            // Don't wait for player
+                            if (!player.hasFinishedBuilding()) {
+                                game.removePlayer(player);
+                                i--;
+                            }
+                            nextGamePhase();
+                        }
+                    }
+                    case SHIP_LOAD -> {
+                        Object defaultRequestMessage = getDefaultForOperation("resources-transaction", player);
+                        player.getUser().getVirtualView().handleMessage(
+                                new Message<>(game.getPhase().name() + "/spaceship/load", defaultRequestMessage)
+                        );
+                    }
+                    case ADVENTURE_IDLE -> {
+                        // Do nothing
+                    }
+                    case CARD_DISCOVERED -> {
+                        game.getDiscoveredCard().playerDisconnected(player);
+                    }
+                    case END_OF_GAME -> {
+                        // Do nothing
+                    }
+                }
+            }
+        }
     }
 
     public void notifyUpdate() {
@@ -185,7 +261,7 @@ public class GameController {
                 nextGamePhase();
             }
             else {
-                p.setPhase(game.getPhase(), PlayerPhase.WAITING);
+                p.setPlayerPhase(PlayerPhase.WAITING);
                 game.updateSerial();
             }
             return new Message<>(ServerMessageType.ACK, null);
@@ -294,16 +370,12 @@ public class GameController {
     }
 
     private synchronized Message<Boolean> drawCard(VirtualView virtualView, Void body) {
-        if (game.getPhase() == GamePhase.ADVENTURE_IDLE &&
-                virtualView.getUser().equals(game.getActivePlayers().getFirst().getUser())) {
-            Card card = game.getPiles().getFirst().draw();
-            if (card != null) {
-                game.setDiscoveredCard(card);
-            }
-            nextGamePhase();
-            return new Message<>(ServerMessageType.ACK, card != null);
+        Card card = game.getPiles().getFirst().draw();
+        if (card != null) {
+            game.setDiscoveredCard(card);
         }
-        return new Message<>(ServerMessageType.ACK, false);
+        nextGamePhase();
+        return new Message<>(ServerMessageType.ACK, card != null);
     }
 
     public synchronized void throwDice() {
@@ -327,6 +399,9 @@ public class GameController {
                 boolean allPlayersOk = true;
                 for (Player player : game.getPlayers()) {
                     player.setFinishedBuilding(true);
+                    if (player.getPosition() == -1) {
+                        game.placeRocket(player);
+                    }
                     for (Tile[] tilesRow : player.getSpaceship().getTiles()) {
                         for (Tile tile : tilesRow) {
                             tile.setPlaceable(false);
@@ -412,12 +487,6 @@ public class GameController {
                 }
             }
         }
-        // TODO: handle disconnects and abandons
-        if (game.getPhase() == GamePhase.CARD_DISCOVERED) {
-            // No actions needed: the card handles it
-            return;
-        }
-        game.getPlayers().stream().filter(Player::hasAbandoned).forEach((p) -> p.setPosition(-1));
         game.getAbandonedPlayers().forEach(p -> {
             if (p.getPosition() != -1) {
                 game.getBoard().getPath()[p.getPosition()].setOccupied(false);
@@ -425,18 +494,24 @@ public class GameController {
             }
         });
         sortPlayersByPosition(game.getPlayers());
-        game.getActivePlayers().clear();
-        game.getActivePlayers().addAll(game.getPlayers().stream().filter((p) -> !p.hasAbandoned()).toList());
-        if (game.getPhase() == GamePhase.ADVENTURE_IDLE) {
-            for (Player player : game.getPlayers()) {
-                player.setPlayerPhase(PlayerPhase.WAITING);
-            }
-            game.getPlayers().getFirst().setPlayerPhase(PlayerPhase.IDLE);
+        if (game.getActivePlayers().stream().allMatch((p) -> p.hasAbandoned() || !p.isConnected())) {
+            game.setPhase(GamePhase.END_OF_GAME);
         }
-        game.getPlayers().stream()
-                .filter((p) -> p.getPlayerPhase() == null)
-                .forEach((p) -> p.setPhase(game.getPhase(), PlayerPhase.IDLE));
-        setPhaseHandlers();
+        else {
+            game.getActivePlayers().clear();
+            game.getActivePlayers().addAll(game.getPlayers().stream()
+                    .filter((p) -> !p.hasAbandoned()).toList());
+            if (game.getPhase() == GamePhase.ADVENTURE_IDLE) {
+                for (Player player : game.getPlayers()) {
+                    player.setPlayerPhase(PlayerPhase.WAITING);
+                }
+                game.getActivePlayers().stream().filter(Player::isConnected).findFirst().ifPresent((p) -> p.setPlayerPhase(PlayerPhase.IDLE));
+            }
+            game.getPlayers().stream()
+                    .filter((p) -> p.getPlayerPhase() == null)
+                    .forEach((p) -> p.setPlayerPhase(PlayerPhase.IDLE));
+            setPhaseHandlers();
+        }
         if (game.getPhase() == GamePhase.END_OF_GAME) {
             GameResults[] results = game.endOfGame();
             game.getPlayers().parallelStream().forEach((p) -> {
@@ -543,11 +618,9 @@ public class GameController {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/spaceship/choose",
                                 this::chooseSpaceship, Integer.class, String.class);
                     }
-                    else {
-                        if (player.getSpaceship().checkIntegrity()) {
-                            view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
-                                    this::placeRocket, Void.class, String.class);
-                        }
+                    else if (player.getSpaceship().checkIntegrity()) {
+                        view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
+                                this::placeRocket, Void.class, String.class);
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/components/discard",
                                 this::discardComponent, ComponentChoice.class, String.class);
                     }
@@ -570,10 +643,10 @@ public class GameController {
                                     game.getActivePlayers().remove(virtualView.getUser().getPlayer());
                                     game.getAbandonedPlayers().add(virtualView.getUser().getPlayer());
                                     if (!game.getActivePlayers().isEmpty()) {
-                                        game.getActivePlayers().getFirst()
-                                                .getUser().getVirtualView()
+                                        game.getActivePlayers().stream().filter(Player::isConnected).findFirst().ifPresent((p) ->
+                                                p.getUser().getVirtualView()
                                                 .getDispatcher().registerHandler(game.getPhase().name() + "/draw-card",
-                                                        this::drawCard, Void.class, Boolean.class);
+                                                        this::drawCard, Void.class, Boolean.class));
                                     }
                                     game.updateSerial();
                                     return new Message<>(ServerMessageType.ACK, null);
@@ -582,10 +655,10 @@ public class GameController {
                             }, Void.class, Boolean.class);
                 }
                 if (!game.getActivePlayers().isEmpty()) {
-                    game.getActivePlayers().getFirst()
-                            .getUser().getVirtualView()
+                    game.getActivePlayers().stream().filter(Player::isConnected).findFirst().ifPresent((p) ->
+                            p.getUser().getVirtualView()
                             .getDispatcher().registerHandler(game.getPhase().name() + "/draw-card",
-                                    this::drawCard, Void.class, Boolean.class);
+                                    this::drawCard, Void.class, Boolean.class));
                 }
             }
             case END_OF_GAME -> {

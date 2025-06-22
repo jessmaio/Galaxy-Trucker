@@ -1,7 +1,7 @@
 package it.polimi.ingsw.psp52.model;
 
-import it.polimi.ingsw.psp52.model.components.Cabin;
-import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.*;
+import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
 import java.io.Serializable;
@@ -116,7 +116,7 @@ public class Spaceship implements Serializable {
 
         //Only spaceships with human crew or with cabins to host them can be selected
         List<Spaceship> removedSpaceshipPieces = new ArrayList<>();
-        List<Cabin> cabins = player.getController().getCabins();
+        List<Cabin> cabins = getCabins();
         for (int i = 0; i < spaceshipPieces.size(); i++) {
             boolean flaggedToRemove;
             List<Component> spaceshipPieceComponents = Arrays.stream(spaceshipPieces.get(i).getTiles())
@@ -187,5 +187,120 @@ public class Spaceship implements Serializable {
                 }
             }
         }
+    }
+
+    public List<Cannon> getCannons() {
+        List<Cannon> cannons = new ArrayList<>();
+        ComponentVisitor cv = new CannonVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    cannons.add((Cannon) c);
+                }
+            }
+        }
+        return cannons;
+    }
+
+    public List<Engine> getEngines() {
+        List<Engine> engines = new ArrayList<>();
+        ComponentVisitor cv = new EngineVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    engines.add((Engine) c);
+                }
+            }
+        }
+        return engines;
+    }
+
+    public List<Shield> getShields() {
+        List<Shield> shields = new ArrayList<>();
+        ComponentVisitor cv = new ShieldVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    shields.add((Shield) c);
+                }
+            }
+        }
+        return shields;
+    }
+
+    public List<CargoHold> getCargoHolds() {
+        List<CargoHold> cargoHolds = new ArrayList<>();
+        ComponentVisitor cv = new CargoHoldVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    cargoHolds.add((CargoHold) c);
+                }
+            }
+        }
+        return cargoHolds;
+    }
+
+    public List<Cabin> getCabins() {
+        List<Cabin> cabins = new ArrayList<>();
+        ComponentVisitor cv = new CabinVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    cabins.add((Cabin) c);
+                }
+            }
+        }
+        return cabins;
+    }
+
+    public List<BatteryUnit> getBatteryUnits() {
+        List<BatteryUnit> batteryUnits = new ArrayList<>();
+        ComponentVisitor cv = new BatteryUnitVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    batteryUnits.add((BatteryUnit) c);
+                }
+            }
+        }
+        return batteryUnits;
+    }
+
+    public List<LifeSupportSystem> getLifeSupportSystems() {
+        List<LifeSupportSystem> lifeSupportSystems = new ArrayList<>();
+        ComponentVisitor cv = new LifeSupportSystemVisitor();
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    lifeSupportSystems.add((LifeSupportSystem) c);
+                }
+            }
+        }
+        return lifeSupportSystems;
+    }
+
+    public int countExposedConnectors() {
+        int count = 0;
+        for (Tile[] tileRow : tiles) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null) {
+                    for (Connector connector : c.getConnectors().values()) {
+                        if (connector.isExposed()) {
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+        return count;
     }
 }

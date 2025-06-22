@@ -51,12 +51,12 @@ public class MeteorsCard extends Card {
     }
 
     @Override
-    public void discover(Game game) {
+    public synchronized void discover(Game game) {
         super.discover(game);
         newTurnStart();
     }
 
-    private void newTurnStart() {
+    private synchronized void newTurnStart() {
         componentsToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -65,13 +65,17 @@ public class MeteorsCard extends Card {
             getGame().getController().nextGamePhase();
             return;
         }
-        getGame().getTurn().getFirst().setPlayerPhase(PlayerPhase.THROWING);
+        Player p = getGame().getTurn().getFirst();
+        p.setPlayerPhase(PlayerPhase.THROWING);
         getGame().clearDiceValues();
-        registerAction(getGame().getTurn().getFirst(), "throw-dice", this::throwDice, Void.class, Void.class);
+        registerAction(p, "throw-dice", this::throwDice, Void.class, Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
     }
 
-    private Message<Void> throwDice(VirtualView virtualView, Object body) {
+    private synchronized Message<Void> throwDice(VirtualView virtualView, Object body) {
         getGame().getController().throwDice();
         if (meteorsThrown >= meteors.size()) {
             // No more meteors to throw Exception
@@ -85,7 +89,7 @@ public class MeteorsCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private void startActivation() {
+    private synchronized void startActivation() {
         if (getGame().getTurn().isEmpty()) {
             fireMeteor();
             return;
@@ -98,10 +102,13 @@ public class MeteorsCard extends Card {
                 this::activateComponents,
                 ComponentChoice[].class,
                 Void.class);
+        if (current.getUser().getVirtualView().isInactive()) {
+            actionAutoplay(current);
+        }
         getGame().updateSerial();
     }
 
-    private Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
+    private synchronized Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
         if (componentsChosen == null) {
@@ -152,11 +159,14 @@ public class MeteorsCard extends Card {
                 this::resourcesTransaction,
                 ResourceTransaction[].class,
                 Void.class);
+        if (!p.isConnected()) {
+            actionAutoplay(p);
+        }
         getGame().updateSerial();
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
+    private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
             resourceTransactions = new ResourceTransaction[0];
@@ -167,13 +177,13 @@ public class MeteorsCard extends Card {
         if (meteorsThrown < 0 || meteorsThrown >= meteors.size()) {
             return new Message<>(ServerMessageType.ERROR, "Can't perform this operation", null);
         }
-        p.getController().getCannons().forEach(c -> {
+        p.getSpaceship().getCannons().forEach(c -> {
             if (c.isAlwaysActive() ||
                     componentsToActivate.stream().anyMatch((x) -> c.getRow().equals(x.getRow()) && c.getColumn().equals(x.getColumn()))) {
                 c.setActive(true);
             }
         });
-        p.getController().getShields().forEach(s -> {
+        p.getSpaceship().getShields().forEach(s -> {
             if (s.isAlwaysActive() ||
                     componentsToActivate.stream().anyMatch((c) -> s.getRow().equals(c.getRow()) && s.getColumn().equals(c.getColumn()))) {
                 s.setActive(true);
@@ -187,17 +197,17 @@ public class MeteorsCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
-    private void fireMeteor() {
+    private synchronized void fireMeteor() {
         if (meteorsThrown >= meteors.size()) {
             getGame().getController().nextGamePhase();
             return;
         }
         for (Player p : getGame().getActivePlayers()) {
             meteors.get(meteorsThrown).fire(p, getGame().getLevel());
-            for (Cannon c : p.getController().getCannons()) {
+            for (Cannon c : p.getSpaceship().getCannons()) {
                 c.setActive(false);
             }
-            for (Shield s : p.getController().getShields()) {
+            for (Shield s : p.getSpaceship().getShields()) {
                 s.setActive(false);
             }
             List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
@@ -209,6 +219,9 @@ public class MeteorsCard extends Card {
                         this::chooseSpaceship,
                         Integer.class,
                         Void.class);
+                if (!p.isConnected()) {
+                    actionAutoplay(p);
+                }
             }
         }
         meteorsThrown++;
