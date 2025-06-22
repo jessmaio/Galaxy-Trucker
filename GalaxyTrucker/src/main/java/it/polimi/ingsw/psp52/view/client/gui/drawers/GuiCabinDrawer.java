@@ -30,23 +30,11 @@ public class GuiCabinDrawer extends GuiComponentDrawer{
         StackPane.setMargin(crew1, new Insets(0,30*widthPerc,0,0));
         StackPane.setMargin(crew2, new Insets(0,0,0,30*widthPerc));
 
-        crew1.setStyle("-fx-background-color: red");
-        crew2.setStyle("-fx-background-color: red");
+        GuiResourceDrawer.drawResource(cabin.getCrew(0), crew1, 20*heightPerc, 15*widthPerc, true);
+        GuiResourceDrawer.drawResource(cabin.getCrew(1), crew2, 20*heightPerc, 15*widthPerc, true);
 
         pane.getChildren().add(crew1);
         pane.getChildren().add(crew2);
-
-        //setCrewClickListener(crew1);
-        //setCrewClickListener(crew2);
-    }
-
-    private void setCrewClickListener(StackPane crew){
-        crew.setOnMouseClicked(_ -> {
-            Random random = new Random();
-            int color = random.nextInt(0xFFFFFF + 1);
-            String hexColor = String.format("#%06X", color);
-            crew.setStyle("-fx-background-color: " + hexColor);
-        });
     }
 
 }

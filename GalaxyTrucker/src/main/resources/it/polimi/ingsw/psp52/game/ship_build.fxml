@@ -215,24 +215,6 @@
                               </AnchorPane>
                            </children>
                         </VBox>
-                        <VBox>
-                           <children>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="grantedResourcesTilePane" prefColumns="1" prefRows="1">
-                                       <padding>
-                                          <Insets bottom="10.0" left="5.0" top="10.0" />
-                                       </padding>
-                                    </TilePane>
-                                 </content>
-                              </ScrollPane>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="revokedResourcesTilePane" prefColumns="99" prefRows="1" />
-                                 </content>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                      </children>
                   </VBox>
                </right>

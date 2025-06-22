@@ -13,18 +13,24 @@ public final class GuiResourceDrawer {
 
     }
 
-    public static void drawResource(Resource resource, StackPane pane, double height, double width){
+    public static void drawResource(Resource resource, StackPane pane, double height, double width, boolean voidAndVisible){
+        pane.setPrefHeight(height);
+        pane.setPrefWidth(width);
         if(resource != null){
             pane.getChildren().clear();
             ImageView resourceIcon = new ImageView(new Image(Objects.requireNonNull(GuiResourceDrawer.class
-                    .getResourceAsStream("/galaxy_trucker_imgs/" + resource.getIcon()))));
+                    .getResourceAsStream("/images/assets/" + resource.getIcon()))));
             resourceIcon.setFitHeight(height);
             resourceIcon.setFitWidth(width);
             resourceIcon.setPreserveRatio(true);
             pane.getChildren().add(resourceIcon);
-        }else{
+        }
+        else if (voidAndVisible){
             pane.getChildren().clear();
-            pane.setStyle("");
+            pane.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 100%, rgba(128, 0, 0, 0.3), rgba(128, 0, 0, 0.8))");
+        }
+        else{
+            pane.getChildren().clear();
         }
     }
 }

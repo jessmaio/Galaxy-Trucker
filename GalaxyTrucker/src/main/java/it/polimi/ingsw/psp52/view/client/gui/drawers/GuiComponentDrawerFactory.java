@@ -14,6 +14,8 @@ public final class GuiComponentDrawerFactory {
                 case BatteryUnit bu -> new GuiBatteryUnitDrawer(bu);
                 case Cabin c -> new GuiCabinDrawer(c);
                 case CargoHold ch -> new GuiCargoHoldDrawer(ch);
+                case Cannon c -> new GuiCannonDrawer(c);
+                case Engine e -> new GuiEngineDrawer(e);
                 default -> new GuiComponentDrawer();
             };
         }

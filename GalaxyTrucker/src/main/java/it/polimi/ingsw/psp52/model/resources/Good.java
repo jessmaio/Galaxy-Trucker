@@ -11,7 +11,7 @@ public class Good extends Resource {
     private final GoodType goodType;
 
     public Good(GoodType goodType) {
-        super("Good", "");
+        super("Good", "cargo/" + goodType.name().toLowerCase() + "-good.png");
         this.goodType = goodType;
     }
 

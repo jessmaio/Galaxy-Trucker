@@ -7,7 +7,7 @@ import it.polimi.ingsw.psp52.model.components.Component;
 public class Battery extends Resource {
 
     public Battery() {
-        super("Battery", "");
+        super("Battery", "batteries/battery.png");
     }
 
     private Battery(Battery other) {

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.gui.drawers;
 
 import it.polimi.ingsw.psp52.model.Deck;
+import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import javafx.geometry.Insets;
 import javafx.scene.image.Image;
@@ -17,13 +18,19 @@ public class GuiCardDrawer {
 
     }
 
-    private void drawCard(Card card, StackPane pane) {
+    public void drawCard(Card card, StackPane pane, double height, boolean discovered) {
         if(pane != null) {
             if(card != null){
-                ImageView icon = new ImageView(new Image(Objects.requireNonNull(getClass()
+                ImageView icon;
+                if(discovered){
+                    icon = new ImageView(new Image(Objects.requireNonNull(getClass()
                             .getResourceAsStream("/images/" + card.getIcon()))));
+                }else{
+                    icon = new ImageView(new Image(Objects.requireNonNull(getClass()
+                            .getResourceAsStream("/images/cards/card_back_" + card.getLevel().toString().toLowerCase() + ".jpg"))));
+                }
                 icon.setPreserveRatio(true);
-                icon.setFitHeight(350);
+                icon.setFitHeight(height);
                 pane.getChildren().clear();
                 pane.getChildren().add(icon);
             }
@@ -48,7 +55,7 @@ public class GuiCardDrawer {
             StackPane pane = new StackPane();
             hBox.getChildren().add(pane);
             HBox.setMargin(pane, new Insets(20, rightMarginPanes, 0, 0));
-            drawCard(card, pane);
+            drawCard(card, pane, 350, true);
         }
     }
 }

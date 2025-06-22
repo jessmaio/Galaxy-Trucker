@@ -1,9 +1,12 @@
 package it.polimi.ingsw.psp52.view.client.gui.drawers;
 
 import it.polimi.ingsw.psp52.model.components.Component;
+import javafx.scene.effect.InnerShadow;
 import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
+
 import java.util.Objects;
 
 public class GuiComponentDrawer {
@@ -12,7 +15,7 @@ public class GuiComponentDrawer {
 
     }
 
-    public void drawComponent(Component component, StackPane pane, double height, double width) {
+    public void drawComponent(Component component, StackPane pane, double height, double width, boolean valid) {
         if(pane != null) {
             if(component != null){
                 ImageView icon;
@@ -29,6 +32,14 @@ public class GuiComponentDrawer {
                 pane.getChildren().clear();
                 pane.getChildren().add(icon);
                 addClickablePanes(component, pane, height, width);
+                checkActivation(icon);
+                if(!valid){
+                    InnerShadow innerShadow = new InnerShadow();
+                    innerShadow.setColor(Color.RED);
+                    innerShadow.setRadius(40.0);
+                    innerShadow.setChoke(0.0);
+                    icon.setEffect(innerShadow);
+                }
                 switch (component.getOrientation()){
                     case UP -> pane.setRotate(0);
                     case DOWN -> pane.setRotate(180);
@@ -42,6 +53,10 @@ public class GuiComponentDrawer {
     }
 
     protected void addClickablePanes(Component component, StackPane pane, double height, double width) {
+
+    }
+
+    protected void checkActivation(ImageView icon) {
 
     }
 

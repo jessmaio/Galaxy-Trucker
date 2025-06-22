@@ -21,14 +21,8 @@ public class GuiBatteryUnitDrawer extends GuiComponentDrawer {
             case 2 -> addTwoBatteries(pane, height, width);
             case 3 -> addThreeBatteries(pane, height, width);
         }
-        drawAvailableBatteries(pane, height, width);
     }
 
-    private void drawAvailableBatteries(StackPane pane, double height, double width){
-        for(int i = 1; i < pane.getChildren().size(); i++){
-            GuiResourceDrawer.drawResource(batteryUnit.getBattery(i-1), (StackPane) pane.getChildren().get(i), height, width);
-        }
-    }
 
     private void addTwoBatteries(StackPane pane, double height, double width){
         StackPane battery1 = new StackPane();
@@ -45,13 +39,11 @@ public class GuiBatteryUnitDrawer extends GuiComponentDrawer {
         StackPane.setMargin(battery1, new Insets(0,19*widthPerc,0,0));
         StackPane.setMargin(battery2, new Insets(0,0,0,19*widthPerc));
 
-        battery1.setStyle("-fx-background-color: red");
-        battery2.setStyle("-fx-background-color: red");
+        GuiResourceDrawer.drawResource(batteryUnit.getBattery(0), battery1, 43*heightPerc, 18*widthPerc, false);
+        GuiResourceDrawer.drawResource(batteryUnit.getBattery(1), battery2, 43*heightPerc, 18*widthPerc, false);
+
         pane.getChildren().add(battery1);
         pane.getChildren().add(battery2);
-
-        //setCrewClickListener(battery1);
-        //setCrewClickListener(battery2);
     }
 
     private void addThreeBatteries(StackPane pane, double height, double width){
@@ -73,17 +65,13 @@ public class GuiBatteryUnitDrawer extends GuiComponentDrawer {
         StackPane.setMargin(battery2, new Insets(0,0,0,0));
         StackPane.setMargin(battery3, new Insets(0,0,0,37*widthPerc));
 
-        battery1.setStyle("-fx-background-color: red");
-        battery2.setStyle("-fx-background-color: red");
-        battery3.setStyle("-fx-background-color: red");
+        GuiResourceDrawer.drawResource(batteryUnit.getBattery(0), battery1, 43*heightPerc, 18*widthPerc, false);
+        GuiResourceDrawer.drawResource(batteryUnit.getBattery(1), battery2, 43*heightPerc, 18*widthPerc, false);
+        GuiResourceDrawer.drawResource(batteryUnit.getBattery(2), battery3, 43*heightPerc, 18*widthPerc, false);
 
         pane.getChildren().add(battery1);
         pane.getChildren().add(battery2);
         pane.getChildren().add(battery3);
-
-        //setCrewClickListener(battery1);
-        //setCrewClickListener(battery2);
-        //setCrewClickListener(battery3);
     }
 
     private void setCrewClickListener(StackPane crew){
