@@ -161,10 +161,7 @@ class GameControllerTest{
         Message<?> message2 = view2.handleMessage(new Message<>("SHIP_BUILD/board/place-rocket", null));
 
         // Messaggio di discard per il motore
-        ComponentChoice choice = new ComponentChoice(
-                motorTile.getRow() + ship.getStartingRow(),
-                motorTile.getColumn() + ship.getStartingCol()
-        );
+        ComponentChoice choice = new ComponentChoice(1,4);
         Message<?> discardMsg = view1.handleMessage(new Message<>("SHIP_FIX/components/discard", choice));
 
         // Verifiche
@@ -300,19 +297,23 @@ class GameControllerTest{
 
     @Test
     void testSortPlayersByPosition() {
-        Player p1 = players.get(0);
-        Player p2 = players.get(1);
+
+        Player p1 = players.stream().filter(p -> p.getColor() == PlayerColor.GREEN).findFirst().orElseThrow();
+        Player p2 = players.stream().filter(p -> p.getColor() == PlayerColor.BLUE).findFirst().orElseThrow();
         p1.setLap(1);
         p1.setPosition(5);
         p2.setLap(1);
         p2.setPosition(10);
         Collections.shuffle(players);
-        controller.sortPlayersByPosition();
-        assertEquals(p2, game.getPlayers().get(0));
+        controller.sortPlayersByPosition(game.getPlayers());
+        assertEquals(p2.getColor(), game.getPlayers().get(0).getColor());
         p1.setLap(2);
-        controller.sortPlayersByPosition();
-        assertEquals(p1, game.getPlayers().get(0));
+        controller.sortPlayersByPosition(game.getPlayers());
+        assertEquals(p1.getColor(), game.getPlayers().get(0).getColor());
     }
+
+
+
 
     @Test
     void testConstructorWithNameAndLevel() {

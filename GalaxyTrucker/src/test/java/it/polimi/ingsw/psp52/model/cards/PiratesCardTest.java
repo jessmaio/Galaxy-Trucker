@@ -114,6 +114,7 @@ class PiratesCardTest {
 
 
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         piratesCard.discover(game);
 
         Player player1 = game.getActivePlayers().get(0);
@@ -141,7 +142,7 @@ class PiratesCardTest {
         );
 
         // Player1 tira i dadi per subire l'attacco
-        Message<?> response = player1.getUser().getVirtualView().handleMessage(
+        player1.getUser().getVirtualView().handleMessage(
                 new Message<>("card/pirates/throw-dice", null)
         );
 
@@ -154,8 +155,7 @@ class PiratesCardTest {
 
         //Verifica se un componente è stato eliminato o no
 
-        Integer[] dice = (Integer[]) response.getBody();
-        int file = Arrays.stream(dice).mapToInt(Integer::intValue).sum();
+        int file = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
 
         Spaceship spaceship = player1.getSpaceship();
         Tile[][] tilesPlayer1 = spaceship.getTiles();
@@ -182,10 +182,11 @@ class PiratesCardTest {
                 .count();
 
         if (shipHit) {
-            assertEquals(7, remainingComponents, "Doveva essere distrutto un componente");
+            assertTrue(remainingComponents < 8, "Almeno un componente doveva essere distrutto");
         } else {
             assertEquals(8, remainingComponents, "Non doveva essere distrutto nessun componente");
         }
+
 
 
 

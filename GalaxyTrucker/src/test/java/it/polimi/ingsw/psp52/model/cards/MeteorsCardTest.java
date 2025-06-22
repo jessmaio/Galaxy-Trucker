@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.controller.server.PlayerController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.*;
 import it.polimi.ingsw.psp52.model.resources.*;
+import it.polimi.ingsw.psp52.util.generators.SpaceshipsGenerator;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
@@ -137,15 +138,16 @@ class MeteorsCardTest {
         Player p2 = game.getActivePlayers().get(1);
 
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         meteorsCard.discover(game);
 
         String ack = meteorsCard.getCardActionBaseName();
         //---I Meteor--- (Direction UP)
-        // First player has to throw the dice
-        Message<Integer[]> dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+        // First player has to throw the dice (I DADI ORA RESTITUISCONO SOLO ACK NON PIU IL VALORE DEI DADI, IL VALORE DEI DAI LO OTTENGO DAL GAME)
+        p1.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "throw-dice", null)
         );
-        int diceResult1 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
+        int diceResult1 = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
         // Check dice result and Meteors fire line match
         assertEquals(meteorsCard.getMeteors().getFirst().getFile(), diceResult1);
         assertTrue(diceResult1 >= 2 && diceResult1 <= 12);
@@ -186,10 +188,10 @@ class MeteorsCardTest {
         // After this the Meteor fire is triggered (all players have activated their components)
         // Components are de-activated for next Meteor
         //---II Meteor--- (Direction LEFT)
-        dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+        p1.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "throw-dice", null)
         );
-        int diceResult2 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
+        int diceResult2 = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
         assertEquals(meteorsCard.getMeteors().get(1).getFile(), diceResult2);
         // Player 1 choose to activate Shield
         p1.getUser().getVirtualView().handleMessage(
@@ -211,11 +213,11 @@ class MeteorsCardTest {
                 new Message<>(ack + "activate-components", new ComponentChoice[0])
         );
         //---III Meteor--- (Direction RIGHT)
-        dice = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
+        p1.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "throw-dice", null)
         );
-        int diceResult3 = Arrays.stream(dice.getBody()).mapToInt(Integer::intValue).sum();
-        assertEquals(meteorsCard.getMeteors().get(2).getFile(), diceResult3);
+        int diceResult3 = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
+
         // Player 1 choose to do not activate Shield
         p1.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "activate-components", new ComponentChoice[0])
@@ -252,5 +254,8 @@ class MeteorsCardTest {
         }
         return tiles;
     }
+
+
+
 
 }

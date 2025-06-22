@@ -110,8 +110,8 @@ class CombatZoneCardTest {
         p0.getSpaceship().getTiles()[3][2].addComponent(p0.getSpaceship().getTiles(), batteryUnit0, true);
         p0.getSpaceship().getTiles()[2][4].addComponent(p0.getSpaceship().getTiles(), shield0, true);
         // adding Resources to Player 1
-        cabin0.addCrew(new Crew(CrewType.HUMAN), 0);
-        cabin0.addCrew(new Crew(CrewType.HUMAN), 1);
+        //cabin0.addCrew(new Crew(CrewType.HUMAN), 0);
+        //cabin0.addCrew(new Crew(CrewType.HUMAN), 1);
         cargo0.addGood(new Good(GoodType.YELLOW),0);
         cargo0.addGood(new Good(GoodType.GREEN),1);
         cargo0.addGood(new Good(GoodType.BLUE), 2);
@@ -182,6 +182,12 @@ class CombatZoneCardTest {
                     return 0;
                 }).sum();
          */
+
+
+        // ---Card discover---
+        game.getController().nextGamePhase();
+        combatZoneCard1.discover(game);
+
         int startCrew1 = p1.getController().getCabins().stream()
                 .mapToInt(c -> c.getCrew().size()).sum();
         int startBatteries2 = p2.getController().getBatteryUnits().stream()
@@ -190,15 +196,18 @@ class CombatZoneCardTest {
         System.out.println("Initial crew p1: " + startCrew1);
         System.out.println("Initial batteries p2: " + startBatteries2);
 
-        // ---Card discover---
-        game.getController().nextGamePhase();
-        combatZoneCard1.discover(game);
-
         // Crew Criterion -> Player 2 loses 1 flightDay (checked before)
 
         // Engine Criterion -> Player 1 doesn't have Engines to activate
         // Handle Player 2 Engines activation choice:
         String ack = combatZoneCard1.getCardActionBaseName();
+
+        // Player 1 (p1) non attiva nessun componente
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[0])
+        );
+
+
         p2.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(3,3)
@@ -252,12 +261,19 @@ class CombatZoneCardTest {
         // ---Spaceships creation---
         // ---Card discover---
         game.getController().nextGamePhase();
+        game.getController().nextGamePhase();
         combatZoneCard1.discover(game);
         // Crew Criterion -> Player 2 loses 1 flightDay (checked before)
 
         // Engine Criterion -> Player 1 doesn't have Engines to activate
         // Handle Player 2 Engines activation choice:
         String ack = combatZoneCard1.getCardActionBaseName();
+
+        // p1 non attiva nessun componente
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "activate-components", new ComponentChoice[0])
+        );
+
         p2.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(3,3)
@@ -318,10 +334,10 @@ class CombatZoneCardTest {
         // Player 1 gets incomingFire attack
         // ---I incomingFire---
         // Handle Player 1 throw dice:
-        Message<?> dice1 = p1.getUser().getVirtualView().handleMessage(
+        p1.getUser().getVirtualView().handleMessage(
                 new Message<>(ack + "throw-dice", null)
         );
-        int file1 = Arrays.stream((Integer[]) dice1.getBody()).mapToInt(Integer::intValue).sum();
+        int file1 = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
         int recordedFile1 = combatZoneCard1.getIncomingFire().getFirst().getFile();
 
 
@@ -340,10 +356,10 @@ class CombatZoneCardTest {
                         )})
         );
         // ---II IncomingFire---
-        Message<?> dice2 = (Message<Integer[]>) p1.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "throw-dice", new Object())
+        p1.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "throw-dice", null)
         );
-        int file2 = Arrays.stream((Integer[]) dice2.getBody()).mapToInt(Integer::intValue).sum();
+        int file2 = Arrays.stream(game.getDiceValues()).mapToInt(Integer::intValue).sum();
         int recordedFile2 = combatZoneCard1.getIncomingFire().get(1).getFile();
 
         // Handle Player 1 Shield activation choice for II incomingFire::

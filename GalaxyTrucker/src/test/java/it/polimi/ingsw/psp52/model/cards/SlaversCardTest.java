@@ -28,7 +28,7 @@ class SlaversCardTest {
 
     @BeforeEach
     void setUp() {
-        // ---Creazione players---
+        // Creazione players
         List<Player> players = new ArrayList<>();
 
         for (int i = 0; i < 2; i++) {
@@ -42,7 +42,7 @@ class SlaversCardTest {
             players.add(player);
         }
 
-        // ---Creazione game---
+        // Creazione game
         this.game = new Game("newGame", GameLevel.FIRST_FLIGHT);
         game.getPlayers().addAll(players);
         GameController gameController = new GameController(game);
@@ -74,7 +74,7 @@ class SlaversCardTest {
     @Test
     void firstPlayerWins() {
         Player firstPlayer = game.getActivePlayers().getFirst();
-        // ---Creazione Nave firstPlayer---
+        // Creazione Nave firstPlayer
         // firstPlayer 2 cabine totali, 6 cannoni
         Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         Cannon cannon1 = new Cannon("iconCannon", connectors, 2f, 0);
@@ -106,13 +106,24 @@ class SlaversCardTest {
         System.out.println("Total firepower: " + totalFirepower);
         System.out.println("Total Crew: " + totalCrew);
 
-        // ---Avvia la carta---
+        // Avvia la carta
+        game.getController().nextGamePhase();
         game.getController().nextGamePhase();
         slaversCard.discover(game);
 
         String ack = slaversCard.getCardActionBaseName();
         firstPlayer.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-cannons", new ComponentChoice[0]));
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
+                        new ComponentChoice(1, 2),
+                        new ComponentChoice(1, 3),
+                        new ComponentChoice(2, 4)
+                })
+        );
+        firstPlayer.getUser().getVirtualView().handleMessage(
+                new Message<>(ack + "resources-transaction", new ResourceTransaction[0])
+        );
+
+
         int finalCredits = firstPlayer.getCredits();
         System.out.println("Final Credits: " + finalCredits);
         assertEquals(10, finalCredits);
@@ -120,7 +131,7 @@ class SlaversCardTest {
     @Test
     void withActivation(){
         Player firstPlayer = game.getActivePlayers().getFirst();
-        // ---Creazione Nave firstPlayer---
+        // Creazione Nave firstPlayer
         // firstPlayer 2 cabine totali, 3 cannoni (6 potenza di fuoco totale)
         Cabin cabin1 = new Cabin("iconCabin", connectors, 2);
         Cannon cannon1 = new Cannon("iconCannon", connectors, 2f, 1);
@@ -160,14 +171,15 @@ class SlaversCardTest {
         System.out.println("Total firepower: " + totalFirepower);
         System.out.println("Total Crew: " + totalCrew);
 
-        // ---Avvia la carta---
+        // Avvia la carta
+        game.getController().nextGamePhase();
         game.getController().nextGamePhase();
         slaversCard.discover(game);
 
         firstPlayer.getUser().getVirtualView().setUser(firstPlayer.getUser());
         String ack = slaversCard.getCardActionBaseName();
         firstPlayer.getUser().getVirtualView().handleMessage(
-                new Message<>(ack + "activate-cannons", new ComponentChoice[]{
+                new Message<>(ack + "activate-components", new ComponentChoice[]{
                         new ComponentChoice(1, 2),
                         new ComponentChoice(1, 3),
                         new ComponentChoice(2, 4)
@@ -219,5 +231,16 @@ class SlaversCardTest {
         }
         return tiles;
     }
+
+    @Test
+    void testGetters() {
+        SlaversCard card = new SlaversCard("icon", GameLevel.FIRST_FLIGHT, 3, 5, 2, 1);
+
+        assertEquals(3, card.getFlightDays());
+        assertEquals(5, card.getRequiredFirepower());
+        assertEquals(2, card.getCredits());
+        assertEquals(1, card.getCrewLost());
+    }
+
 
 }
