@@ -504,4 +504,188 @@ class GameControllerTest{
         Message<?> errorMessage = view.handleMessage(new Message<>("SHIP_FIX/spaceship/choose", -1));
         assertEquals(ServerMessageType.ERROR.name(), errorMessage.getType());
     }
+
+
+    @Test
+    void testRotateComponent() {
+        controller.nextGamePhase(); // -> SHIP_BUILD
+        Player player = players.get(0);
+
+        // Crea un componente in mano
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction d : Direction.values()) connectors.put(d, new Connector(ConnectorType.UNIVERSAL));
+        Engine engine = new Engine("e1", connectors, 1, 0);
+        engine.discover();
+
+        player.setHand(engine);
+
+        // Simula comando rotate
+        Message<?> response = view1.handleMessage(new Message<>("SHIP_BUILD/components/rotate", Direction.RIGHT));
+
+        assertEquals(ServerMessageType.ACK.name(), response.getType());
+    }
+
+
+
+    @Test
+    void testReserveAndDeReserveHandlers() {
+        controller.nextGamePhase(); // Vai a SHIP_BUILD
+        Player player = players.get(0);
+
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
+        }
+        Engine engine = new Engine("reserved-engine", new EnumMap<>(connectors), 1, 0);
+        engine.discover();
+        player.setHand(engine);
+
+        Message<?> reserveMessage = view1.handleMessage(new Message<>("SHIP_BUILD/components/reserve", null));
+
+        assertEquals(ServerMessageType.ACK.name(), reserveMessage.getType());
+        assertNull(player.getHand());
+        assertNotNull(player.getReservedComponents()[0]);
+
+        Message<?> deReserveMessage = view1.handleMessage(new Message<>("SHIP_BUILD/components/de-reserve", 0));
+
+        assertEquals(ServerMessageType.ACK.name(), deReserveMessage.getType());
+        assertNull(player.getReservedComponents()[0]);
+        assertSame(engine, player.getHand());
+    }
+
+
+    @Test
+    void testPlaceComponentHandler() {
+        controller.nextGamePhase(); // SHIP_BUILD
+        Player player = players.get(0);
+
+        EnumMap<Direction, Connector> connectors = new EnumMap<>(Direction.class);
+        for (Direction dir : Direction.values()) {
+            connectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
+        }
+        Cabin cabin = new Cabin("test-cabin", new EnumMap<>(connectors), 2);
+        cabin.discover();
+        player.setHand(cabin);
+
+        ComponentChoice choice = new ComponentChoice(2, 2); // Centro nave
+
+        Message<?> response = view1.handleMessage(new Message<>("SHIP_BUILD/components/place", choice));
+
+        assertEquals(ServerMessageType.ACK.name(), response.getType());
+        assertNull(player.getHand());
+        assertSame(cabin, player.getSpaceship().getTiles()[2][2].getComponent());
+    }
+
+    @Test
+    void testPlaceComponent_nullPosition() {
+        controller.nextGamePhase();
+        Message<?> response = view1.handleMessage(new Message<>("SHIP_BUILD/components/place", null));
+        assertEquals(ServerMessageType.ERROR.name(), response.getType());
+    }
+
+    @Test
+    void testPlaceComponent_invalidPosition() {
+        controller.nextGamePhase();
+        Player player = players.get(0);
+
+        ComponentChoice choice = new ComponentChoice(0, 0);
+        Message<?> response = view1.handleMessage(new Message<>("SHIP_BUILD/components/place", choice));
+
+        assertEquals(ServerMessageType.ERROR.name(), response.getType());
+    }
+
+    @Test
+    void testAbandonHandler_firstTime() {
+        controller.nextGamePhase(); // SHIP_BUILD
+        view1.handleMessage(new Message<>("SHIP_BUILD/board/place-rocket", null));
+        view2.handleMessage(new Message<>("SHIP_BUILD/board/place-rocket", null));
+        // Ora è in ADVENTURE_IDLE
+
+        Player player = players.get(0);
+        assertFalse(player.hasAbandoned());
+        assertTrue(game.getActivePlayers().contains(player));
+
+        Message<?> response = view1.handleMessage(new Message<>("ADVENTURE_IDLE/abandon", null));
+
+        assertEquals(ServerMessageType.ACK.name(), response.getType());
+        assertTrue(player.hasAbandoned());
+        assertFalse(game.getActivePlayers().contains(player));
+        assertTrue(game.getAbandonedPlayers().contains(player));
+    }
+
+
+
+    @Test
+    void testAbandonHandler_alreadyAbandoned() {
+        controller.nextGamePhase();
+        view1.handleMessage(new Message<>("SHIP_BUILD/board/place-rocket", null));
+        view2.handleMessage(new Message<>("SHIP_BUILD/board/place-rocket", null));
+
+        Player player = players.get(0);
+        player.abandonTrip();
+
+        Message<?> response = view1.handleMessage(new Message<>("ADVENTURE_IDLE/abandon", null));
+
+        assertEquals(ServerMessageType.ERROR.name(), response.getType());
+    }
+
+
+    @Test
+    void testRotateHourglass_failsIfOutOfBounds() {
+        controller.nextGamePhase(); // SHIP_BUILD
+
+        int max = game.getBoard().getHourglassSlots().length;
+        for (int i = 0; i <= max; i++) {
+            game.getBoard().nextHourglassPosition();
+        }
+
+        Message<?> message = view1.handleMessage(new Message<>("SHIP_BUILD/hourglass/rotate", null));
+        assertEquals(ServerMessageType.ERROR.name(), message.getType());
+    }
+
+    @Test
+    void testRotateHourglass2() {
+        controller.nextGamePhase();
+
+        int last = game.getBoard().getHourglassSlots().length - 1;
+        for (int i = 0; i < last; i++) {
+            game.getBoard().nextHourglassPosition();
+        }
+
+        // Assicura che almeno un player non abbia finito
+        players.get(0).setFinishedBuilding(false);
+
+        Message<?> message = view1.handleMessage(new Message<>("SHIP_BUILD/hourglass/rotate", null));
+        assertEquals(ServerMessageType.ERROR.name(), message.getType());
+    }
+
+
+    @Test
+    void testRotateHourglass3() {
+        controller.nextGamePhase();
+
+        int last = game.getBoard().getHourglassSlots().length - 1;
+        for (int i = 0; i < last; i++) {
+            game.getBoard().nextHourglassPosition();
+        }
+
+        for (Player p : players) {
+            p.setFinishedBuilding(true);
+        }
+
+        Message<?> message = view1.handleMessage(new Message<>("SHIP_BUILD/hourglass/rotate", null));
+        assertEquals(ServerMessageType.ACK.name(), message.getType());
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 }
