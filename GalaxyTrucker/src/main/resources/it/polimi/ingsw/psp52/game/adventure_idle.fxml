@@ -128,12 +128,14 @@
                         </HBox>
                         <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefHeight="26.0" prefWidth="78.0" text="DRAW">
+                              <Button fx:id="play_button" mnemonicParsing="false" prefWidth="80.0" />
+                              <Button fx:id="play_IIbutton" mnemonicParsing="false" prefWidth="80.0" />
+                              <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="80.0" text="DRAW">
                                  <HBox.margin>
                                     <Insets />
                                  </HBox.margin>
                               </Button>
-                              <Button fx:id="abandon_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#abandonTrip" text="ABANDON">
+                              <Button fx:id="abandon_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#abandonTrip" prefWidth="80.0" text="ABANDON">
                                  <HBox.margin>
                                     <Insets />
                                  </HBox.margin>

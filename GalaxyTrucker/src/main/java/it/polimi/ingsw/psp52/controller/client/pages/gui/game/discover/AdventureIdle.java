@@ -1,7 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
-import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiAccessPage;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
 import it.polimi.ingsw.psp52.model.Game;
@@ -13,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class AdventureIdle extends GuiGamePage {
+    private boolean discovered = false;
 
     public AdventureIdle() {
         gamePhase = GamePhase.ADVENTURE_IDLE;
@@ -40,18 +40,25 @@ public class AdventureIdle extends GuiGamePage {
 
     @Override
     public void setGame(Game game) {
-        if (game.getPhase() != gamePhase) {
+        if (game == null) return;
+        if (game.getPhase() != gamePhase && game.getPhase() != GamePhase.CARD_DISCOVERED) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
         }
         else if (currentGameSerial < game.getSerial()) {
             this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
+            this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
-            new ClientPlayerController(this.player);
         }
+        if (game.getPhase() == GamePhase.CARD_DISCOVERED) {
+            discovered = true;
+        } else if (game.getPhase() == gamePhase) {
+            discovered = false;
+        }
+    }
+
+    public boolean isDiscovered() {
+        return discovered;
     }
 }

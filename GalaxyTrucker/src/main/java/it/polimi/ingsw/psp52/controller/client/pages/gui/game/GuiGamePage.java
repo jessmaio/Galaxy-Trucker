@@ -23,6 +23,7 @@ public abstract class GuiGamePage {
     }
 
     public void setGame(Game game) {
+        if (game == null) return;
         if (game.getPhase() != gamePhase) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
@@ -30,11 +31,17 @@ public abstract class GuiGamePage {
         }
         else if (currentGameSerial < game.getSerial()) {
             this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
+            this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
         }
+    }
+
+    protected Player findPlayer() {
+        return getGame().getActivePlayers()
+                .stream()
+                .filter(p -> p.getUser().equals(ClientController.getInstance().getUser()))
+                .findFirst()
+                .orElse(null);
     }
 
     public Player getPlayer() {
@@ -53,3 +60,13 @@ public abstract class GuiGamePage {
         return this.currentGameSerial < currentGameSerial;
     }
 }
+
+/* serve aggiornare player a ogni setGame ? se accedo sempre al player tramite game no.
+evito ridondanza devo però "cercarlo"
+* public void setPlayer() {
+        Player host = findPlayer();
+        if (host != null) {
+            this.player = host;
+        }
+    }
+*/

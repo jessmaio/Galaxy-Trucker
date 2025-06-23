@@ -31,9 +31,7 @@ public class GuiShipLoadPage extends GuiGamePage {
         }
         else if (currentGameSerial < game.getSerial()) {
             this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
+            this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
             new ClientPlayerController(this.player);
             this.player.getController().storeResources(transactions);
