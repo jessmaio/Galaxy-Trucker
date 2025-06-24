@@ -15,7 +15,6 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane fx:id="contentRoot" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover.AdventureIdleController">
@@ -116,7 +115,7 @@
                   <VBox fx:id="rightSideVBox" spacing="30.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
-                        <HBox fx:id="deckHBox" alignment="CENTER" spacing="10.0">
+                        <HBox fx:id="deckHBox" alignment="CENTER">
                            <children>
                               <StackPane fx:id="cardDisplayed" />
                               <AnchorPane>
@@ -125,11 +124,12 @@
                                  </children>
                               </AnchorPane>
                            </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </HBox>
                         <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Button fx:id="play_button" mnemonicParsing="false" prefWidth="80.0" />
-                              <Button fx:id="play_IIbutton" mnemonicParsing="false" prefWidth="80.0" />
                               <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="80.0" text="DRAW">
                                  <HBox.margin>
                                     <Insets />
@@ -145,29 +145,17 @@
                               <Insets left="10.0" />
                            </padding>
                         </HBox>
-                        <VBox fx:id="resourcesTransactionVBox">
-                           <children>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="grantedResourcesTilePane" prefColumns="1" prefRows="1">
-                                       <padding>
-                                          <Insets bottom="10.0" left="5.0" top="10.0" />
-                                       </padding>
-                                    </TilePane>
-                                 </content>
-                              </ScrollPane>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="revokedResourcesTilePane" prefColumns="99" prefRows="1" />
-                                 </content>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                      </children>
+                     <BorderPane.margin>
+                        <Insets right="5.0" />
+                     </BorderPane.margin>
                   </VBox>
                </right>
                <bottom>
-                  <Label fx:id="status_label" BorderPane.alignment="CENTER" />
+                  <Label fx:id="status_label" BorderPane.alignment="CENTER">
+                     <BorderPane.margin>
+                        <Insets bottom="5.0" />
+                     </BorderPane.margin></Label>
                </bottom>
             </BorderPane>
          </children>

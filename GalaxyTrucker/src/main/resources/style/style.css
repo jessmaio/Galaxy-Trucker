@@ -35,12 +35,21 @@
     -fx-background-color: white;
     -fx-padding: 10;
 }
+.list-view .list-cell:selected{
+    -fx-background-color: rgba(64, 29, 111, 0.5);
+    -fx-text-fill: white;
+}
+.list-view:focused .list-cell:selected{
+    -fx-background-color: #401D6F;
+    -fx-text-fill: white;
+}
+
 .main-label{
     -fx-text-fill: #313235;
     -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
-.text-field, .combo-box, .choice-box{
+.text-field, .combo-box, .choice-box, scroll-pane{
     -fx-background-color: white;
     -fx-background-radius: 5;
     -fx-border-color: gray;

@@ -5,6 +5,7 @@ import it.polimi.ingsw.psp52.model.BuildingTile;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -152,6 +153,13 @@ public abstract class GuiGamePageController extends GuiPageController {
 
     protected void drawAll(){
 
+    }
+
+    protected void setVisibility(Node node, Boolean show){
+        Platform.runLater(() -> {
+            node.setVisible(show);
+            node.setManaged(show);
+        });
     }
 
 }

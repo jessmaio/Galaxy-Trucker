@@ -12,8 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class AdventureIdle extends GuiGamePage {
-    private boolean discovered = false;
-
     public AdventureIdle() {
         gamePhase = GamePhase.ADVENTURE_IDLE;
     }
@@ -41,7 +39,7 @@ public class AdventureIdle extends GuiGamePage {
     @Override
     public void setGame(Game game) {
         if (game == null) return;
-        if (game.getPhase() != gamePhase && game.getPhase() != GamePhase.CARD_DISCOVERED) {
+        if (game.getPhase() != gamePhase) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
@@ -51,14 +49,5 @@ public class AdventureIdle extends GuiGamePage {
             this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
         }
-        if (game.getPhase() == GamePhase.CARD_DISCOVERED) {
-            discovered = true;
-        } else if (game.getPhase() == gamePhase) {
-            discovered = false;
-        }
-    }
-
-    public boolean isDiscovered() {
-        return discovered;
     }
 }

@@ -3,8 +3,6 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
-import it.polimi.ingsw.psp52.view.client.gui.cards.CardAction;
-import it.polimi.ingsw.psp52.view.client.gui.cards.CardActionFactory;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiCardDrawer;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
@@ -14,7 +12,6 @@ import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TabPane;
@@ -22,7 +19,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
@@ -41,19 +37,12 @@ public class AdventureIdleController extends GuiGamePageController {
     @FXML private StackPane cardDisplayed;
 
     @FXML private Button draw_button;
-    @FXML private Button abandon_button;
-    @FXML private Button play_button;
-    @FXML private Button play_IIbutton;
-
-    @FXML private VBox resourcesTransactionVBox;
 
     private final AdventureIdle adventureIdle = new AdventureIdle();
 
     private GuiBoardDrawer boardDrawer;
-    private GuiComponentDrawer specificDrawer;
     private final GuiCardDrawer cardDrawer = new GuiCardDrawer();
 
-    private int tempComponentTransactionSlotIndex = -1;
     private final int cardSize = 300;
 
     @FXML
@@ -78,9 +67,6 @@ public class AdventureIdleController extends GuiGamePageController {
             adventureIdle.setGame(currentGame);
             initializeGame(currentGame);
             drawAll();
-            setVisibility(play_button,false);
-            setVisibility(play_IIbutton,false);
-            setVisibility(resourcesTransactionVBox,false);
             Player leader = adventureIdle.getGame().getPlayers().getFirst();
             if (adventureIdle.getPlayer() != leader) {
                 setVisibility(draw_button, false);
@@ -111,27 +97,13 @@ public class AdventureIdleController extends GuiGamePageController {
                 for (int j = 0; j < spaceshipTiles[i].length; j++) {
                     StackPane gridPaneCell = getGridPaneCell(spaceshipGridPane, i, j);
                     if(gridPaneCell != null){
-                        specificDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[i][j].getComponent());
-                        specificDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), gridPaneCell, hComponent, wComponent, true);
-                        if(slotClickable) {
-                            //setting Resources Slots Click Listeners
-                            if (gridPaneCell.getChildren().size() > 1) {
-                                for (int index = 1; index < gridPaneCell.getChildren().size(); index++) {
-                                    StackPane slot = (StackPane) gridPaneCell.getChildren().get(index);
-                                    setSlotClickListener(slot, index - 1);
-                                }
-                            }
-                        }
+                        GuiComponentDrawer genericDrawer;
+                        genericDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[i][j].getComponent());
+                        genericDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), gridPaneCell, hComponent, wComponent, true);
                     }
                 }
             }
         }
-    }
-
-    private void setSlotClickListener(StackPane resource, int index){
-        resource.setOnMouseClicked(_ -> {
-            tempComponentTransactionSlotIndex = index;
-        });
     }
 
     private void drawOtherSpaceships() {
@@ -145,12 +117,12 @@ public class AdventureIdleController extends GuiGamePageController {
 
     private void initializeDeck(StackPane pane) {
         pane.getChildren().clear();
-        List<Deck> deck = adventureIdle.getGame().getPiles();
-        if(deck.isEmpty() || deck.getFirst().getCards().isEmpty()) {
+        Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getFirst();
+        if(card == null || adventureIdle.getGame().getPiles().isEmpty()){
                 status_label.setText("No cards in the deck");
                 return;
             }
-        cardDrawer.drawCard(deck.getFirst().getCards().getFirst(), pane, cardSize, adventureIdle.isDiscovered());
+        cardDrawer.drawCard(card, pane, cardSize, false);
     }
 
     private void drawDeck(){
@@ -161,18 +133,19 @@ public class AdventureIdleController extends GuiGamePageController {
         }
         Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getFirst();
 
-        // Rotation animation
+        // Rotation animation, after completing : Server call -> adventureIdle.draw();
         RotateTransition flipOut = new RotateTransition(Duration.millis(200), cardDisplayed);
         flipOut.setFromAngle(180);
         flipOut.setToAngle(90);
         flipOut.setAxis(Rotate.Y_AXIS);
         flipOut.setOnFinished(event -> {
             cardDisplayed.getChildren().clear();
-            cardDrawer.drawCard(card, cardDisplayed, cardSize, adventureIdle.isDiscovered());
+            cardDrawer.drawCard(card, cardDisplayed, cardSize, true);
             RotateTransition flipIn = new RotateTransition(Duration.millis(200), cardDisplayed);
             flipIn.setFromAngle(90);
             flipIn.setToAngle(0);
             flipIn.setAxis(Rotate.Y_AXIS);
+            flipIn.setOnFinished(e -> adventureIdle.draw());
             flipIn.play();
         });
         flipOut.play();
@@ -191,7 +164,6 @@ public class AdventureIdleController extends GuiGamePageController {
     public void drawCard(){
         try{
             drawDeck();
-            adventureIdle.draw();
         } catch (Exception e){
             status_label.setText("Error: " + e.getMessage());
         }
@@ -208,56 +180,22 @@ public class AdventureIdleController extends GuiGamePageController {
             catch (ClassCastException e) {
                 return;
             }
-            if (game != null && adventureIdle.needsUpdate(game.getSerial())) {
+            if (game == null) return;
+            if (adventureIdle.needsUpdate(game.getSerial())) {
                 adventureIdle.setGame(game);
-                if (adventureIdle.isDiscovered()) {
-                    Platform.runLater(this::drawCard);
-                    Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getFirst();
-                    playCard(card);
-                } else {
-                    Platform.runLater(this::drawAll);
-                }
+                Platform.runLater(this::drawAll);
             }
         }
+
         Platform.runLater(() -> {
-            if (adventureIdle.getGame().getPhase() == GamePhase.ADVENTURE_IDLE ) {
-                if (adventureIdle.getPlayer() != leader){
-                    setVisibility(draw_button, false);
-                    status_label.setText("Wait for " + leader.getUser().getUsername() + " to draw a card");
-                }
-                setVisibility(draw_button, true);
-                setVisibility(abandon_button, true);
-            } else if (adventureIdle.getGame().getPhase() == GamePhase.CARD_DISCOVERED) {
-                status_label.setText("");
+            if (adventureIdle.getPlayer() != leader){
                 setVisibility(draw_button, false);
-                setVisibility(abandon_button, false);
-
+                status_label.setText("Wait for " + leader.getUser().getUsername() + " to draw a card");
+            } else {
+                setVisibility(draw_button, true);
+                status_label.setText("Draw a card !");
             }
         });
-    }
-    
-    private void setVisibility(Node node, Boolean show){
-        Platform.runLater(() -> {
-            node.setVisible(show);
-            node.setManaged(show);
-        });
-    }
-
-    private void playCard(Card card){
-        CardAction action = CardActionFactory.factory(card);
-        Platform.runLater(() -> {
-                updateButton(play_button, action.getButtonLabel());
-                updateButton(play_IIbutton, action.getIIButtonLabel());
-        });
-    }
-
-    private void updateButton(Button button, String label){
-        boolean show = label != null && !label.isEmpty();
-        button.setVisible(show);
-        button.setManaged(show);
-        if (show) {
-            button.setText(label);
-        }
     }
 
 }

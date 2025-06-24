@@ -1,26 +1,33 @@
 package it.polimi.ingsw.psp52.view.client.gui.cards;
 
-import it.polimi.ingsw.psp52.model.Game;
-import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.cards.Card;
 
 public class DefaultActionCard implements CardAction {
-    protected final Card card;
+    protected Card card;
 
     public DefaultActionCard() {
         this.card = null;
     }
+
     public DefaultActionCard(Card card) {
         this.card = card;
     }
 
     @Override
-    public void execute(Game g, Player p){
+    public void execute(){
+    }
+
+    @Override
+    public void executeII(){
+    }
+
+    @Override
+    public void executeIII(){
     }
 
     @Override
     public String getButtonLabel() {
-        return "APPLY";
+        return null;
     }
 
     @Override
@@ -28,7 +35,9 @@ public class DefaultActionCard implements CardAction {
         return null;
     }
 
-    public String getCardActionBaseName() {
-        return card != null ? card.getCardActionBaseName() : null;
+    @Override
+    public String getIIIButtonLabel() {
+        return null;
     }
+
 }
