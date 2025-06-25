@@ -60,13 +60,3 @@ public abstract class GuiGamePage {
         return this.currentGameSerial < currentGameSerial;
     }
 }
-
-/* serve aggiornare player a ogni setGame ? se accedo sempre al player tramite game no.
-evito ridondanza devo però "cercarlo"
-* public void setPlayer() {
-        Player host = findPlayer();
-        if (host != null) {
-            this.player = host;
-        }
-    }
-*/

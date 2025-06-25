@@ -23,12 +23,13 @@ import javafx.scene.layout.*;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
-import java.util.List;
+import java.util.Arrays;
 import java.util.Map;
 
 public class CardDiscoveredController extends GuiGamePageController {
-    @FXML
-    private Label status_label;
+    @FXML private Label status_label;
+    @FXML private Label diceResult;
+
     @FXML private ImageView boardIcon;
     @FXML private ImageView spaceshipIcon;
     @FXML private ImageView rocketIcon;
@@ -102,6 +103,11 @@ public class CardDiscoveredController extends GuiGamePageController {
         drawSpaceship(discovered.getPlayer().getSpaceship().getTiles(), spaceshipGridPane, 100, 100, true);
         drawOtherSpaceships();
         drawRocketsOnBoard(boardDrawer, discovered.getGame().getPlayers());
+        if (discovered.getGame().getDiceValues()[0] != null) {
+            diceResult.setText("Dice Result: " + Arrays.stream(discovered.getGame().getDiceValues()).toList());
+        } else {
+            diceResult.setText("");
+        }
     }
 
     private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent, boolean slotClickable) {
@@ -149,11 +155,11 @@ public class CardDiscoveredController extends GuiGamePageController {
     }
 
     private void drawDeck(Game game){
-        if (discovered.getGame().getDiscoveredCard() == null){
+        if (discovered.getGame().getPiles().getFirst().getCards().getLast() == null){
             status_label.setText("No more cards in the deck");
             return;
         }
-        Card card = discovered.getGame().getDiscoveredCard();
+        Card card = discovered.getGame().getPiles().getFirst().getCards().getLast();
 
         // Rotation animation
         RotateTransition flipOut = new RotateTransition(Duration.millis(200), cardDisplayed);
@@ -186,8 +192,10 @@ public class CardDiscoveredController extends GuiGamePageController {
             if (game == null) return;
             if (discovered.needsUpdate(game.getSerial())) {
                 if (game.getPhase() == GamePhase.ADVENTURE_IDLE) drawDeck(game);
-                else discovered.setGame(game);
-                Platform.runLater(this::drawAll);
+                else {
+                    discovered.setGame(game);
+                    Platform.runLater(this::drawAll);
+                }
             }
         }
 
@@ -201,6 +209,7 @@ public class CardDiscoveredController extends GuiGamePageController {
                     status_label.setText("It's your Turn !");
                     playCard(discovered.getGame().getDiscoveredCard());
                 }
+
         });
     }
 
@@ -228,13 +237,13 @@ public class CardDiscoveredController extends GuiGamePageController {
         Button playButton = (Button) event.getSource();
         if (playButton == play_button) {
             action.execute();
-            updateButton(play_button, action.getButtonLabel());
+            playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIbutton) {
             action.executeII();
-            updateButton(play_IIbutton, action.getIIButtonLabel());
+            playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIIbutton) {
             action.executeIII();
-            updateButton(play_IIIbutton, action.getIIIButtonLabel());
+            playCard(discovered.getGame().getDiscoveredCard());
         }
     }
 }

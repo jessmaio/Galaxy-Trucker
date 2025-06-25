@@ -3,13 +3,9 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiAccessPage;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
-import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class AdventureIdle extends GuiGamePage {
     public AdventureIdle() {
@@ -36,18 +32,4 @@ public class AdventureIdle extends GuiGamePage {
         }
     }
 
-    @Override
-    public void setGame(Game game) {
-        if (game == null) return;
-        if (game.getPhase() != gamePhase) {
-            Map<String, Object> params = new HashMap<>();
-            params.put("game", game);
-            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
-        }
-        else if (currentGameSerial < game.getSerial()) {
-            this.game = game;
-            this.player = findPlayer();
-            this.currentGameSerial = game.getSerial();
-        }
-    }
 }

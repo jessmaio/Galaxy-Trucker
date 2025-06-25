@@ -20,12 +20,3 @@ public final class CardActionFactory {
         return new DefaultActionCard();
     }
 }
-/*
- * IDLE: ContinueAction
- * CHOOSING: ChoosingAction
- * LANDING: LandingAction
- * THROWING: ThrowingAction
- * ACTIVATING: ActivatingAction
- * LOADING: LoadingAction
- * Default: DefaultActionCard
- * */

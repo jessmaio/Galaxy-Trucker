@@ -117,7 +117,7 @@ public class AdventureIdleController extends GuiGamePageController {
 
     private void initializeDeck(StackPane pane) {
         pane.getChildren().clear();
-        Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getFirst();
+        Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getLast();
         if(card == null || adventureIdle.getGame().getPiles().isEmpty()){
                 status_label.setText("No cards in the deck");
                 return;
@@ -131,7 +131,7 @@ public class AdventureIdleController extends GuiGamePageController {
             status_label.setText("No cards in the deck");
             return;
         }
-        Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getFirst();
+        Card card = adventureIdle.getGame().getPiles().getFirst().getCards().getLast();
 
         // Rotation animation, after completing : Server call -> adventureIdle.draw();
         RotateTransition flipOut = new RotateTransition(Duration.millis(200), cardDisplayed);
