@@ -22,9 +22,20 @@ public class CardDiscovered extends GuiGamePage {
         gamePhase = GamePhase.CARD_DISCOVERED;
     }
 
-    public void setLocalTransaction(Game game) {
-        new ClientPlayerController(this.player);
-        this.player.getController().storeResources(transactions);
+    @Override
+    public void setGame(Game game) {
+        if (game.getPhase() != gamePhase) {
+            Map<String, Object> params = new HashMap<>();
+            params.put("game", game);
+            ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
+        }
+        else if (currentGameSerial < game.getSerial()) {
+            this.game = game;
+            this.player = findPlayer();
+            this.currentGameSerial = game.getSerial();
+            new ClientPlayerController(this.player);
+            this.player.getController().storeResources(transactions);
+        }
     }
 
     public String loadResource(int index, int row, int col, int slot){
@@ -32,7 +43,7 @@ public class CardDiscovered extends GuiGamePage {
                 index, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setLocalTransaction(game);
+            setGame(game);
             return null;
         }
         else{
@@ -45,7 +56,7 @@ public class CardDiscovered extends GuiGamePage {
                 0, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setLocalTransaction(game);
+            setGame(game);
             return null;
         }
         else{
@@ -58,7 +69,7 @@ public class CardDiscovered extends GuiGamePage {
                 0, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setLocalTransaction(game);
+            setGame(game);
             return null;
         }
         else{
@@ -72,19 +83,22 @@ public class CardDiscovered extends GuiGamePage {
         newTransactions.add(new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT, getPlayer().getGrantedResources().size(), rowTo, colTo, slotTo));
         if (player.getController().storeResources(newTransactions)) {
             transactions.addAll(newTransactions);
-            setLocalTransaction(game);
+            setGame(game);
             return null;
         }
         else{
             return "Transaction failed";
         }
     }
-
+/*
     public String commit(){
         ResourceTransaction[] resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(gamePhase.name() + "/spaceship/load", resourceTransactions));
         return response.getDescription();
     }
-
+*/
+    public List<ResourceTransaction> getTransactions() {
+        return transactions;
+    }
 }

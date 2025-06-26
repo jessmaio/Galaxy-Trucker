@@ -85,7 +85,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 initializeResourcesBufferTilePane(revokedResourcesTilePane, shipLoad.getPlayer().getRevokedResources(), 1);
                 drawTrashBin();
                 addTrashBinClickListener(trashBinIcon);
-                trashBinIcon.setVisible(false);
             }
             else{
                 for(int i = 0; i < 2; i++){
@@ -93,6 +92,7 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 }
                 commit_button.setDisable(true);
             }
+            trashBinIcon.setVisible(false);
             unload_button.setDisable(true);
             drawAll();
         }
@@ -166,6 +166,7 @@ public class GuiShipLoadPageController extends GuiGamePageController {
     private void drawResourcesBufferTilePane(TilePane resourcesTilePane, List<Resource> resources, boolean clickable) {
         if(resourcesTilePane != null && resources != null) {
             resourcesTilePane.getChildren().clear();
+            resourcesTilePane.setPrefColumns(resources.size());
             for (int i = 0; i < resources.size(); i++) {
                 StackPane stackPane = new StackPane();
                 resourcesTilePane.getChildren().add(stackPane);

@@ -12,6 +12,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.RotateTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -435,5 +436,9 @@ public class GuiShipBuildPageController extends GuiGamePageController {
 
     private void endAllPlayersBuild(){
         result.setText("End build");
+    }
+
+    public void fastship() {
+        shipBuild.fastship();
     }
 }

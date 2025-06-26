@@ -215,6 +215,11 @@
                               </AnchorPane>
                            </children>
                         </VBox>
+                        <Button mnemonicParsing="false" onAction="#fastship" text="FastShip">
+                           <VBox.margin>
+                              <Insets left="20.0" top="20.0" />
+                           </VBox.margin>
+                        </Button>
                      </children>
                   </VBox>
                </right>

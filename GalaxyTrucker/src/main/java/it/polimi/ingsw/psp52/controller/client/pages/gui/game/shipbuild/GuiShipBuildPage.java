@@ -56,8 +56,13 @@ public class GuiShipBuildPage extends GuiGamePage {
 
     public String rotateHourglass() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/hourglass/rotate", null)
-        );
+                new Message<>(gamePhase.name() + "/hourglass/rotate", null));
+        return response.getDescription();
+    }
+
+    public String fastship(){
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(gamePhase.name() + "/board/fastship", null));
         return response.getDescription();
     }
 }

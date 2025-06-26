@@ -115,7 +115,7 @@
                   </TabPane>
                </center>
                <right>
-                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" spacing="30.0" BorderPane.alignment="CENTER">
+                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" prefWidth="350.0" spacing="30.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
                         <HBox fx:id="deckHBox" alignment="CENTER">
@@ -131,20 +131,23 @@
                               <Insets />
                            </VBox.margin>
                         </HBox>
-                        <VBox fx:id="buffersVBox" alignment="CENTER_LEFT" prefHeight="100.0" spacing="10.0">
+                        <VBox fx:id="buffersVBox" alignment="CENTER_LEFT" prefWidth="320.0" spacing="10.0">
                            <children>
                               <ScrollPane prefHeight="60.0">
                                  <content>
-                                    <TilePane fx:id="grantedResourcesTilePane" prefColumns="99" prefRows="1">
+                                    <TilePane fx:id="grantedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
                                        <padding>
-                                          <Insets bottom="10.0" left="5.0" top="10.0" />
+                                          <Insets bottom="5.0" left="5.0" top="5.0" />
                                        </padding>
                                     </TilePane>
                                  </content>
                               </ScrollPane>
                               <ScrollPane prefHeight="60.0">
                                  <content>
-                                    <TilePane fx:id="revokedResourcesTilePane" prefColumns="99" prefRows="1" />
+                                    <TilePane fx:id="revokedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
+                                       <padding>
+                                          <Insets bottom="5.0" left="5.0" top="5.0" />
+                                       </padding></TilePane>
                                  </content>
                               </ScrollPane>
                            </children>

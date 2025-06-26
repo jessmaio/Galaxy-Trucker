@@ -9,11 +9,13 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
@@ -58,8 +60,9 @@ public class CardDiscoveredController extends GuiGamePageController {
     private int componentTransactionRow = -1;
     private int componentTransactionCol = -1;
     private int actualComponentTransactionSlotIndex = -1;
-    private boolean toDoTransactions;
     private Resource selectedBufferResource = null;
+    @FXML private TilePane grantedResourcesTilePane;
+    @FXML private TilePane revokedResourcesTilePane;
 
     private ComponentChoice[] componentToActivate = null;
     private ResourceTransaction[] resourceTransactions = null;
@@ -114,6 +117,7 @@ public class CardDiscoveredController extends GuiGamePageController {
         boardDrawer = new GuiBoardDrawer(discovered.getGame().getBoard().getPath(), discovered.getGame().getLevel(), rocketsContainerPane);
         addOtherPlayersSpaceships(discovered.getGame().getPlayers(), discovered.getPlayer(), otherPlayersTabPane);
         boardDrawer.drawPlayerRocket(rocketIcon, discovered.getPlayer().getColor());
+        addTrashBinClickListener(trashBinIcon);
     }
 
     @Override
@@ -126,6 +130,8 @@ public class CardDiscoveredController extends GuiGamePageController {
         } else {
             diceResult.setText("");
         }
+        drawResourcesBufferTilePane(grantedResourcesTilePane, discovered.getPlayer().getGrantedResources(), true);
+        drawResourcesBufferTilePane(revokedResourcesTilePane, discovered.getPlayer().getRevokedResources(), false);
     }
 
     private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent, boolean slotClickable) {
@@ -156,61 +162,66 @@ public class CardDiscoveredController extends GuiGamePageController {
         if (cellPane != null) {
             cellPane.setOnMouseClicked(_ -> {
                 if (discovered.getPlayer().getSpaceship().getTiles()[row][col] != null &&
-                        discovered.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null &&
-                        tempComponentTransactionSlotIndex != -1 &&
-                        toDoTransactions) {
-                    if(selectedBufferResource != null) {
-                        status_label.setText("load granted " + discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource)
-                                + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
-                        discovered.loadResource(discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource), row, col, tempComponentTransactionSlotIndex);
-                        selectedBufferResource = null;
-                        drawAll();
-                    }
-                    else{
-                        StackPane resourcePane = (StackPane) cellPane.getChildren().get(tempComponentTransactionSlotIndex + 1);
-                        if(componentTransactionRow == -1 && componentTransactionCol == -1 && !resourcePane.getChildren().isEmpty()) {
-                            componentTransactionRow = row;
-                            componentTransactionCol = col;
-                            actualComponentTransactionSlotIndex = tempComponentTransactionSlotIndex;
-                            resourcePane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
-                            status_label.setText("Selected Row: " + componentTransactionRow + " Col: " + componentTransactionCol + " Index: " + actualComponentTransactionSlotIndex);
-                            trashBinIcon.setVisible(true);
+                        discovered.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null) {
+                    if(tempComponentTransactionSlotIndex != -1 &&
+                            discovered.getPlayer().getPlayerPhase().equals(PlayerPhase.LOADING)){
+                        if(selectedBufferResource != null) {
+                            status_label.setText("load granted " + discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource)
+                                    + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
+                            discovered.loadResource(discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource), row, col, tempComponentTransactionSlotIndex);
+                            selectedBufferResource = null;
+                            drawAll();
                         }
                         else{
-                            if(componentTransactionRow == row && componentTransactionCol == col
-                                    && actualComponentTransactionSlotIndex == tempComponentTransactionSlotIndex){
-                                resourcePane.setStyle("");
-                                status_label.setText("De-selected Row: " + row + " Col: " + col);
-                                resetComponentSlotSelection();
-                                trashBinIcon.setVisible(false);
+                            StackPane resourcePane = (StackPane) cellPane.getChildren().get(tempComponentTransactionSlotIndex + 1);
+                            if(componentTransactionRow == -1 && componentTransactionCol == -1 && !resourcePane.getChildren().isEmpty()) {
+                                componentTransactionRow = row;
+                                componentTransactionCol = col;
+                                actualComponentTransactionSlotIndex = tempComponentTransactionSlotIndex;
+                                resourcePane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
+                                status_label.setText("Selected Row: " + componentTransactionRow + " Col: " + componentTransactionCol + " Index: " + actualComponentTransactionSlotIndex);
+                                trashBinIcon.setVisible(true);
                             }
-                            else if(resourcePane.getChildren().isEmpty()){
-                                StackPane movedFromResourcePane = (StackPane) cellPane.getChildren().get(actualComponentTransactionSlotIndex + 1);
-                                movedFromResourcePane.setStyle("");
-                                status_label.setText("move " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
-                                        + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
-                                discovered.moveResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex,
-                                        row, col, tempComponentTransactionSlotIndex);
-                                resetComponentSlotSelection();
-                                trashBinIcon.setVisible(false);
-                                drawAll();
+                            else{
+                                if(componentTransactionRow == row && componentTransactionCol == col
+                                        && actualComponentTransactionSlotIndex == tempComponentTransactionSlotIndex){
+                                    resourcePane.setStyle("");
+                                    status_label.setText("De-selected Row: " + row + " Col: " + col);
+                                    resetComponentSlotSelection();
+                                    trashBinIcon.setVisible(false);
+                                }
+                                else if(resourcePane.getChildren().isEmpty()){
+                                    StackPane movedFromResourcePane = (StackPane) cellPane.getChildren().get(actualComponentTransactionSlotIndex + 1);
+                                    movedFromResourcePane.setStyle("");
+                                    status_label.setText("move " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
+                                            + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
+                                    discovered.moveResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex,
+                                            row, col, tempComponentTransactionSlotIndex);
+                                    resetComponentSlotSelection();
+                                    trashBinIcon.setVisible(false);
+                                    drawAll();
+                                }
                             }
                         }
+                        tempComponentTransactionSlotIndex = -1;
                     }
-                    tempComponentTransactionSlotIndex = -1;
+                }else if (discovered.getPlayer().getPlayerPhase().equals(PlayerPhase.ACTIVATING)){
+
                 }
             });
         }
     }
+
     private void resetComponentSlotSelection(){
         componentTransactionRow = -1;
         componentTransactionCol = -1;
         actualComponentTransactionSlotIndex = -1;
     }
+
     private void addResourcePaneClickListener(StackPane cellPane, int index) {
         if (cellPane != null) {
             cellPane.setOnMouseClicked(_ -> {
-                if(componentTransactionRow == -1 && componentTransactionCol == -1 && toDoTransactions){
+                if(componentTransactionRow == -1 && componentTransactionCol == -1 && discovered.getPlayer().getPlayerPhase().equals(PlayerPhase.LOADING)){
                     if(selectedBufferResource == null) {
                         selectedBufferResource = discovered.getPlayer().getGrantedResources().get(index);
                         cellPane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
@@ -225,6 +236,17 @@ public class CardDiscoveredController extends GuiGamePageController {
             });
         }
     }
+
+    private void addTrashBinClickListener(ImageView trashBinIcon){
+        trashBinIcon.setOnMouseClicked(_ -> {
+            status_label.setText("unload " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
+                    + " to revoked");
+            discovered.revokeResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
+            resetAfterUnloadTransaction();
+            drawAll();
+        });
+    }
+
     private void resetAfterUnloadTransaction(){
         StackPane resourceSlotPane = (StackPane) getGridPaneCell(spaceshipGridPane, componentTransactionRow, componentTransactionCol)
                 .getChildren().get(actualComponentTransactionSlotIndex + 1);
@@ -232,9 +254,11 @@ public class CardDiscoveredController extends GuiGamePageController {
         resetComponentSlotSelection();
         tempComponentTransactionSlotIndex = -1;
     }
+
     private void drawResourcesBufferTilePane(TilePane resourcesTilePane, List<Resource> resources, boolean clickable) {
         if(resourcesTilePane != null && resources != null) {
             resourcesTilePane.getChildren().clear();
+            resourcesTilePane.setPrefColumns(resources.size());
             for (int i = 0; i < resources.size(); i++) {
                 StackPane stackPane = new StackPane();
                 resourcesTilePane.getChildren().add(stackPane);
@@ -245,6 +269,7 @@ public class CardDiscoveredController extends GuiGamePageController {
             }
         }
     }
+
     private void setSlotClickListener(StackPane resource, int index){
         resource.setOnMouseClicked(_ -> {
             tempComponentTransactionSlotIndex = index;
@@ -314,7 +339,7 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     @Override
     public void forwardMessage(Message<?> message) {
-        if (message.getType().equals(ServerMessageType.GAME_MODEL.name())) {
+        if (message.getType().equals(ServerMessageType.GAME_MODEL.name()) || message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
             Game game;
             try {
                 game = (Game) message.getBody();
@@ -329,6 +354,9 @@ public class CardDiscoveredController extends GuiGamePageController {
                     discovered.setGame(game);
                     Platform.runLater(this::drawAll);
                 }
+            }
+            if(game.getPhase() == GamePhase.END_OF_GAME){
+                discovered.setGame(game);
             }
         }
 
@@ -389,10 +417,20 @@ public class CardDiscoveredController extends GuiGamePageController {
 
         Button playButton = (Button) event.getSource();
         if (playButton == play_button) {
+            if(phase == PlayerPhase.LOADING){
+                resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
+                ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+            }
             action.execute();
             playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIbutton) {
-            action.executeII();
+            if(phase == PlayerPhase.LOADING){
+                discovered.unloadResourceToGranted(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
+                resetAfterUnloadTransaction();
+                drawAll();
+            }else{
+                action.executeII();
+            }
             playCard(discovered.getGame().getDiscoveredCard());
         }
     }
