@@ -6,7 +6,7 @@ import it.polimi.ingsw.psp52.model.cards.PlanetsCard;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
-public class LandingAction extends DefaultActionCard{
+public class LandingAction extends DefaultAction{
     private final int planetCount;
     private int selectedPlanet = 0;
 
@@ -15,13 +15,21 @@ public class LandingAction extends DefaultActionCard{
         this.planetCount = ((PlanetsCard) card).getPlanets().size();
     }
 
+    public void setSelectedPlanet(int selectedPlanet) {
+        this.selectedPlanet = selectedPlanet;
+    }
+
     @Override
     public void execute(){
-        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(card.getCardActionBaseName() + "land", selectedPlanet)
-        );
-        if (!response.getType().equals(ServerMessageType.ACK.name())) {
-            throw new IllegalStateException("Error: " + response.getDescription());
+        if (selectedPlanet > -1 || selectedPlanet < planetCount) {
+            Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                    new Message<>(card.getCardActionBaseName() + "land", selectedPlanet)
+            );
+            if (!response.getType().equals(ServerMessageType.ACK.name())) {
+                throw new IllegalStateException("Error: " + response.getDescription());
+            }
+        } else {
+            throw new IllegalStateException("Invalid planet selection: " + selectedPlanet);
         }
     }
 

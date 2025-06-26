@@ -151,17 +151,16 @@
                         </VBox>
                         <HBox fx:id="planetsHBox" spacing="10.0">
                            <children>
-                              <RadioButton mnemonicParsing="false" styleClass="planetschoice" text="I PIANETA" />
-                              <RadioButton mnemonicParsing="false" styleClass="planetschoice" text="II PIANETA" />
-                              <RadioButton mnemonicParsing="false" styleClass="planetschoice" text="III PIANETA" />
-                              <RadioButton mnemonicParsing="false" styleClass="planetschoice" text="IV PIANETA" />
+                              <RadioButton fx:id="planet1" mnemonicParsing="false" styleClass="planetschoice" text="I PIANETA" />
+                              <RadioButton fx:id="planet2" mnemonicParsing="false" styleClass="planetschoice" text="II PIANETA" />
+                              <RadioButton fx:id="planet3" mnemonicParsing="false" styleClass="planetschoice" text="III PIANETA" />
+                              <RadioButton fx:id="planet4" mnemonicParsing="false" styleClass="planetschoice" text="IV PIANETA" />
                            </children>
                         </HBox>
                         <HBox fx:id="buttonHBox" alignment="CENTER" spacing="20.0">
                            <children>
                               <Button fx:id="play_button" mnemonicParsing="false" onAction="#playCardAction" prefWidth="80.0" />
                               <Button fx:id="play_IIbutton" mnemonicParsing="false" onAction="#playCardAction" prefWidth="80.0" />
-                              <Button fx:id="play_IIIbutton" mnemonicParsing="false" onAction="#playCardAction" prefWidth="80.0" />
                               <ImageView fx:id="trashBinIcon" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../../../../../images/assets/trash-bin.png" />
@@ -172,10 +171,10 @@
                            </padding>
                         </HBox>
                         <Label fx:id="diceResult" />
-                        <HBox fx:id="diceHBox" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
+                        <HBox fx:id="diceHBox" alignment="CENTER" spacing="5.0">
                            <children>
-                              <ImageView fx:id="dice1" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
-                              <ImageView fx:id="dice2" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
+                              <ImageView fx:id="dice1" pickOnBounds="true" preserveRatio="true" />
+                              <ImageView fx:id="dice2" pickOnBounds="true" preserveRatio="true" />
                            </children>
                         </HBox>
                      </children>

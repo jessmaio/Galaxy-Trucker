@@ -5,7 +5,7 @@ import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
-public class ThrowingAction extends DefaultActionCard{
+public class ThrowingAction extends DefaultAction{
 
     public ThrowingAction(Card card) {
         super(card);

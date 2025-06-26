@@ -14,9 +14,9 @@ public final class CardActionFactory {
                 case THROWING -> new ThrowingAction(card);
                 case ACTIVATING -> new ActivatingAction(card);
                 case LOADING -> new LoadingAction(card);
-                default -> new DefaultActionCard();
+                default -> new DefaultAction();
             };
         }
-        return new DefaultActionCard();
+        return new DefaultAction();
     }
 }

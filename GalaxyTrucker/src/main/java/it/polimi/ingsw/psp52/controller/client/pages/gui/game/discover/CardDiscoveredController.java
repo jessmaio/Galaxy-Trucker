@@ -4,18 +4,18 @@ import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageControl
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.resources.Resource;
-import it.polimi.ingsw.psp52.view.client.gui.cards.CardAction;
-import it.polimi.ingsw.psp52.view.client.gui.cards.CardActionFactory;
+import it.polimi.ingsw.psp52.view.client.gui.cards.*;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TabPane;
+import javafx.scene.Node;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.transform.Rotate;
@@ -41,10 +41,10 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     @FXML private Button play_button;
     @FXML private Button play_IIbutton;
-    @FXML private Button play_IIIbutton;
 
     @FXML private VBox buffersVBox;
     @FXML private HBox planetsHBox;
+    private final ToggleGroup planetsToggleGroup = new ToggleGroup();
 
     private final CardDiscovered discovered = new CardDiscovered();
 
@@ -61,15 +61,20 @@ public class CardDiscoveredController extends GuiGamePageController {
     private boolean toDoTransactions;
     private Resource selectedBufferResource = null;
 
+    private ComponentChoice[] componentToActivate = null;
+    private ResourceTransaction[] resourceTransactions = null;
+    private int selectedPlanet = -1;
+
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
         setVisibility(play_button,false);
         setVisibility(play_IIbutton,false);
-        setVisibility(play_IIIbutton,false);
         setVisibility(trashBinIcon,false);
         setVisibility(buffersVBox,false);
         setVisibility(planetsHBox,false);
+
+        planetSelection();
     }
 
     @Override
@@ -87,13 +92,21 @@ public class CardDiscoveredController extends GuiGamePageController {
                 return;
             }
             discovered.setGame(currentGame);
-            initializeGame(discovered.getGame());
+            initializeGame();
             drawAll();
             playCard(discovered.getGame().getDiscoveredCard());
+            Platform.runLater(() -> {
+                if (discovered.getPlayer() != discovered.getGame().getTurn().getFirst()) {
+                    status_label.setText("Wait for your Turn");
+                } else {
+                    status_label.setText("It's your Turn !");
+                }
+            });
+
         }
     }
 
-    private void initializeGame(Game game) {
+    private void initializeGame() {
         initializeBoard(discovered.getGame().getLevel(), boardIcon);
         initializeSpaceship(discovered.getPlayer(), spaceshipIcon, spaceshipGridPane);
         initializeDeck(cardDisplayed);
@@ -232,7 +245,6 @@ public class CardDiscoveredController extends GuiGamePageController {
             }
         }
     }
-    
     private void setSlotClickListener(StackPane resource, int index){
         resource.setOnMouseClicked(_ -> {
             tempComponentTransactionSlotIndex = index;
@@ -279,6 +291,27 @@ public class CardDiscoveredController extends GuiGamePageController {
         flipOut.play();
     }
 
+    private void planetSelection(){
+        int[] index = {0};
+        planetsHBox.getChildren().stream()
+                .filter(node -> node instanceof RadioButton)
+                .map(node -> (RadioButton) node)
+                .forEach(radioButton -> {
+                    radioButton.setToggleGroup(planetsToggleGroup);
+                    radioButton.setUserData(index[0]);
+                    index[0]++;
+                });
+
+        planetsToggleGroup.selectedToggleProperty().addListener((observable, oldVal, newVal) -> {
+            if (newVal != null) {
+                selectedPlanet = (int) newVal.getUserData();
+                status_label.setText("Selected Planet: " + (selectedPlanet + 1));
+            } else {
+                selectedPlanet = -1;
+            }
+        });
+    }
+
     @Override
     public void forwardMessage(Message<?> message) {
         if (message.getType().equals(ServerMessageType.GAME_MODEL.name())) {
@@ -302,9 +335,8 @@ public class CardDiscoveredController extends GuiGamePageController {
         Platform.runLater(() -> {
                 if (discovered.getPlayer() != discovered.getGame().getTurn().getFirst()) {
                     status_label.setText("Wait for your Turn");
-                    setVisibility(play_button, false);
-                    setVisibility(play_IIbutton, false);
-                    setVisibility(play_IIIbutton, false);
+                    //setVisibility(play_button, false);
+                    //setVisibility(play_IIbutton, false);
                 } else {
                     status_label.setText("It's your Turn !");
                     playCard(discovered.getGame().getDiscoveredCard());
@@ -318,7 +350,16 @@ public class CardDiscoveredController extends GuiGamePageController {
         Platform.runLater(() -> {
             updateButton(play_button, action.getButtonLabel());
             updateButton(play_IIbutton, action.getIIButtonLabel());
-            updateButton(play_IIIbutton, action.getIIIButtonLabel());
+
+            if (action instanceof LandingAction) {
+                setVisibility(planetsHBox, true);
+            } else if (action instanceof LoadingAction) {
+                setVisibility(buffersVBox, true);
+            } else {
+                setVisibility(planetsHBox, false);
+                planetsToggleGroup.selectToggle(null);
+                selectedPlanet = -1;
+            }
         });
     }
 
@@ -333,16 +374,25 @@ public class CardDiscoveredController extends GuiGamePageController {
     @FXML
     private void playCardAction(ActionEvent event){
         Card card = discovered.getGame().getDiscoveredCard();
-        CardAction action = CardActionFactory.factory(discovered.getPlayer().getPlayerPhase(), card);
+        PlayerPhase phase = discovered.getPlayer().getPlayerPhase();
+
+        CardAction action = CardActionFactory.factory(phase, card);
+        switch (action) {
+            case ActivatingAction activatingAction when componentToActivate != null ->
+                    activatingAction.setComponentToActivate(componentToActivate);
+            case LoadingAction loadingAction when resourceTransactions != null ->
+                    loadingAction.setResourceTransactions(resourceTransactions);
+            case LandingAction landingAction when selectedPlanet != -1 ->
+                    landingAction.setSelectedPlanet(selectedPlanet);
+            default -> {}
+        }
+
         Button playButton = (Button) event.getSource();
         if (playButton == play_button) {
             action.execute();
             playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIbutton) {
             action.executeII();
-            playCard(discovered.getGame().getDiscoveredCard());
-        } else if (playButton == play_IIIbutton) {
-            action.executeIII();
             playCard(discovered.getGame().getDiscoveredCard());
         }
     }

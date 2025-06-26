@@ -5,7 +5,7 @@ import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
-public class ChoosingAction extends DefaultActionCard{
+public class ChoosingAction extends DefaultAction{
 
     public ChoosingAction(Card card) {
         super(card);
