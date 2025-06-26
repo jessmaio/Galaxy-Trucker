@@ -10,7 +10,7 @@ public class LoadingAction extends DefaultActionCard{
 
     @Override
     public void execute() {
-        // No specific action needed for activating
+
     }
 
     @Override

@@ -3,12 +3,10 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
+import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.view.client.gui.cards.CardAction;
 import it.polimi.ingsw.psp52.view.client.gui.cards.CardActionFactory;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiCardDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawerFactory;
+import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.animation.RotateTransition;
@@ -24,6 +22,7 @@ import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class CardDiscoveredController extends GuiGamePageController {
@@ -55,6 +54,12 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     private int tempComponentTransactionSlotIndex = -1;
     private final int cardSize = 300;
+
+    private int componentTransactionRow = -1;
+    private int componentTransactionCol = -1;
+    private int actualComponentTransactionSlotIndex = -1;
+    private boolean toDoTransactions;
+    private Resource selectedBufferResource = null;
 
     @FXML
     public void initialize() {
@@ -133,6 +138,101 @@ public class CardDiscoveredController extends GuiGamePageController {
         }
     }
 
+    @Override
+    protected void addSpaceshipPaneClickListener(StackPane cellPane, int col, int row) {
+        if (cellPane != null) {
+            cellPane.setOnMouseClicked(_ -> {
+                if (discovered.getPlayer().getSpaceship().getTiles()[row][col] != null &&
+                        discovered.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null &&
+                        tempComponentTransactionSlotIndex != -1 &&
+                        toDoTransactions) {
+                    if(selectedBufferResource != null) {
+                        status_label.setText("load granted " + discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource)
+                                + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
+                        discovered.loadResource(discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource), row, col, tempComponentTransactionSlotIndex);
+                        selectedBufferResource = null;
+                        drawAll();
+                    }
+                    else{
+                        StackPane resourcePane = (StackPane) cellPane.getChildren().get(tempComponentTransactionSlotIndex + 1);
+                        if(componentTransactionRow == -1 && componentTransactionCol == -1 && !resourcePane.getChildren().isEmpty()) {
+                            componentTransactionRow = row;
+                            componentTransactionCol = col;
+                            actualComponentTransactionSlotIndex = tempComponentTransactionSlotIndex;
+                            resourcePane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
+                            status_label.setText("Selected Row: " + componentTransactionRow + " Col: " + componentTransactionCol + " Index: " + actualComponentTransactionSlotIndex);
+                            trashBinIcon.setVisible(true);
+                        }
+                        else{
+                            if(componentTransactionRow == row && componentTransactionCol == col
+                                    && actualComponentTransactionSlotIndex == tempComponentTransactionSlotIndex){
+                                resourcePane.setStyle("");
+                                status_label.setText("De-selected Row: " + row + " Col: " + col);
+                                resetComponentSlotSelection();
+                                trashBinIcon.setVisible(false);
+                            }
+                            else if(resourcePane.getChildren().isEmpty()){
+                                StackPane movedFromResourcePane = (StackPane) cellPane.getChildren().get(actualComponentTransactionSlotIndex + 1);
+                                movedFromResourcePane.setStyle("");
+                                status_label.setText("move " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
+                                        + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
+                                discovered.moveResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex,
+                                        row, col, tempComponentTransactionSlotIndex);
+                                resetComponentSlotSelection();
+                                trashBinIcon.setVisible(false);
+                                drawAll();
+                            }
+                        }
+                    }
+                    tempComponentTransactionSlotIndex = -1;
+                }
+            });
+        }
+    }
+    private void resetComponentSlotSelection(){
+        componentTransactionRow = -1;
+        componentTransactionCol = -1;
+        actualComponentTransactionSlotIndex = -1;
+    }
+    private void addResourcePaneClickListener(StackPane cellPane, int index) {
+        if (cellPane != null) {
+            cellPane.setOnMouseClicked(_ -> {
+                if(componentTransactionRow == -1 && componentTransactionCol == -1 && toDoTransactions){
+                    if(selectedBufferResource == null) {
+                        selectedBufferResource = discovered.getPlayer().getGrantedResources().get(index);
+                        cellPane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
+                        status_label.setText("Selected on granted, index: " + index);
+                    }
+                    else if(selectedBufferResource == discovered.getPlayer().getGrantedResources().get(index)){
+                        selectedBufferResource = null;
+                        cellPane.setStyle("");
+                        status_label.setText("De-selected granted, index: " + index);
+                    }
+                }
+            });
+        }
+    }
+    private void resetAfterUnloadTransaction(){
+        StackPane resourceSlotPane = (StackPane) getGridPaneCell(spaceshipGridPane, componentTransactionRow, componentTransactionCol)
+                .getChildren().get(actualComponentTransactionSlotIndex + 1);
+        resourceSlotPane.setStyle("");
+        resetComponentSlotSelection();
+        tempComponentTransactionSlotIndex = -1;
+    }
+    private void drawResourcesBufferTilePane(TilePane resourcesTilePane, List<Resource> resources, boolean clickable) {
+        if(resourcesTilePane != null && resources != null) {
+            resourcesTilePane.getChildren().clear();
+            for (int i = 0; i < resources.size(); i++) {
+                StackPane stackPane = new StackPane();
+                resourcesTilePane.getChildren().add(stackPane);
+                GuiResourceDrawer.drawResource(resources.get(i), stackPane, 25, 25, false);
+                if(clickable) {
+                    addResourcePaneClickListener(stackPane, i);
+                }
+            }
+        }
+    }
+    
     private void setSlotClickListener(StackPane resource, int index){
         resource.setOnMouseClicked(_ -> {
             tempComponentTransactionSlotIndex = index;

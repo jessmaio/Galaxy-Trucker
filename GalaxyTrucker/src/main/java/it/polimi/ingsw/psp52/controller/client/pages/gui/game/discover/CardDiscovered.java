@@ -1,12 +1,90 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 
+import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
+import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
+import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
+import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class CardDiscovered extends GuiGamePage {
 
+    private final List<ResourceTransaction> transactions = new ArrayList<>();
+
     public CardDiscovered() {
         gamePhase = GamePhase.CARD_DISCOVERED;
+    }
+
+    public void setLocalTransaction(Game game) {
+        new ClientPlayerController(this.player);
+        this.player.getController().storeResources(transactions);
+    }
+
+    public String loadResource(int index, int row, int col, int slot){
+        ResourceTransaction newTransaction = new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT,
+                index, row, col, slot);
+        if (player.getController().storeResources(List.of(newTransaction))) {
+            transactions.add(newTransaction);
+            setLocalTransaction(game);
+            return null;
+        }
+        else{
+            return "Transaction failed";
+        }
+    }
+
+    public String unloadResourceToGranted(int row, int col, int slot){
+        ResourceTransaction newTransaction = new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.GRANTED_BUFFER,
+                0, row, col, slot);
+        if (player.getController().storeResources(List.of(newTransaction))) {
+            transactions.add(newTransaction);
+            setLocalTransaction(game);
+            return null;
+        }
+        else{
+            return "Transaction failed";
+        }
+    }
+
+    public String revokeResource(int row, int col, int slot){
+        ResourceTransaction newTransaction = new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.REVOKED_BUFFER,
+                0, row, col, slot);
+        if (player.getController().storeResources(List.of(newTransaction))) {
+            transactions.add(newTransaction);
+            setLocalTransaction(game);
+            return null;
+        }
+        else{
+            return "Transaction failed";
+        }
+    }
+
+    public String moveResource(int rowFrom, int colFrom, int slotFrom, int rowTo, int colTo, int slotTo){
+        List<ResourceTransaction> newTransactions = new ArrayList<>();
+        newTransactions.add(new ResourceTransaction(ResourcePlacement.COMPONENT, ResourcePlacement.GRANTED_BUFFER, 0, rowFrom, colFrom, slotFrom));
+        newTransactions.add(new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT, getPlayer().getGrantedResources().size(), rowTo, colTo, slotTo));
+        if (player.getController().storeResources(newTransactions)) {
+            transactions.addAll(newTransactions);
+            setLocalTransaction(game);
+            return null;
+        }
+        else{
+            return "Transaction failed";
+        }
+    }
+
+    public String commit(){
+        ResourceTransaction[] resourceTransactions = transactions.toArray(ResourceTransaction[]::new);
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(gamePhase.name() + "/spaceship/load", resourceTransactions));
+        return response.getDescription();
     }
 
 }
