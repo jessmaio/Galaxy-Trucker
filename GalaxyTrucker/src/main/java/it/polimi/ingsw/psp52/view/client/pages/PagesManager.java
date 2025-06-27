@@ -89,7 +89,7 @@ public class PagesManager {
                 }
             }
             catch (Exception e) {
-                // Do nothing
+                System.out.println("Error loading page: " + pageName + " - " + e.getMessage());
             }
         }
     }

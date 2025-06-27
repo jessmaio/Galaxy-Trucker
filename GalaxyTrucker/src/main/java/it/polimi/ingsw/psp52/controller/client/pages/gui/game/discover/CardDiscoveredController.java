@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 
+import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
@@ -9,6 +10,7 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
+import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import javafx.animation.RotateTransition;
@@ -24,6 +26,7 @@ import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -339,7 +342,7 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     @Override
     public void forwardMessage(Message<?> message) {
-        if (message.getType().equals(ServerMessageType.GAME_MODEL.name()) || message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
+        if (message.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             Game game;
             try {
                 game = (Game) message.getBody();
@@ -355,12 +358,7 @@ public class CardDiscoveredController extends GuiGamePageController {
                     Platform.runLater(this::drawAll);
                 }
             }
-            if(game.getPhase() == GamePhase.END_OF_GAME){
-                discovered.setGame(game);
-            }
-        }
-
-        Platform.runLater(() -> {
+            Platform.runLater(() -> {
                 if (discovered.getPlayer() != discovered.getGame().getTurn().getFirst()) {
                     status_label.setText("Wait for your Turn");
                     //setVisibility(play_button, false);
@@ -370,7 +368,20 @@ public class CardDiscoveredController extends GuiGamePageController {
                     playCard(discovered.getGame().getDiscoveredCard());
                 }
 
-        });
+            });
+        }
+
+        if (message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
+            GameResults[] gameResults;
+            try {
+                gameResults = (GameResults[]) message.getBody();
+                Map<String, Object> params = new HashMap<>();
+                params.put("game_results", gameResults);
+                ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
+            } catch (ClassCastException e) {
+                System.out.println("Error set Game: " + e.getMessage());
+            }
+        }
     }
 
     private void playCard(Card card){

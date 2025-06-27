@@ -1,10 +1,7 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game;
 
-import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
-import it.polimi.ingsw.psp52.view.messages.Message;
-import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -12,13 +9,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 import java.util.Map;
 
 public class GuiEndOfGamePageController extends GuiGamePageController {
     private final GuiEndOfGamePage endOfGame  = new GuiEndOfGamePage();
     private GameResults[] gameResults;
+    //private Player player = gameResults[0].player();
 
     @FXML private GridPane tableGridPane;
     @FXML private TilePane discardPileTilePane;
@@ -26,32 +23,23 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
 
     @Override
     public void loadWithParams(Map<String, Object> params) {
-        endOfGame.setCurrentGameSerial(-1);
-        if (params.containsKey("game")) {
-            Game game;
-            try {
-                game = (Game) params.get("game");
-            }
-            catch (ClassCastException e) {
-                return;
-            }
-            if (game == null) {
-                return;
-            }
-            endOfGame.setGame(game);
-
-            //TODO
-            gameResults = gameResultsGenerator(game);
-            drawAll();
+        try {
+            gameResults = (GameResults[]) params.get("game_results");
+            System.out.println("Result: " + Arrays.stream(gameResults).toList());
         }
+        catch (ClassCastException e) {
+            System.out.println("Error load with Params End Game: " + e.getMessage());
+        }
+        drawAll();
     }
 
+    /*
     @Override
     public void forwardMessage(Message<?> message) {
         if (message.getType().equals(ServerMessageType.GAME_RESULTS.name())) {
             Game game;
             try {
-                gameResults = (GameResults[]) message.getBody();
+                //gameResults = (GameResults[]) message.getBody();
                 drawAll();
             }
             catch (ClassCastException e) {
@@ -60,18 +48,19 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
         }
     }
 
-    @FXML
-    public void initialize() {
-        super.setContentRoot(this.contentRoot);
-    }
-
-    //TODO
     private GameResults[] gameResultsGenerator(Game game) {
         List<GameResults> results = new ArrayList<>();
         for(Player player : game.getPlayers()) {
             results.add(new GameResults(player, 10, 20, 1,40, 16));
         }
         return results.toArray(GameResults[]::new);
+    }
+
+     */
+
+    @FXML
+    public void initialize() {
+        super.setContentRoot(this.contentRoot);
     }
 
     private void drawTable(){
@@ -88,7 +77,11 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
         }
     }
 
+    /*
     private void drawDiscardPile(){
+        if (endOfGame.getPlayer() == null) {
+            return;
+        }
         if(!endOfGame.getPlayer().getDiscardPile().isEmpty()){
             GuiComponentDrawer genericDrawer = new GuiComponentDrawer();
             discardPileTilePane.setHgap(10);
@@ -104,11 +97,12 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
             discardPileScrollPane.setVisible(false);
         }
     }
+    */
 
     @Override
     protected void drawAll(){
         drawTable();
-        drawDiscardPile();
+        //drawDiscardPile();
     }
 
     private void addToStackPane(StackPane stackPane, int index, GameResults gameResults) {
