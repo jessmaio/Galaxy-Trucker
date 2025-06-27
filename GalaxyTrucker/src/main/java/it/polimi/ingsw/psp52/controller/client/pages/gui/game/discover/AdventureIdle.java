@@ -16,9 +16,7 @@ public class AdventureIdle extends GuiGamePage {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(gamePhase.name() + "/abandon", null)
         );
-        if (response.getType().equals(ServerMessageType.ACK.name())){
-            new GuiAccessPage().play();
-        } else {
+        if (!response.getType().equals(ServerMessageType.ACK.name())){
             throw new IllegalStateException("Failed to abandon the trip: " + response.getDescription());
         }
     }

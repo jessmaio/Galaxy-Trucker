@@ -120,6 +120,6 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
 
     @FXML
     public void exit() {
-        
+        endOfGame.exit();
     }
 }
