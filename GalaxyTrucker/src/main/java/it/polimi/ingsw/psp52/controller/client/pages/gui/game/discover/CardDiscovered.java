@@ -3,20 +3,27 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
+import it.polimi.ingsw.psp52.model.components.Cannon;
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.components.Engine;
+import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class CardDiscovered extends GuiGamePage {
 
     private final List<ResourceTransaction> transactions = new ArrayList<>();
+
+    private final Set<ComponentChoice> componentChoices = new HashSet<>();
 
     public CardDiscovered() {
         gamePhase = GamePhase.CARD_DISCOVERED;
@@ -100,5 +107,55 @@ public class CardDiscovered extends GuiGamePage {
 */
     public List<ResourceTransaction> getTransactions() {
         return transactions;
+    }
+
+    private boolean validateChoice(ComponentChoice choice, boolean activate) {
+        Component component;
+        component = player.getSpaceship()
+                .getTiles()[choice.row()][choice.col()].getComponent();
+        if (component == null) {
+            return false;
+        }
+        if (new CannonVisitor().visit(component)) {
+            ((Cannon) component).setActive(activate);
+        }
+        else if (new EngineVisitor().visit(component)) {
+            ((Engine) component).setActive(activate);
+        }
+        else if (new ShieldVisitor().visit(component)) {
+            ((Shield) component).setActive(activate);
+        }
+        else {
+            return false;
+        }
+        return true;
+    }
+
+    public void activateComponent(int row, int col) {
+        ComponentChoice choice = new ComponentChoice(row, col);
+        if (validateChoice(choice, true)) {
+            componentChoices.add(choice);
+            setGame(game);
+        }
+    }
+
+    public void deactivateComponent(int row, int col) {
+        ComponentChoice choice = new ComponentChoice(row, col);
+        if (validateChoice(choice, false)) {
+            componentChoices.remove(choice);
+            setGame(game);
+        }
+    }
+
+    public Set<ComponentChoice> getComponentChoices() {
+        return componentChoices;
+    }
+
+    private void confirmActivation() {
+        ComponentChoice[] componentChoices;
+        componentChoices = this.componentChoices.toArray(ComponentChoice[]::new);
+        this.componentChoices.clear();
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(getGame().getDiscoveredCard().getCardActionBaseName() + "activate-components", componentChoices));
     }
 }

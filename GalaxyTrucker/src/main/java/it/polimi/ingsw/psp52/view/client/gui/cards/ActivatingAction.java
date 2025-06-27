@@ -24,6 +24,7 @@ public class ActivatingAction extends DefaultAction {
                     new Message<>(card.getCardActionBaseName() + "activate-components", componentToActivate)
             );
             if (!response.getType().equals(ServerMessageType.ACK.name())) {
+                System.out.println(response.getDescription());
                 throw new IllegalStateException("Error: " + response.getDescription());
             }
         }

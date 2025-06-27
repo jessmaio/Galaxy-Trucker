@@ -11,14 +11,11 @@ import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
-import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -29,6 +26,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class CardDiscoveredController extends GuiGamePageController {
     @FXML private Label status_label;
@@ -163,11 +161,12 @@ public class CardDiscoveredController extends GuiGamePageController {
     @Override
     protected void addSpaceshipPaneClickListener(StackPane cellPane, int col, int row) {
         if (cellPane != null) {
+            AtomicInteger clickCount = new AtomicInteger();
             cellPane.setOnMouseClicked(_ -> {
                 if (discovered.getPlayer().getSpaceship().getTiles()[row][col] != null &&
                         discovered.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null) {
                     if(tempComponentTransactionSlotIndex != -1 &&
-                            discovered.getPlayer().getPlayerPhase().equals(PlayerPhase.LOADING)){
+                            discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING){
                         if(selectedBufferResource != null) {
                             status_label.setText("load granted " + discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource)
                                     + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
@@ -207,9 +206,15 @@ public class CardDiscoveredController extends GuiGamePageController {
                             }
                         }
                         tempComponentTransactionSlotIndex = -1;
+                    }else if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.ACTIVATING){
+                        clickCount.getAndIncrement();
+                        if(clickCount.get() % 2 != 0){
+                            discovered.activateComponent(row, col);
+                        }else{
+                            discovered.deactivateComponent(row, col);
+                        }
+                        drawAll();
                     }
-                }else if (discovered.getPlayer().getPlayerPhase().equals(PlayerPhase.ACTIVATING)){
-
                 }
             });
         }
@@ -431,6 +436,9 @@ public class CardDiscoveredController extends GuiGamePageController {
             if(phase == PlayerPhase.LOADING){
                 resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
                 ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+            }else if(phase == PlayerPhase.ACTIVATING){
+                componentToActivate = discovered.getComponentChoices().toArray(ComponentChoice[]::new);
+                ((ActivatingAction)action).setComponentToActivate(componentToActivate);
             }
             action.execute();
             playCard(discovered.getGame().getDiscoveredCard());
