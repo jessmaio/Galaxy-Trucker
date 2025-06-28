@@ -54,9 +54,8 @@ public class GuiBoardDrawer {
     public void drawAllRockets(List<Player> players) {
         rocketsContainerPane.getChildren().clear();
         for (Player player : players) {
-            if(player.getPosition() != -1){
-                //TODO: player.isConnected() invece di "true"
-                placeRocket(player.getColor(), player.getPosition(), true);
+            if(player.getPosition() != -1) {
+                placeRocket(player.getColor(), player.getPosition(), player.isConnected());
             }
         }
     }

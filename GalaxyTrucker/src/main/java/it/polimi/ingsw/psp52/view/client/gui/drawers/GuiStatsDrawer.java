@@ -39,11 +39,23 @@ public final class GuiStatsDrawer {
                     switch (j) {
                         case 0 -> stackPane.getChildren().add(
                                 //TODO: player.isConnected() invece di "true"
-                                drawPlayerRocket(players.get(i).getColor(),true));
-                        case 1 -> stackPane.getChildren().add(new Label(String.valueOf(
-                                players.get(i).getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum())));
-                        case 2 -> stackPane.getChildren().add(new Label(String.valueOf(
-                                players.get(i).getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum())));
+                                drawPlayerRocket(players.get(i).getColor(), players.get(i).isConnected()));
+                        case 1 -> {
+                                double firepower = players.get(i).getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
+                                if (firepower > 0) {
+                                    Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
+                                    firepower += purpleAlien.count(players.get(i)) * 2;
+                                }
+                                stackPane.getChildren().add(new Label(String.valueOf(firepower)));
+                            }
+                        case 2 -> {
+                                int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+                                if (enginePower > 0) {
+                                    Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
+                                    enginePower += brownAlien.count(p) * 2;
+                                }
+                                stackPane.getChildren().add(new Label(String.valueOf(enginePower)));
+                            }
                         case 3 -> stackPane.getChildren().add(new Label(String.valueOf(
                                 players.get(i).getSpaceship().getCabins().stream().mapToInt(c -> c.getCrew().size()).sum())));
                     }

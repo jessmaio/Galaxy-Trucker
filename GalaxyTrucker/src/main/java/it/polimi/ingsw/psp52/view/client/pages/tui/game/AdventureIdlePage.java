@@ -306,7 +306,15 @@ public class AdventureIdlePage extends TUIPage {
         baseRow++;
         for (Player p : game.getActivePlayers()) {
             double firepower = p.getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
+            if (firepower > 0) {
+                Crew purpleAlien = new Crew(CrewType.PURPLE_ALIEN);
+                firepower += purpleAlien.count(p) * 2;
+            }
             int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+            if (enginePower > 0) {
+                Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
+                enginePower += brownAlien.count(p) * 2;
+            }
             int crew = p.getSpaceship().getCabins().stream().mapToInt(c -> c.getCrew().size()).sum();
             ConsoleUtils.printTo(new ConsoleString("■", ConsoleColor.valueOf(p.getColor().name())), baseRow, baseCol);
             ConsoleUtils.printTo(String.format("%-5.1f%-3d%-3d", firepower, enginePower, crew), baseRow++, baseCol + 2);

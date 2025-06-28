@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
+import it.polimi.ingsw.psp52.controller.strategies.ResourceTransactionsStrategy;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -88,6 +89,18 @@ public class GuiShipLoadPage extends GuiGamePage {
         }
         else{
             return "Transaction failed";
+        }
+    }
+
+    public String autoloadResources() {
+        List<ResourceTransaction> newTransactions = Arrays.stream((new ResourceTransactionsStrategy()).getDefault(player)).toList();
+        if (player.getController().storeResources(newTransactions)) {
+            transactions.addAll(newTransactions);
+            setGame(game);
+            return null;
+        }
+        else {
+            return "Transactions failed";
         }
     }
 

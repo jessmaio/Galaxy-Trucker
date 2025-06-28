@@ -6,6 +6,7 @@ import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
+import it.polimi.ingsw.psp52.controller.strategies.ResourceTransactionsStrategy;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
 import it.polimi.ingsw.psp52.model.Player;
@@ -61,7 +62,6 @@ public class CardDiscovered extends GuiGamePage {
     public void chooseSpaceship(int spaceshipPieceIndex, Card card) {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                 new Message<>(card.getCardActionBaseName() + "spaceship/choose", spaceshipPieceIndex));
-        System.out.println(card.getCardActionBaseName() + spaceshipPieceIndex);
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
             throw new IllegalStateException("Error: " + response.getDescription());
         }
@@ -117,6 +117,18 @@ public class CardDiscovered extends GuiGamePage {
         }
         else{
             return "Transaction failed";
+        }
+    }
+
+    public String autoloadResources() {
+        List<ResourceTransaction> newTransactions = Arrays.stream((new ResourceTransactionsStrategy()).getDefault(player)).toList();
+        if (player.getController().storeResources(newTransactions)) {
+            transactions.addAll(newTransactions);
+            updateGameStatus(game, true);
+            return null;
+        }
+        else {
+            return "Transactions failed";
         }
     }
 /*

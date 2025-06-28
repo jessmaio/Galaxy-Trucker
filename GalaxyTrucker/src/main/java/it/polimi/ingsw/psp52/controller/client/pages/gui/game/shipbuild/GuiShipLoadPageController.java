@@ -326,6 +326,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
 
     @FXML
     public void autoLoad() {
-
+        shipLoad.autoloadResources();
     }
 }

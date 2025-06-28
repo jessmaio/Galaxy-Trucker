@@ -651,6 +651,6 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     @FXML
     public void autoLoad() {
-
+        discovered.autoloadResources();
     }
 }
