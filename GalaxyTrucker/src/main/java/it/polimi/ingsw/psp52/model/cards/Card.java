@@ -69,14 +69,26 @@ public abstract class Card implements Serializable {
         return pendingOperation;
     }
 
+    /**
+     * Combines the {@code cardActionBaseName} and {@code pendingOperation}.
+     * @return                  {@code cardActionBaseName + pendingOperation}
+     */
     protected String getFullPendingOperation() {
         return cardActionBaseName + pendingOperation;
     }
 
+    /**
+     * Initial actions performed when the card is discovered.
+     * @param game              current game where this card is played
+     */
     public synchronized void discover(Game game) {
         this.game = game;
     }
 
+    /**
+     * Card-specific actions performed when a player disconnects from the game.
+     * @param player            the player that has disconnected
+     */
     public synchronized void playerDisconnected(Player player) {
         if (getGame().getTurn().contains(player) && getGame().getTurn().getFirst().equals(player)) {
             actionAutoplay(player);
@@ -87,12 +99,26 @@ public abstract class Card implements Serializable {
         }
     }
 
+    /**
+     * Fetches and plays the correspondent default action for the player.
+     * @param player            the player that will perform the automatic action
+     */
     protected synchronized void actionAutoplay(Player player) {
         Object defaultRequestMessage = getGame().getController().getDefaultForOperation(getPendingOperation(), player);
         System.out.printf("Autoplaying action %s for player %s with body %s\n", getFullPendingOperation(), player.getUser().getUsername(), defaultRequestMessage);
         player.getUser().getVirtualView().handleMessage(new Message<>(getFullPendingOperation(), defaultRequestMessage));
     }
 
+    /**
+     * Registers the next action the player has to do to progress the game.
+     * @param player            the player that will be granted the action
+     * @param name              the action's name (will be combined with the {@code cardActionBaseName})
+     * @param handler           the function mapped to the action
+     * @param requestType       class of the request parameter
+     * @param responseType      class of the response object
+     * @param <Req>             request parameter type
+     * @param <Res>             response parameter type
+     */
     protected synchronized <Req, Res> void registerAction(Player player,
                                              String name,
                                              BiFunction<VirtualView, Req, Message<Res>> handler,

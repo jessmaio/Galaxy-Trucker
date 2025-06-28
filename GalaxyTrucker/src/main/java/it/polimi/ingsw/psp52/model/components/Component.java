@@ -58,6 +58,10 @@ public abstract class Component implements Serializable {
         }
     }
 
+    /**
+     * Makes a copy of this component.
+     * @return              the copied component
+     */
     public abstract Component copy();
 
     public String getName() {
@@ -104,6 +108,11 @@ public abstract class Component implements Serializable {
         reserved = true;
     }
 
+    /**
+     * Rotates the component in the specified direction. Doesn't rotate connected components.
+     * @param direction     Direction of the rotation.
+     *                      Can be {@link Direction#LEFT} (counter-clockwise) or {@link Direction#RIGHT} (clockwise)
+     */
     public void rotate(Direction direction) {
         if (connected) {
             return;
@@ -128,6 +137,11 @@ public abstract class Component implements Serializable {
         orientation = orientation.getRotated(direction);
     }
 
+    /**
+     * Sets {@code row} and {@code column} to the specified values, and sets {@code connected} to true.
+     * @param row           the row index of the component
+     * @param column        the column index of the component
+     */
     public void connect(int row, int column) {
         this.row = row;
         this.column = column;
@@ -135,6 +149,10 @@ public abstract class Component implements Serializable {
         connected = true;
     }
 
+    /**
+     * Checks whether the placement of this component inside the {@code tiles} matrix is valid.
+     * @param tiles         the tiles matrix the component is inserted into
+     */
     public void checkIntegrity(Tile[][] tiles) {
         checkGeneralConstraints(tiles);
         if (tiles[row][column].isValid()) {
@@ -142,6 +160,11 @@ public abstract class Component implements Serializable {
         }
     }
 
+    /**
+     * Checks the component's general constraints:
+     * assures the component's connectors can connect to those of its neighboring components.
+     * @param tiles         the tiles matrix the component is inserted into
+     */
     protected void checkGeneralConstraints(Tile[][] tiles) {
         // Removes errors on edge cases
         if (tiles == null || tiles.length == 0 || tiles[0].length == 0) {
@@ -158,10 +181,21 @@ public abstract class Component implements Serializable {
         }
     }
 
+    /**
+     * Checks the component's specific constraints.
+     * @param tiles         the tiles matrix the component is inserted into
+     */
     protected void checkSpecificConstraints(Tile[][] tiles) {
         tiles[row][column].setValid(true);
     }
 
+    /**
+     * Checks whether this component can connect to the adjacent tile along the provided {@code direction}.
+     * Sets the exposed status of the connector in that direction.
+     * @param tiles         the tiles matrix the component is inserted into
+     * @param direction     the direction along which the check is performed
+     * @return              true if the component can connect to its neighbor along the direction, false otherwise
+     */
     private boolean canConnect(Tile[][] tiles, Direction direction) {
         Component neighbor = getNeighborComponent(tiles, direction);
         if (neighbor == null) {
@@ -175,6 +209,12 @@ public abstract class Component implements Serializable {
         return false;
     }
 
+    /**
+     * Gets the component in the tile adjacent to the one containing this component, along the specified {@code direction}.
+     * @param tiles         the tiles matrix the component is inserted into
+     * @param direction     the direction to check
+     * @return              the neighboring component if present, otherwise null
+     */
     public Component getNeighborComponent(Tile[][] tiles, Direction direction) {
         int maxRow = tiles.length;
         int maxColumn = tiles[0].length;
@@ -196,6 +236,11 @@ public abstract class Component implements Serializable {
         return neighbor;
     }
 
+    /**
+     * Checks whether this component is connected to {@code other}.
+     * @param other         the other component
+     * @return              true if they are neighbors and connected, false otherwise
+     */
     public boolean isConnectedTo(Component other) {
         if (other == null) return false;
         return (row == other.getRow() - 1 && column.equals(other.getColumn()) && connectors.get(Direction.DOWN).isConnected(other.getConnectors().get(Direction.UP))) ||
@@ -204,5 +249,10 @@ public abstract class Component implements Serializable {
                 (column == other.getColumn() + 1 && row.equals(other.getRow()) && connectors.get(Direction.LEFT).isConnected(other.getConnectors().get(Direction.RIGHT)));
     }
 
+    /**
+     * Visitor acceptance method.
+     * @param visitor       the provided visitor
+     * @return              true if the visitor can visit the specific component
+     */
     public abstract boolean testType(ComponentVisitor visitor);
 }

@@ -40,14 +40,27 @@ public class Shield extends Component {
         return requiredCharge;
     }
 
+    /**
+     * Checks if the shield is protecting the {@code direction}.
+     * @param direction     the direction to check
+     * @return              true if the shield is active and has {@code direction} in its {@link Shield#shieldedDirections}
+     */
     public boolean isShielded(Direction direction) {
         return isActive() && shieldedDirections.contains(direction);
     }
 
+    /**
+     * Checks if the shield is active.
+     * @return          true if {@link Shield#active} or {@link Shield#isAlwaysActive()} are true
+     */
     public boolean isActive() {
         return active || isAlwaysActive();
     }
 
+    /**
+     * Checks if the shield is always active.
+     * @return          true if the shield's {@link Shield#requiredCharge} is 0
+     */
     public boolean isAlwaysActive() {
         return requiredCharge == 0;
     }
@@ -61,6 +74,13 @@ public class Shield extends Component {
         return new Shield(this);
     }
 
+    /**
+     * Performs the operations in {@link Component#rotate(Direction)}
+     * and also rotates {@link Shield#shieldedDirections} along {@code direction}.
+     * @param direction     Direction of the rotation.
+     *                      Can be {@link Direction#LEFT} (counter-clockwise) or {@link Direction#RIGHT} (clockwise)
+     * @see Component#rotate(Direction)
+     */
     @Override
     public void rotate(Direction direction) {
         super.rotate(direction);

@@ -17,6 +17,10 @@ public class HomeController {
         homeDispatcher.registerHandler("info/rules", this::getRules, Void.class, String.class);
     }
 
+    /**
+     * Gets the {@link HomeController} instance.
+     * @return                  the {@link HomeController} instance.
+     */
     public static HomeController getInstance() {
         return instance;
     }
@@ -25,6 +29,16 @@ public class HomeController {
         return homeDispatcher;
     }
 
+    /**
+     * Takes the user into the lobbies. If the user has an active game, returns the user the game model.
+     * @param virtualView       the caller's virtual view
+     * @param body              must be null
+     * @return                  a message with type {@link ServerMessageType#GAME_MODEL}
+     *                          and with the body containing the {@link Game} object where the user is in,
+     *                          or a message with type {@link ServerMessageType#GAMES}
+     *                          and with the body containing the server's hosted accessible games as an array of {@link GameInfo}
+     * @param <T>               the return message body type
+     */
     @SuppressWarnings("unchecked")
     public <T> Message<T> play(VirtualView virtualView, Void body) {
         if (virtualView.getUser() == null) {

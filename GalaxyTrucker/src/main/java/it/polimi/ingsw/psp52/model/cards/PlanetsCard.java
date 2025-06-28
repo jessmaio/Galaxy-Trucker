@@ -59,6 +59,10 @@ public class PlanetsCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for the planet's selection.
+     * If there are no more players or unoccupied planets, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -77,6 +81,14 @@ public class PlanetsCard extends Card {
         }
     }
 
+    /**
+     * Handles the client's decision to land on a planet.
+     * If the player lands, registers the handler for the goods transaction.
+     * @param virtualView   virtual view of the caller
+     * @param choice        the client's chosen planet index. If -1, signifies 'pass'
+     * @return              a message with type {@link ServerMessageType#ACK} if the action was successful (landed or passed),
+     *                      otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> choosePlanet(VirtualView virtualView, Integer choice) {
         if (choice == null) {
             choice = -1;
@@ -114,6 +126,13 @@ public class PlanetsCard extends Card {
         }
     }
 
+    /**
+     * Handles the client's goods transactions should it land on a planet.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {

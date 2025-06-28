@@ -6,12 +6,13 @@ public class BoardPosition implements Serializable {
     private final int x;
     private final int y;
     private final int rotation;
-    private boolean occupied = false;
+    private boolean occupied;
 
     public BoardPosition(int x, int y, int rotation) {
         this.x = x;
         this.y = y;
         this.rotation = rotation;
+        occupied = false;
     }
 
     public BoardPosition copy() {

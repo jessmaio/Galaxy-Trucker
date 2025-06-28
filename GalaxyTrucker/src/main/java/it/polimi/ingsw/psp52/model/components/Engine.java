@@ -28,6 +28,10 @@ public class Engine extends Component {
         this.active = engine.active;
     }
 
+    /**
+     * Gets the engine's firepower.
+     * @return          the engine's firepower if the engine is active, otherwise 0
+     */
     public int getEnginePower() {
         return isActive() ? enginePower : 0;
     }
@@ -36,10 +40,18 @@ public class Engine extends Component {
         return requiredCharge;
     }
 
+    /**
+     * Checks if the engine is active.
+     * @return          true if {@link Engine#active} or {@link Engine#isAlwaysActive()} are true
+     */
     public boolean isActive() {
         return active || isAlwaysActive();
     }
 
+    /**
+     * Checks if the engine is always active.
+     * @return          true if the engine's {@link Engine#requiredCharge} is 0
+     */
     public boolean isAlwaysActive() {
         return requiredCharge == 0;
     }
@@ -53,6 +65,11 @@ public class Engine extends Component {
         return new Engine(this);
     }
 
+    /**
+     * Checks specific engine's constraints: no component must be behind of the engine along its orientation,
+     * and the engine must point up (the nozzle will be down this way)
+     * @param tiles         the tiles matrix the component is inserted into
+     */
     @Override
     protected void checkSpecificConstraints(Tile[][] tiles) {
         if (getOrientation() != Direction.UP) {

@@ -18,27 +18,40 @@ public class ClientPlayerController extends PlayerController {
     }
 
     @Override
-    public boolean storeResources(List<ResourceTransaction> resourceTransaction) {
+    public boolean storeResources(List<ResourceTransaction> resourceTransactions) {
         // Do transactions on copy to check if they are possible
         Tile[][] tiles = getPlayer().getSpaceship().copy().getTiles();
         List<Resource> grantedResources = new ArrayList<>(getPlayer().getGrantedResources());
         List<Resource> revokedResources = new ArrayList<>(getPlayer().getRevokedResources());
         // Checks if player has done only permitted actions (non-destructive: done on copies)
-        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) {
+        if (!storeResourcesProcedure(resourceTransactions, tiles, grantedResources, revokedResources)) {
             return false;
         }
         // Actually removes resources
         return storeResourcesProcedure(
-                resourceTransaction,
+                resourceTransactions,
                 getPlayer().getSpaceship().getTiles(),
                 getPlayer().getGrantedResources(),
                 getPlayer().getRevokedResources()
         );
     }
 
-    private boolean storeResourcesProcedure(List<ResourceTransaction> resourceTransaction, Tile[][] tiles, List<Resource> grantedResources, List<Resource> revokedResources) {
+    /**
+     * Procedure to store resources given the starting objects.
+     * @param resourceTransactions      the transactions to perform
+     * @param tiles                     the spaceship tiles containing the storage components
+     * @param grantedResources          the list of granted resources
+     * @param revokedResources          the list of resources to revoke
+     * @return                          true if all transactions have been successful.
+     *                                  Contrary to {@link PlayerController#storeResourcesProcedure(List, Tile[][], List, List)},
+     *                                  doesn't return false if {@code revokedResources} has still resources to remove
+     */
+    private boolean storeResourcesProcedure(List<ResourceTransaction> resourceTransactions,
+                                            Tile[][] tiles,
+                                            List<Resource> grantedResources,
+                                            List<Resource> revokedResources) {
         List<Resource> actuallyRevokedResources = new ArrayList<>();
-        for (ResourceTransaction transaction : resourceTransaction) {
+        for (ResourceTransaction transaction : resourceTransactions) {
             if (transaction.row() < 0 || transaction.row() >= tiles.length ||
                     transaction.col() < 0 || transaction.col() >= tiles[transaction.row()].length ||
                     transaction.index() < 0) {

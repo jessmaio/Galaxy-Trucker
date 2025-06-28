@@ -56,6 +56,10 @@ public class AbandonedStationCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for the choice to take or pass the card.
+     * If there are no more players, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         for (Player p : getGame().getActivePlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -74,14 +78,15 @@ public class AbandonedStationCard extends Card {
         }
     }
 
-    private synchronized Message<Void> chooseToTake(VirtualView virtualView, Object body) {
-        Boolean response;
-        try {
-            response = (Boolean) body;
-        }
-        catch (ClassCastException e) {
-            response = false;
-        }
+    /**
+     * Handles the client's decision to take the station.
+     * If the spaceship is taken, registers the handler for the goods transaction.
+     * @param virtualView   virtual view of the caller
+     * @param response      the client's choice
+     * @return              a message with type {@link ServerMessageType#ACK} if the action was successful (taken or passed),
+     *                      otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
+    private synchronized Message<Void> chooseToTake(VirtualView virtualView, Boolean response) {
         Crew crew = new Crew(CrewType.ANY);
         Player p = virtualView.getUser().getPlayer();
         if (response && crew.count(p) < crewRequired) {
@@ -113,6 +118,13 @@ public class AbandonedStationCard extends Card {
         }
     }
 
+    /**
+     * Handles the client's goods transactions should it take the station.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {

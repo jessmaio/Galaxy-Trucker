@@ -73,12 +73,17 @@ public class CombatZoneCard extends Card {
     public synchronized void discover(Game game) {
         super.discover(game);
         if (game.getActivePlayers().size() == 1) {
+            game.getController().nextGamePhase();
             return;
         }
         cardLine = 0;
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the appropriate handler based on the combat zone's current {@code line}.
+     * If there are no more players or lines, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         shotsFired = 0;
         cannonsToActivate.clear();
@@ -121,6 +126,9 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Evaluates which player has the least crew members and applies the corresponding penalty.
+     */
     private synchronized void crewCriterion() {
         Player target = null;
         int min = Integer.MAX_VALUE;
@@ -145,6 +153,9 @@ public class CombatZoneCard extends Card {
         }
     }
 
+    /**
+     * Evaluates which player has the least engine power and applies the corresponding penalty.
+     */
     private synchronized void enginePowerCriterion() {
         int min = Integer.MAX_VALUE;
         Player target = null;
@@ -166,6 +177,9 @@ public class CombatZoneCard extends Card {
         }
     }
 
+    /**
+     * Evaluates which player has the least firepower and applies the corresponding penalty.
+     */
     private synchronized void firepowerCriterion() {
         double min = Float.MAX_VALUE;
         Player target = null;
@@ -194,6 +208,10 @@ public class CombatZoneCard extends Card {
         }
     }
 
+    /**
+     * Registers the engines' activation handler for the current player.
+     * If the turn is empty, calls {@link CombatZoneCard#enginePowerCriterion()} to compare the engine power.
+     */
     private synchronized void startEngineActivation() {
         for (Player p : getGame().getPlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -211,6 +229,10 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Registers the cannons' activation handler for the current player.
+     * If the turn is empty, calls {@link CombatZoneCard#firepowerCriterion()} to compare the firepower.
+     */
     private synchronized void startCannonActivation() {
         for (Player p : getGame().getPlayers()) {
             p.setPlayerPhase(PlayerPhase.WAITING);
@@ -228,10 +250,19 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Removes the flight days from the given player
+     * @param game              current game where this card is played
+     * @param p                 player to remove flight days from
+     */
     private synchronized void removeFlightDays(Game game, Player p) {
         game.changePosition(p, -flightDays);
     }
 
+    /**
+     * Computes which resources to remove, revokes them from the player and registers the transactions handler.
+     * @param p                 player to remove resources from
+     */
     private synchronized void removeResource(Player p) {
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
         Resource removedResource = null;
@@ -254,6 +285,13 @@ public class CombatZoneCard extends Card {
         }
     }
 
+    /**
+     * Handles the client's resources transactions if the player came last for the corresponding criterion. Then passes on to the next turn.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionRevoked(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -271,6 +309,16 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's decision to activate cannons to increase the firepower.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link CombatZoneCard#resourcesTransactionCannons(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param cannonsChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         cannonsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -317,6 +365,13 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, then returns to the {@link CombatZoneCard#startCannonActivation()} method.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -338,6 +393,16 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's decision to activate engines to increase the firepower.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link CombatZoneCard#resourcesTransactionCannons(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param enginesChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -384,6 +449,13 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, then returns to the {@link CombatZoneCard#startEngineActivation()} method.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionEngines(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -405,6 +477,9 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Initializes the procedure to fire shots to the last player's spaceship.
+     */
     private synchronized void fireShots(Player p) {
         shotsFired = 0;
         p.setPlayerPhase(PlayerPhase.THROWING);
@@ -416,6 +491,12 @@ public class CombatZoneCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Throws the dice to set the shot's file.
+     * @param virtualView               virtual view of the caller
+     * @param body                      needs to be null
+     * @return                          a message with type {@link ServerMessageType#ACK}
+     */
     private synchronized Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
@@ -434,6 +515,16 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's decision to activate shields.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link CombatZoneCard#resourcesTransactionShields(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param shieldsChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
         shieldsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -480,6 +571,13 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, fires the shot and registers the proper handler.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -533,6 +631,13 @@ public class CombatZoneCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's spaceship's piece choice, then either fires the next shot or goes to the next turn.
+     * @param virtualView               virtual view of the caller
+     * @param index                     the client's chosen spaceship's index
+     * @return                          a message with type {@link ServerMessageType#ACK} if the choice was valid,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
         Player p = virtualView.getUser().getPlayer();
         List<Spaceship> spaceshipPieces = p.getSpaceshipPieces();

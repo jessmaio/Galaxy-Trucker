@@ -31,6 +31,13 @@ public class EpidemicCard extends Card {
         return new EpidemicCard(this);
     }
 
+    /**
+     * Performs actions in {@link Card#discover(Game)}.
+     * Then calculates and applies the crew penalty for each player and registers the handler to continue the game.
+     * Using a resource transaction handler is not needed since there's no choice in what crew is removed.
+     * @param game              current game where this card is played
+     * @see Card#discover(Game)
+     */
     @Override
     public synchronized void discover(Game game) {
         super.discover(game);
@@ -68,11 +75,23 @@ public class EpidemicCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Overrides {@link Card#playerDisconnected(Player)} by preventing the default action to be called.
+     * No need to autoplay since other connected players can continue the game themselves.
+     * @param player            the player that has disconnected
+     * @see Card#playerDisconnected(Player)
+     */
     @Override
     public void playerDisconnected(Player player) {
         // Nothing needed in this case: prevents auto skipping
     }
 
+    /**
+     * Continues the game passing to the next game phase.
+     * @param virtualView   virtual view of the caller
+     * @param body          needs to be null
+     * @return              a message with type {@link ServerMessageType#ACK}
+     */
     private synchronized Message<Void> continueGame(VirtualView virtualView, Void body) {
         getGame().getController().nextGamePhase();
         return new Message<>(ServerMessageType.ACK, null);

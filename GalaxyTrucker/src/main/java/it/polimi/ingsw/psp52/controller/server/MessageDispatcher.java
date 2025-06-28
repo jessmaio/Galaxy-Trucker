@@ -10,11 +10,17 @@ import java.util.function.BiFunction;
 
 public class MessageDispatcher {
 
-
-
     private final Map<String, TypedHandler<?, ?>> handlers = new HashMap<>();
 
-    // Register a handler with known request and response types
+    /**
+     * Adds a handler to the {@code handlers} map.
+     * @param type                      the handler's action type
+     * @param handler                   the function to call on the action type
+     * @param requestType               the class of the action's parameter
+     * @param responseType              the class of the response parameter
+     * @param <Req>                     the request parameter type
+     * @param <Res>                     the response parameter type
+     */
     public <Req, Res> void registerHandler(String type,
                                            BiFunction<VirtualView, Req, Message<Res>> handler,
                                            Class<Req> requestType,
@@ -22,7 +28,17 @@ public class MessageDispatcher {
         handlers.put(type, new TypedHandler<>(handler, requestType, responseType));
     }
 
-    // Main type-safe handle method (when you know the types)
+    /**
+     * Fetches the correct handler for the message and if it finds it,
+     * applies the handler's function passing the message's body as parameter.
+     * @param view                      the virtual view of the caller
+     * @param message                   the message sent by the caller
+     * @param expectedRequestType       the expected message body's type for the corresponding handler
+     * @param expectedResponseType      the expected response message body's type for the corresponding handler
+     * @return                          a message produced by the handler if it has been found
+     * @param <Req>                     the request parameter type
+     * @param <Res>                     the response parameter type
+     */
     public <Req, Res> Message<Res> handle(VirtualView view,
                                           Message<?> message,
                                           Class<Req> expectedRequestType,
@@ -57,7 +73,13 @@ public class MessageDispatcher {
         return handler.handler().apply(view, expectedRequestType.cast(body));
     }
 
-    // For receiving raw messages (e.g. from client) with no type knowledge
+    /**
+     * Fetches the correct handler for the message and if it finds it,
+     * applies the handler's function passing the message's body as parameter.
+     * @param view                      the virtual view of the caller
+     * @param incoming                  the message sent by the caller
+     * @return                          a message produced by the handler if it has been found
+     */
     public Message<?> handleIncoming(VirtualView view, Message<?> incoming) {
         TypedHandler<?, ?> handler = handlers.get(incoming.getType());
 
@@ -86,14 +108,25 @@ public class MessageDispatcher {
         return h != null ? h.responseType() : null;
     }
 
+    /**
+     * Clears all handlers starting with {@code prefix}.
+     * @param prefix                    the prefix to use to filter handlers
+     */
     public void clear(String prefix) {
         handlers.keySet().removeIf(k -> k.startsWith(prefix));
     }
 
+    /**
+     * Clears all the dispatcher's handlers.
+     */
     public void clearAll() {
         handlers.clear();
     }
 
+    /**
+     * Inserts all handlers of {@code other} into this dispatcher's {@code handlers}.
+     * @param other                     the other dispatcher to copy the handlers from
+     */
     public void registerAllHandlers(MessageDispatcher other) {
         handlers.putAll(other.handlers);
     }

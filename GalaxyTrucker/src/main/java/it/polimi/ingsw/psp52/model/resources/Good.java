@@ -5,7 +5,6 @@ import it.polimi.ingsw.psp52.model.components.CargoHold;
 import it.polimi.ingsw.psp52.model.components.Component;
 
 import java.util.List;
-import java.util.Comparator;
 
 public class Good extends Resource {
     private final GoodType goodType;
@@ -59,6 +58,13 @@ public class Good extends Resource {
         }
     }
 
+    /**
+     * Works like {@link Resource#revoke(Player, int)}, but the goods revoked are in order of value as defined in {@link GoodType}.
+     * If the player doesn't have enough goods, resources of type {@link Battery} are revoked to reach the quantity.
+     * @param player            the target player
+     * @param quantity          the quantity of the resource to grant
+     * @see Resource#revoke(Player, int)
+     */
     @Override
     public void revoke(Player player, int quantity) {
         //il metodo revoke ottiene le lista di cargoHold di player.spaceship

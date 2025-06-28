@@ -28,6 +28,10 @@ public class Cannon extends Component {
         this.active = cannon.active;
     }
 
+    /**
+     * Gets the cannon's firepower.
+     * @return          the cannon's firepower if the cannon is active, otherwise 0
+     */
     public float getFirepower() {
         return isActive() ? (getOrientation() == Direction.UP ? baseFirepower : baseFirepower / 2) : 0;
     }
@@ -36,10 +40,18 @@ public class Cannon extends Component {
         return requiredCharge;
     }
 
+    /**
+     * Checks if the cannon is active.
+     * @return          true if {@link Cannon#active} or {@link Cannon#isAlwaysActive()} are true
+     */
     public boolean isActive() {
         return active || isAlwaysActive();
     }
 
+    /**
+     * Checks if the cannon is always active.
+     * @return          true if the cannon's {@link Cannon#requiredCharge} is 0
+     */
     public boolean isAlwaysActive() {
         return requiredCharge == 0;
     }
@@ -53,6 +65,10 @@ public class Cannon extends Component {
         return new Cannon(this);
     }
 
+    /**
+     * Checks specific cannon's constraints: no component must be in front of the cannon along its orientation.
+     * @param tiles         the tiles matrix the component is inserted into
+     */
     @Override
     protected void checkSpecificConstraints(Tile[][] tiles) {
         Component neighbor = getNeighborComponent(tiles, getOrientation());

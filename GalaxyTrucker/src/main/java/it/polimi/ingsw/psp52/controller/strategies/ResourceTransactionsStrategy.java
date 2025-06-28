@@ -17,6 +17,12 @@ import java.util.List;
 
 public class ResourceTransactionsStrategy implements AutoplayStrategy<ResourceTransaction[]> {
 
+    /**
+     * Generates simple transactions to store and remove resources: removes the resources needed to be revoked
+     * and loads the resources to load if possible.
+     * @param param     the player to generate the transactions for
+     * @return          the {@link ResourceTransaction} array that orders the resources
+     */
     @Override
     public ResourceTransaction[] getDefault(Object param) {
         if (param instanceof Player p) {
