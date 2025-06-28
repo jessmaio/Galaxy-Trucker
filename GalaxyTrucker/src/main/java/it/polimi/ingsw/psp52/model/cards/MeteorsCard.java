@@ -56,6 +56,10 @@ public class MeteorsCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for throwing dice.
+     * If there are no more meteors, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         componentsToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
@@ -75,6 +79,12 @@ public class MeteorsCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Throws the dice to set the meteor's file.
+     * @param virtualView               virtual view of the caller
+     * @param body                      needs to be null
+     * @return                          a message with type {@link ServerMessageType#ACK}
+     */
     private synchronized Message<Void> throwDice(VirtualView virtualView, Object body) {
         getGame().getController().throwDice();
         if (meteorsThrown >= meteors.size()) {
@@ -89,6 +99,9 @@ public class MeteorsCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Registers the components' activation handler for the current player. If the turn is empty, fires meteor instead.
+     */
     private synchronized void startActivation() {
         if (getGame().getTurn().isEmpty()) {
             fireMeteor();
@@ -108,6 +121,16 @@ public class MeteorsCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Handles the client's decision to activate cannons and shields.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link MeteorsCard#resourcesTransaction(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param componentsChosen  the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateComponents(VirtualView virtualView, ComponentChoice[] componentsChosen) {
         componentsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -166,6 +189,13 @@ public class MeteorsCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, then returns to the {@link MeteorsCard#startActivation()} method.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -197,6 +227,9 @@ public class MeteorsCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Fires meteor to all players' spaceship. If the ship breaks into multiple pieces, registers handler for spaceships' selection.
+     */
     private synchronized void fireMeteor() {
         if (meteorsThrown >= meteors.size()) {
             getGame().getController().nextGamePhase();
@@ -237,6 +270,13 @@ public class MeteorsCard extends Card {
         }
     }
 
+    /**
+     * Handles the client's spaceship's piece choice, then goes to the next turn.
+     * @param virtualView               virtual view of the caller
+     * @param index                     the client's chosen spaceship's index
+     * @return                          a message with type {@link ServerMessageType#ACK} if the choice was valid,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
         Player player = virtualView.getUser().getPlayer();
         List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();

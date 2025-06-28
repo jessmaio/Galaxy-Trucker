@@ -43,6 +43,10 @@ public class OpenSpaceCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for the engines' activation.
+     * If there are no more players, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         enginesToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
@@ -61,6 +65,16 @@ public class OpenSpaceCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Handles the client's decision to activate engines.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link OpenSpaceCard#resourcesTransaction(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param enginesChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateEngines(VirtualView virtualView, ComponentChoice[] enginesChosen) {
         enginesToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -107,6 +121,13 @@ public class OpenSpaceCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {

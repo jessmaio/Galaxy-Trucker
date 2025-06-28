@@ -68,6 +68,12 @@ public class Crew extends Resource {
         }
     }
 
+    /**
+     * Works like {@link Resource#revoke(Player, int)}, but the revoked crew type is {@link CrewType#ANY}.
+     * @param player            the target player
+     * @param quantity          the quantity of the resource to grant
+     * @see Resource#revoke(Player, int)
+     */
     @Override
     public void revoke(Player player, int quantity) {
         // Il metodo revoke conta il numero di membri dell'equipaggio presenti nella nave

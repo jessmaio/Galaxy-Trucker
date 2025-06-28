@@ -52,6 +52,11 @@ public class LobbiesController {
         return lobbiesDispatcher;
     }
 
+    /**
+     * Checks if the user connected to the {@code virtualView} is in a game.
+     * @param virtualView       the caller's virtual view
+     * @return                  the game the user is in, or null if the user isn't in any games
+     */
     public Game isInGame(VirtualView virtualView) {
         synchronized (games) {
             Game game = games.stream().filter((g) -> !g.getActivePlayers().isEmpty() && g.getPlayers().stream()
@@ -69,6 +74,12 @@ public class LobbiesController {
         }
     }
 
+    /**
+     * Gets the games that match the filter.
+     * @param virtualView       the caller's virtual view
+     * @param level             the level filter (null to clear filter)
+     * @return                  a message with type {@link ServerMessageType#GAMES} containing the array of {@link GameInfo}
+     */
     public Message<GameInfo[]> getGames(VirtualView virtualView, GameLevel level) {
         // Adds view to "interested views"
         synchronized (views) {
@@ -93,6 +104,12 @@ public class LobbiesController {
         return new Message<>(ServerMessageType.GAMES, gamesInfo);
     }
 
+    /**
+     * Creates a new game.
+     * @param virtualView       the caller's virtual view
+     * @param gameInfo          the game's settings
+     * @return                  a message with type {@link ServerMessageType#GAME_MODEL} containing the current game status
+     */
     public Message<Game> newGame(VirtualView virtualView, GameInfo gameInfo) {
         // User not in other games
         removeEmptyGames();
@@ -132,10 +149,10 @@ public class LobbiesController {
     }
 
     /**
-     * Adds user to the specified game
-     * @param virtualView virtual view of the user to be added
-     * @param gameId the id of the game to join
-     * @return the current game status
+     * Adds user to the specified game.
+     * @param virtualView       the caller's virtual view
+     * @param gameId            the id of the game to join
+     * @return                  a message with type {@link ServerMessageType#GAME_MODEL} containing the current game status
      */
     public Message<Game> joinGame(VirtualView virtualView, Long gameId) {
         if (virtualView.getUser() == null) {
@@ -178,6 +195,10 @@ public class LobbiesController {
         }
     }
 
+    /**
+     * Updates the lobbies controller's serial number and notifies all the connected virtual views that an update has occurred
+     * sending a message with {@link ServerMessageType#GAMES_UPDATE}.
+     */
     public synchronized void updateSerial() {
         updateSerial++;
         removeInactiveViews();
@@ -188,7 +209,7 @@ public class LobbiesController {
     }
 
     /**
-     * Removes empty games (those with zero players) every 5 minutes
+     * Removes empty games (those with zero active players)
      */
     private void removeEmptyGames() {
         synchronized (games) {
@@ -198,6 +219,9 @@ public class LobbiesController {
         }
     }
 
+    /**
+     * Removes all the inactive views
+     */
     private void removeInactiveViews() {
         synchronized (views) {
             views.removeIf(v -> System.currentTimeMillis() - v.getLastPingTime() > Server.getTimeout() || v.getUser() == null);

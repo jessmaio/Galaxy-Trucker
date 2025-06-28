@@ -41,6 +41,10 @@ public class AccessController {
         scheduler.scheduleAtFixedRate(this::syncUsers, 0, syncTime, TimeUnit.MINUTES);
     }
 
+    /**
+     * Gets the {@link AccessController} instance.
+     * @return                  the {@link AccessController} instance.
+     */
     public static AccessController getInstance() {
         return instance;
     }
@@ -49,6 +53,13 @@ public class AccessController {
         return accessDispatcher;
     }
 
+    /**
+     * Handler for login operation.
+     * @param virtualView       the caller's virtual view
+     * @param credentials       the caller's user credentials
+     * @return                  a message containing the user as the body if the user exists and no other view is connected to it,
+     *                          otherwise an error message
+     */
     public Message<User> login(VirtualView virtualView, UserCredentials credentials) {
         if (virtualView.getUser() == null) {
             synchronized (users) {
@@ -75,6 +86,13 @@ public class AccessController {
         }
     }
 
+    /**
+     * Handler for sign up operation.
+     * @param virtualView       the caller's virtual view
+     * @param credentials       the caller's user credentials
+     * @return                  a message containing the user as the body if the user doesn't exist and has been created,
+     *                          otherwise an error message
+     */
     public Message<User> signup(VirtualView virtualView, UserCredentials credentials) {
         if (virtualView.getUser() == null) {
             synchronized (users) {
@@ -111,6 +129,10 @@ public class AccessController {
         }
     }
 
+    /**
+     * Reads users from file and imports them into {@code users}.
+     * @throws IOException      if the file hasn't been found or can't be opened
+     */
     public void readUsersFromFile() throws IOException {
         try (BufferedReader reader = new BufferedReader(new FileReader("users.csv"))) {
             String line;
@@ -122,6 +144,10 @@ public class AccessController {
         }
     }
 
+    /**
+     * Syncs all {@code users} to the users file.
+     * @throws IOException      if the file hasn't been found or can't be opened
+     */
     public void writeUsersToFile() throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("users.csv"))) {
             synchronized (users) {
@@ -133,6 +159,10 @@ public class AccessController {
         }
     }
 
+    /**
+     * Appends {@code user} to the users file.
+     * @param user              the user to append
+     */
     public void appendUserToFile(User user) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("users.csv", true))) {
             writer.write(user.toCSV());

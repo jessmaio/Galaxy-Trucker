@@ -83,6 +83,10 @@ public class PiratesCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for cannons' activation.
+     * If there are no more players, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         shotsFired = 0;
         cannonsToActivate.clear();
@@ -103,6 +107,16 @@ public class PiratesCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Handles the client's decision to activate cannons to fight.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link PiratesCard#resourcesTransactionCannons(VirtualView, ResourceTransaction[])} (VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param cannonsChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
@@ -148,6 +162,13 @@ public class PiratesCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, then decides the battle's result and registers the proper handler.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -195,6 +216,12 @@ public class PiratesCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Throws the dice to set the shot's file.
+     * @param virtualView               virtual view of the caller
+     * @param body                      needs to be null
+     * @return                          a message with type {@link ServerMessageType#ACK}
+     */
     private synchronized Message<Void> throwDice(VirtualView virtualView, Object body) {
         Player p = virtualView.getUser().getPlayer();
         p.getUser().getVirtualView().getDispatcher().clear(getCardActionBaseName());
@@ -213,6 +240,16 @@ public class PiratesCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's decision to activate shields.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link PiratesCard#resourcesTransactionShields(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param shieldsChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateShields(VirtualView virtualView, ComponentChoice[] shieldsChosen) {
         shieldsToActivate.clear();
         Player p = virtualView.getUser().getPlayer();
@@ -259,6 +296,13 @@ public class PiratesCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, fires the shot and registers the proper handler.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionShields(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -313,6 +357,13 @@ public class PiratesCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's spaceship's piece choice, then either fires the next shot or goes to the next turn.
+     * @param virtualView               virtual view of the caller
+     * @param index                     the client's chosen spaceship's index
+     * @return                          a message with type {@link ServerMessageType#ACK} if the choice was valid,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> chooseSpaceship(VirtualView virtualView, Integer index) {
         Player p = virtualView.getUser().getPlayer();
         List<Spaceship> spaceshipPieces = p.getSpaceshipPieces();

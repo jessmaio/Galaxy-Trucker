@@ -114,6 +114,10 @@ public class Player implements Serializable {
         this.landed = landed;
     }
 
+    /**
+     * Gets the first spaceship of the player's {@code spaceships}.
+     * @return          The player's first spaceship
+     */
     public Spaceship getSpaceship() {
         try {
             return spaceships.getFirst();
@@ -127,11 +131,19 @@ public class Player implements Serializable {
         return spaceships;
     }
 
+    /**
+     * Clears the player's {@code spaceships} and adds the one passed to the list.
+     * @param spaceship         the spaceship to set
+     */
     public void setSpaceship(Spaceship spaceship) {
         this.spaceships.clear();
         this.spaceships.add(spaceship);
     }
 
+    /**
+     * Clears all the player's {@code spaceships} and adds the ones in {@code spaceshipPieces}.
+     * @param spaceshipPieces   the new spaceships
+     */
     public void setSpaceshipPieces(List<Spaceship> spaceshipPieces) {
         this.spaceships.clear();
         this.spaceships.addAll(spaceshipPieces);
@@ -151,6 +163,10 @@ public class Player implements Serializable {
         return reservedComponents;
     }
 
+    /**
+     * Reserves the component in the hand for the player if there's space. The component will be marked as 'reserved'.
+     * @return                  true if the component has been reserved, false otherwise
+     */
     public boolean reserveComponent() {
         if (hand == null) {
             return false;
@@ -166,6 +182,11 @@ public class Player implements Serializable {
         return false;
     }
 
+    /**
+     * Takes a reserved component and puts it into the hand.
+     * @param index             the index of the component to be taken
+     * @return                  true if the operation was successful, false otherwise
+     */
     public boolean takeReservedComponent(int index) {
         if (index < 0 || index >= reservedComponents.length) {
             return false;
@@ -182,6 +203,12 @@ public class Player implements Serializable {
         return discardPile;
     }
 
+    /**
+     * Removes a component from the spaceship and puts it in the {@code discardPile}.
+     * @param row               the row of the tile that has inside the component to be removed
+     * @param column            the column of the tile that has inside the component to be removed
+     * @return                  true if the operation was successful, false otherwise
+     */
     public boolean discardComponent(int row, int column) {
         if (row < 0 || column < 0 || row >= getSpaceship().getTiles().length || column >= getSpaceship().getTiles()[0].length) {
             return false;
@@ -220,12 +247,22 @@ public class Player implements Serializable {
         return controller;
     }
 
+    /**
+     * If the player's {@code controller} is null, binds the parameter's {@code controller} to this player.
+     * @param controller        the controller to bind
+     */
     public void bindController(PlayerController controller) {
         if (this.controller == null) {
             this.controller = controller;
         }
     }
 
+    /**
+     * Adds a component to the spaceship from the hand.
+     * @param row               the row of the tile where the component will be placed
+     * @param column            the column of the tile where the component will be placed
+     * @return                  true if the operation was successful, false otherwise
+     */
     public boolean addComponent(int row, int column) {
         if (row < 0 || column < 0 || row >= getSpaceship().getTiles().length || column >= getSpaceship().getTiles()[0].length) {
             return false;

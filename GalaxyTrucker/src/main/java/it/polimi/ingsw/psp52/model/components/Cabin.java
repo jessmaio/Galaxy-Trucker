@@ -89,6 +89,13 @@ public class Cabin extends Component {
         return false;
     }
 
+    /**
+     * Performs the usual checks defined in {@link Component#checkIntegrity(Tile[][])}
+     * and tries to look for neighboring {@link LifeSupportSystem}
+     * to add their {@link CrewType} to the types this cabin can house.
+     * @param tiles             the tiles matrix the component is inserted into
+     * @see Component#checkIntegrity(Tile[][])
+     */
     @Override
     public void checkIntegrity(Tile[][] tiles) {
         super.checkIntegrity(tiles);
@@ -110,17 +117,32 @@ public class Cabin extends Component {
         }
     }
 
+    /**
+     * Gets all the non-null crew members housed in this cabin.
+     * @return              a list of the non-null crew members housed in this cabin
+     */
     public List<Crew> getCrew() {
         return Arrays.stream(crew).filter(Objects::nonNull).toList();
     }
 
-    public Crew getCrew(int i) {
-        if (i < 0 || i >= housingSpace) {
+    /**
+     * Gets the crew member in the specified {@code slot}.
+     * @param slot          the specified cabin's slot
+     * @return              the crew member if present, null if {@code slot} is out of bounds or if the slot is empty
+     */
+    public Crew getCrew(int slot) {
+        if (slot < 0 || slot >= housingSpace) {
             return null;
         }
-        return crew[i];
+        return crew[slot];
     }
 
+    /**
+     * Adds {@code crewMember} to the specified cabin's {@code slot}.
+     * @param crewMember    the crew member to add
+     * @param slot          the specified cabin's slot
+     * @return              true if the add operation has been successful (the slot is valid and empty), false otherwise
+     */
     public boolean addCrew(Crew crewMember, int slot) {
         if (slot < 0 || slot >= crew.length) {
             return false;
@@ -135,6 +157,11 @@ public class Cabin extends Component {
         return false;
     }
 
+    /**
+     * Removes the crew member from the specified cabin's {@code slot}.
+     * @param slot      the specified cabin's slot
+     * @return          the removed crew member if the slot is valid and the crew member is present, otherwise null
+     */
     public Crew removeCrew(int slot) {
         if (slot < 0 || slot >= crew.length) {
             return null;

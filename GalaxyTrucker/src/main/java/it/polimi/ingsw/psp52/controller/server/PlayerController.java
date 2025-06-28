@@ -23,27 +23,46 @@ public class PlayerController {
         return player;
     }
 
-    public boolean storeResources(List<ResourceTransaction> resourceTransaction) {
+    /**
+     * Handles the resources transactions.
+     * This function does all the transactions on copied objects and if all yield positive result,
+     * the transactions are performed on the original spaceship and buffers.
+     * @param resourceTransactions      the transactions to perform
+     * @return                          true if the transactions have all been accepted and performed, false otherwise
+     */
+    public boolean storeResources(List<ResourceTransaction> resourceTransactions) {
         // Do transactions on copy to check if they are possible
         Tile[][] tiles = player.getSpaceship().copy().getTiles();
         List<Resource> grantedResources = new ArrayList<>(player.getGrantedResources());
         List<Resource> revokedResources = new ArrayList<>(player.getRevokedResources());
         // Checks if player has done only permitted actions (non-destructive: done on copies)
-        if (!storeResourcesProcedure(resourceTransaction, tiles, grantedResources, revokedResources)) { //se non e vero entra nel if
+        if (!storeResourcesProcedure(resourceTransactions, tiles, grantedResources, revokedResources)) { //se non e vero entra nel if
             return false;
         }
         // Actually removes resources
         return storeResourcesProcedure(
-                resourceTransaction,
+                resourceTransactions,
                 player.getSpaceship().getTiles(),
                 player.getGrantedResources(),
                 player.getRevokedResources()
         );
     }
 
-    private boolean storeResourcesProcedure(List<ResourceTransaction> resourceTransaction, Tile[][] tiles, List<Resource> grantedResources, List<Resource> revokedResources) {
+    /**
+     * Procedure to store resources given the starting objects.
+     * @param resourceTransactions      the transactions to perform
+     * @param tiles                     the spaceship tiles containing the storage components
+     * @param grantedResources          the list of granted resources
+     * @param revokedResources          the list of resources to revoke
+     * @return                          true if all transactions have been successful
+     *                                  and all the resources in {@code revokedResources} have been removed
+     */
+    private boolean storeResourcesProcedure(List<ResourceTransaction> resourceTransactions,
+                                            Tile[][] tiles,
+                                            List<Resource> grantedResources,
+                                            List<Resource> revokedResources) {
         List<Resource> actuallyRevokedResources = new ArrayList<>();
-        for (ResourceTransaction transaction : resourceTransaction) {
+        for (ResourceTransaction transaction : resourceTransactions) {
             if (transaction.row() < 0 || transaction.row() >= tiles.length ||
                     transaction.col() < 0 || transaction.col() >= tiles[transaction.row()].length ||
                     transaction.index() < 0) {// questo if controlla se la riga e la colonna sono valide

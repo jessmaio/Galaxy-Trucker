@@ -24,6 +24,10 @@ public class Connector implements Serializable {
         return type;
     }
 
+    /**
+     * Gets the exposed status of the connector.
+     * @return              true if the connector is exposed and isn't of type {@link ConnectorType#NONE}
+     */
     public boolean isExposed() {
         return exposed && type != ConnectorType.NONE;
     }
@@ -32,6 +36,13 @@ public class Connector implements Serializable {
         this.exposed = exposed && type != ConnectorType.NONE;
     }
 
+    /**
+     * Checks if this connector matches {@code other}.
+     * @param other         the other connector that will be matched with the current one
+     * @return              true if {@code other} is null or if the connectors match based on this formula: {@code type == other.getType() ||
+     *                      (type == ConnectorType.UNIVERSAL && other.getType() != ConnectorType.NONE) ||
+     *                      (other.getType() == ConnectorType.UNIVERSAL && type != ConnectorType.NONE)}
+     */
     public boolean matches(Connector other) {
             if (other == null) return true;
 
@@ -41,6 +52,14 @@ public class Connector implements Serializable {
                     (other.getType() == ConnectorType.UNIVERSAL && type != ConnectorType.NONE);
     }
 
+    /**
+     * Checks if this connector is connected to {@code other}.
+     * This method is different from {@link Connector#matches(Connector)}
+     * because this method returns false if one of the connector is of type {@link ConnectorType#NONE}.
+     * @param other         the other connector
+     * @return              true if {@code other} is null or if both aren't of type {@link ConnectorType#NONE}
+     *                      and {@link Connector#matches(Connector)} is true for these connectors
+     */
     public boolean isConnected(Connector other) {
         if (other == null) return false;
 

@@ -42,6 +42,11 @@ public class IncomingFire implements Serializable {
         this.file = file;
     }
 
+    /**
+     * Calculates the impact component and the player's spaceship protection (cannons, shields, ...), then applies the eventual damage.
+     * @param player        The player who the shot is fired at
+     * @param gameLevel     The level of the game
+     */
     public void fire (Player player, GameLevel gameLevel) {
         if (file == null) {
             return;
@@ -162,10 +167,21 @@ public class IncomingFire implements Serializable {
         }
     }
 
+    /**
+     * Checks if the player's spaceship has a shield that protects the direction from where the shot is coming.
+     * @param player        the player to check
+     * @return              true if an active and well-oriented shield is found, false otherwise
+     */
     private boolean hasShieldActive(Player player) {
         return player.getSpaceship().getShields().stream().anyMatch((s) -> s.isShielded(direction));
     }
 
+    /**
+     * Checks if the player's spaceship has a cannon that protects the row/column from where the shot is coming.
+     * @param player        the player to check
+     * @param gameLevel     the level of the game
+     * @return              true if an active and well-oriented cannon is found, false otherwise
+     */
     private boolean hasCannonActive(Player player, GameLevel gameLevel) {
         return switch (gameLevel) {
             case FIRST_FLIGHT, ONE -> direction == Direction.UP &&

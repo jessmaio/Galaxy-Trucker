@@ -42,10 +42,19 @@ public class BatteryUnit extends Component {
         return maxCapacity;
     }
 
+    /**
+     * Gets all the non-null batteries stored in this battery unit.
+     * @return          a list of the non-null batteries stored in this battery unit
+     */
     public List<Battery> getBatteries() {
         return Arrays.stream(batteries).filter(Objects::nonNull).toList();
     }
 
+    /**
+     * Gets the battery in the specified {@code slot}.
+     * @param slot      the specified battery unit's slot
+     * @return          the battery if present, null if {@code slot} is out of bounds or if the slot is empty
+     */
     public Battery getBattery(int slot) {
         if (slot < 0 || slot >= maxCapacity) {
             return null;
@@ -53,6 +62,12 @@ public class BatteryUnit extends Component {
         return batteries[slot];
     }
 
+    /**
+     * Adds {@code battery} to the specified storage {@code slot}.
+     * @param battery   the battery to add
+     * @param slot      the specified battery unit's slot
+     * @return          true if the add operation has been successful (the slot is valid and empty), false otherwise
+     */
     public boolean addBattery(Battery battery, int slot) {
         if (slot < 0 || slot >= batteries.length) {
             return false;
@@ -64,6 +79,11 @@ public class BatteryUnit extends Component {
         return false;
     }
 
+    /**
+     * Removes the battery from the specified storage {@code slot}.
+     * @param slot      the specified battery unit's slot
+     * @return          the removed battery if the slot is valid and the battery is present, otherwise null
+     */
     public Battery removeBattery(int slot) {
         if (slot < 0 || slot >= batteries.length) {
             return null;

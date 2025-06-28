@@ -78,6 +78,10 @@ public class SmugglersCard extends Card {
         newTurnStart();
     }
 
+    /**
+     * Starts a new turn for the current player registering the handler for cannons' activation.
+     * If there are no more players, goes to the next game phase.
+     */
     private synchronized void newTurnStart() {
         cannonsToActivate.clear();
         for (Player p : getGame().getActivePlayers()) {
@@ -96,6 +100,16 @@ public class SmugglersCard extends Card {
         getGame().updateSerial();
     }
 
+    /**
+     * Handles the client's decision to activate cannons to fight.
+     * If the activations are valid and the player has enough batteries, registers the handler for the batteries' transaction.
+     * If the player doesn't need to remove batteries,
+     * applies directly {@link SmugglersCard#resourcesTransactionCannons(VirtualView, ResourceTransaction[])}.
+     * @param virtualView       virtual view of the caller
+     * @param cannonsChosen     the client's choices
+     * @return                  a message with type {@link ServerMessageType#ACK} if the activations were successful,
+     *                          otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> activateCannons(VirtualView virtualView, ComponentChoice[] cannonsChosen) {
         Player p = virtualView.getUser().getPlayer();
         if (cannonsChosen == null) {
@@ -141,6 +155,13 @@ public class SmugglersCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's batteries transactions, then decides the battle's result and registers the proper handler.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionCannons(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -201,6 +222,13 @@ public class SmugglersCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's goods transactions if the player won. Then ends the game phase.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionGoodsWon(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -214,6 +242,13 @@ public class SmugglersCard extends Card {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's goods transactions if the player lost. Then passes on to the next player's turn.
+     * @param virtualView               virtual view of the caller
+     * @param resourceTransactions      the client's transactions
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> resourcesTransactionGoodsLost(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player p = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {

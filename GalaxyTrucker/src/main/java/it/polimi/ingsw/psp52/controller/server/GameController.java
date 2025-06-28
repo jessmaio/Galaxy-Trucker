@@ -64,6 +64,13 @@ public class GameController {
         return game;
     }
 
+    /**
+     * Gets the default {@link AutoplayStrategy} for the {@code operationName}.
+     * @param operationName             the name of the operation fo get the strategy for
+     * @param param                     the optional parameter useful for some strategies
+     * @return                          the object representing the strategy's auto actions
+     * @param <Req>                     the return type of the strategy
+     */
     @SuppressWarnings("unchecked")
     public <Req> Req getDefaultForOperation(String operationName, Object param) {
         AutoplayStrategy<?> strategy = defaultStrategies.get(operationName);
@@ -73,6 +80,9 @@ public class GameController {
         return ((AutoplayStrategy<Req>) strategy).getDefault(param);
     }
 
+    /**
+     * Checks for players disconnections and handles them accordingly to the current game phase.
+     */
     public synchronized void checkDisconnects() {
         for (int i = 0; i < game.getPlayers().size(); i++) {
             Player player = game.getPlayers().get(i);
@@ -139,7 +149,14 @@ public class GameController {
         });
     }
 
-    private synchronized Message<Game> startGame(VirtualView virtualView, Object body) {
+    /**
+     * If the caller is the game leader and there are enough players, starts the game.
+     * @param virtualView               the caller's virtual view
+     * @param body                      must be null
+     * @return                          a message with type {@link ServerMessageType#GAME_MODEL} if the player has started the game,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
+    private synchronized Message<Game> startGame(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.BEFORE_START &&
                 game.getPlayers().size() > 1 &&
                 game.getActivePlayers().getFirst().getUser().equals(virtualView.getUser())) {
@@ -150,6 +167,14 @@ public class GameController {
         return new Message<>(ServerMessageType.ERROR, "You can't start the game", null);
     }
 
+    /**
+     * Exits the game and returns to the start menu.
+     * If the player was the game leader, passes the possibility to call the start command to the next player.
+     * @param virtualView               the caller's virtual view
+     * @param body                      must be null
+     * @return                          a message with type {@link ServerMessageType#EXIT_GAME} if the player did exit the game,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<Void> exitGame(VirtualView virtualView, Void body) {
         if (game.getPhase() == GamePhase.BEFORE_START && game.getActivePlayers().stream()
                 .anyMatch(p -> p.getUser().equals(virtualView.getUser()))) {
@@ -251,6 +276,14 @@ public class GameController {
 
 
 
+    /**
+     * Places the player's rocket on the first available starting position of the board.
+     * If all the active players have placed their rocket, progresses to the next game phase.
+     * @param virtualView               the caller's virtual view
+     * @param body                      must be null
+     * @return                          a message with type {@link ServerMessageType#ACK} if the player's rocket has been placed,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<String> placeRocket(VirtualView virtualView, Void body) {
         Player p = virtualView.getUser().getPlayer();
         if (p.getPosition() == -1 && game.placeRocket(p)) {
@@ -269,6 +302,13 @@ public class GameController {
         return new Message<>(ServerMessageType.ERROR, "Can't place rocket", null);
     }
 
+    /**
+     * Handles the client's hourglass rotation.
+     * @param virtualView               the caller's virtual view
+     * @param body                      must be null
+     * @return                          a message with type {@link ServerMessageType#ACK} if the hourglass has been rotated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<String> rotateHourglass(VirtualView virtualView, Object body) {
         if (hourglassActive) {
             return new Message<>(ServerMessageType.ERROR, "You can't rotate the hourglass now", null);
@@ -303,6 +343,13 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Handles the client's spaceship's piece choice, then performs integrity checks and registers the correct handlers.
+     * @param virtualView               the caller's virtual view
+     * @param index                     the client's chosen spaceship's index
+     * @return                          a message with type {@link ServerMessageType#ACK} if the choice was valid,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<String> chooseSpaceship(VirtualView virtualView, Integer index) {
         Player player = virtualView.getUser().getPlayer();
         List<Spaceship> spaceshipPieces = player.getSpaceshipPieces();
@@ -323,6 +370,14 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Discards the component at the specified position,
+     * then performs spaceship integrity checks and registers the correct handler based on the results.
+     * @param virtualView               the caller's virtual view
+     * @param position                  the position of the component to discard
+     * @return                          a message with type {@link ServerMessageType#ACK} if the position of the component is valid,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<String> discardComponent(VirtualView virtualView, ComponentChoice position) {
         Player p = virtualView.getUser().getPlayer();
         if (position == null) {
@@ -351,6 +406,13 @@ public class GameController {
         return new Message<>(ServerMessageType.ERROR, "Error while discarding component", null);
     }
 
+    /**
+     * Handles the loading transactions before the start of the adventure.
+     * @param virtualView               the caller's virtual view
+     * @param resourceTransactions      the transactions to perform
+     * @return                          a message with type {@link ServerMessageType#ACK} if the transactions have been validated,
+     *                                  otherwise a message with type {@link ServerMessageType#ERROR} and description of the issue
+     */
     private synchronized Message<String> resourcesTransaction(VirtualView virtualView, ResourceTransaction[] resourceTransactions) {
         Player player = virtualView.getUser().getPlayer();
         if (resourceTransactions == null) {
@@ -369,6 +431,13 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, null);
     }
 
+    /**
+     * Draws a card from the deck.
+     * @param virtualView               the caller's virtual view
+     * @param body                      must be null
+     * @return                          a message with type {@link ServerMessageType#ACK}
+     *                                  and with body true if the drawn card is not equal to null, false otherwise
+     */
     private synchronized Message<Boolean> drawCard(VirtualView virtualView, Void body) {
         Card card = game.getPiles().getFirst().draw();
         if (card != null) {
@@ -378,12 +447,18 @@ public class GameController {
         return new Message<>(ServerMessageType.ACK, card != null);
     }
 
+    /**
+     * Simulates the throwing of two dices.
+     */
     public synchronized void throwDice() {
         for (int i = 0; i < game.getDiceValues().length; i++) {
             game.getDiceValues()[i] = rand.nextInt(6) + 1;
         }
     }
 
+    /**
+     * Progresses the game to the next phase, setting up the game model and registering the appropriate handlers to the players.
+     */
     public void nextGamePhase() {
         game.getPlayers().forEach((p) -> {
             p.setPlayerPhase(null);

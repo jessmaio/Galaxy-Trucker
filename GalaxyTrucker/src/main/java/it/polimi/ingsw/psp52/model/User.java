@@ -45,6 +45,12 @@ public class User implements Serializable {
         return username;
     }
 
+    /**
+     * Gets the username and trims it if it is longer than {@code maxLength}, adding trailing '...'.
+     * @param maxLength     the maximum length of the returned username.
+     *                      If the '...' need to be added, they're accounted for
+     * @return              the trimmed username
+     */
     public String getDisplayUsername(int maxLength) {
         if (username.length() > maxLength) {
             return username.substring(0, maxLength - 3) + "...";
@@ -53,7 +59,6 @@ public class User implements Serializable {
     }
 
     public void setUsername(String username) {
-        // TODO: check if other user has username
         this.username = username;
     }
 
@@ -81,6 +86,11 @@ public class User implements Serializable {
         return virtualView;
     }
 
+    /**
+     * Sets this user's {@code virtualView} to the parameter passed.
+     * If not null, the virtualView's user is set as this user.
+     * @param virtualView       the view to bind to the user
+     */
     public void setVirtualView(VirtualView virtualView) {
         this.virtualView = virtualView;
         if (virtualView != null) {

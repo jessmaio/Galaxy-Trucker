@@ -70,6 +70,11 @@ public class Game implements Serializable {
         return players;
     }
 
+    /**
+     * If the game isn't full (4 players) adds the {@code player} to the game's {@code players} and {@code activePlayers}.
+     * If the operation has been successful, calls {@link Game#updateSerial()}.
+     * @param player                the player to add
+     */
     public void addPlayer(Player player) {
         if (players.size() < 4) {
             players.add(player);
@@ -78,6 +83,11 @@ public class Game implements Serializable {
         }
     }
 
+    /**
+     * Removes the {@code player} to the game's {@code players}, {@code activePlayers}, {@code abandonedPlayers} and {@code turn},
+     * then calls {@link Game#updateSerial()}.
+     * @param player                the player to add
+     */
     public void removePlayer(Player player) {
         players.remove(player);
         activePlayers.remove(player);
@@ -114,12 +124,18 @@ public class Game implements Serializable {
         return turn;
     }
 
+    /**
+     * If the {@code turn} isn't empty, removes the first player, effectively moving the turn to the next.
+     */
     public void nextTurn() {
         if (!turn.isEmpty()) {
             turn.removeFirst();
         }
     }
 
+    /**
+     * Clears the {@code turn} and then adds all {@code activePlayers}.
+     */
     public void resetTurn() {
         turn.clear();
         turn.addAll(activePlayers);
@@ -137,6 +153,9 @@ public class Game implements Serializable {
         return diceValues;
     }
 
+    /**
+     * Clears {@code diceValues} to a default array.
+     */
     public void clearDiceValues() {
         diceValues = new Integer[2];
     }
@@ -145,6 +164,10 @@ public class Game implements Serializable {
         return controller;
     }
 
+    /**
+     * If the game's {@code controller} is null, binds the parameter's {@code controller} to this game.
+     * @param controller        the controller to bind
+     */
     public void bindController(GameController controller) {
         if (this.controller == null) {
             this.controller = controller;
@@ -155,11 +178,17 @@ public class Game implements Serializable {
         return serial;
     }
 
+    /**
+     * Increments {@code serial} and calls {@link GameController#notifyUpdate()}
+     */
     public void updateSerial() {
         serial++;
         controller.notifyUpdate();
     }
 
+    /**
+     * Prepares the game to the building phase: sets players' color, spaceships, piles, components and board.
+     */
     public void startBuilding() {
         phase = GamePhase.SHIP_BUILD;
 
@@ -237,6 +266,13 @@ public class Game implements Serializable {
         board = BoardsGenerator.generateBoard(level);
     }
 
+    /**
+     * If the {@code player}'s hand is empty and the index is of a valid component,
+     * takes the corresponding component from {@code components} and places it in the player's hand.
+     * @param player            the player taking the component
+     * @param index             the index of the component to take
+     * @return                  true if all operations were successful, false otherwise
+     */
     public boolean takeComponent(Player player, int index) {
         if (player.getHand() == null && index >= 0 && index < components.length && components[index] != null) {
             Component component = components[index];
@@ -248,6 +284,12 @@ public class Game implements Serializable {
         return false;
     }
 
+    /**
+     * If the {@code player}'s hand isn't empty and the component in hand hasn't been reserved before,
+     * takes the corresponding component from the hand and places it in the {@code components}.
+     * @param player            the player returning the component
+     * @return                  true if all operations were successful, false otherwise
+     */
     public boolean returnComponent(Player player) {
         if (!(player.getHand() == null || player.getHand().isReserved())) {
             int firstFreeIndex = 0;
@@ -263,6 +305,12 @@ public class Game implements Serializable {
         return false;
     }
 
+    /**
+     * Places rocket for the {@code player} in the first free starting position on the {@code board}.
+     * Also sets the player's position on the board.
+     * @param player            the player to place
+     * @return                  true if all operations were successful, false otherwise
+     */
     public boolean placeRocket(Player player) {
         for (int i = 0; i < board.getStartPositions().length; i++) {
             int position = board.getStartPositions()[i];
@@ -275,6 +323,10 @@ public class Game implements Serializable {
         return false;
     }
 
+    /**
+     * Tries to load the resources automatically onto the players' spaceships.
+     * If it fails because there is a choice to make, fills the player's {@code granted resources}.
+     */
     public boolean autoLoad() {
         boolean noPlayerIntervention = true;
         for (Player player : players) {
@@ -321,6 +373,9 @@ public class Game implements Serializable {
         return noPlayerIntervention;
     }
 
+    /**
+     * Prepares the game to the adventure phase: sorts players by position, sets {@code abandonedPlayers} and creates the deck.
+     */
     public void startAdventure() {
         controller.sortPlayersByPosition(players);
 
@@ -356,6 +411,11 @@ public class Game implements Serializable {
         diceValues = new Integer[2];
     }
 
+    /**
+     * Changes the position of the {@code player} according to the game rules.
+     * @param player                the player to move
+     * @param flightDays            the amount of flight days to move
+     */
     public void changePosition(Player player, int flightDays) {
         if (flightDays != 0) {
             if (flightDays > 0) {
@@ -367,6 +427,11 @@ public class Game implements Serializable {
         }
     }
 
+    /**
+     * Changes the position of the {@code player} according to the game rules.
+     * @param player                the player to move
+     * @param flightDays            the amount of flight days to move forward
+     */
     private void increasePosition(Player player, int flightDays) {
         int newPosition = player.getPosition();
         board.getPath()[player.getPosition()].setOccupied(false);
@@ -384,6 +449,11 @@ public class Game implements Serializable {
         board.getPath()[player.getPosition()].setOccupied(true);
     }
 
+    /**
+     * Changes the position of the {@code player} according to the game rules.
+     * @param player                the player to move
+     * @param flightDays            the amount of flight days to move backwards
+     */
     private void decreasePosition(Player player, int flightDays) {
         int newPosition = player.getPosition();
         board.getPath()[player.getPosition()].setOccupied(false);
@@ -401,6 +471,9 @@ public class Game implements Serializable {
         board.getPath()[player.getPosition()].setOccupied(true);
     }
 
+    /**
+     * Generates the end of game statistics.
+     */
     public GameResults[] endOfGame() {
         List<GameResults> results = new ArrayList<>();
 
