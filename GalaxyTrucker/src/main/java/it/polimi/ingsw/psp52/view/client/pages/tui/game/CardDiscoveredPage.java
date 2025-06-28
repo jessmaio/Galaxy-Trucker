@@ -11,6 +11,8 @@ import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;

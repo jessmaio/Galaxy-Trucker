@@ -24,7 +24,7 @@ public class SocketView extends VirtualView {
             this.outputStream = new ObjectOutputStream(socket.getOutputStream());
             this.outputStream.flush();
             this.inputStream = new ObjectInputStream(socket.getInputStream());
-            this.socket.setSoTimeout(Server.getTimeout());
+            this.socket.setSoTimeout(Server.getTimeout() * 2);
 
             listenLoopThread = new Thread(this::listenLoop);
             listenLoopThread.start();
@@ -62,7 +62,6 @@ public class SocketView extends VirtualView {
                 }
             }
             else {
-                handleDisconnect();
                 close();
                 running = false;
             }

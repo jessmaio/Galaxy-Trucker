@@ -4,6 +4,8 @@ import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Engine;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
 import it.polimi.ingsw.psp52.util.console.ConsoleColor;
 import it.polimi.ingsw.psp52.util.console.ConsoleString;
 import it.polimi.ingsw.psp52.util.console.ConsoleUtils;

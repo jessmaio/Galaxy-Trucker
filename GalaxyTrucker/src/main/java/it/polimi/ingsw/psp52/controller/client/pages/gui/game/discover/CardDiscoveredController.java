@@ -13,7 +13,6 @@ import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Resource;
-import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.gui.cards.*;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -44,7 +43,7 @@ public class CardDiscoveredController extends GuiGamePageController {
     @FXML private Label playerName;
     @FXML private TabPane generalTabPane;
     @FXML private Button autoload_button;
-    private Tab fixTab = new Tab("Fix");
+    private final Tab fixTab = new Tab("Fix");
 
     //shipFix
     private final List<GridPane> spaceshipsGridPanes = new ArrayList<>();
@@ -615,11 +614,15 @@ public class CardDiscoveredController extends GuiGamePageController {
         if (playButton == play_button) {
             if(phase == PlayerPhase.LOADING){
                 resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
-                ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+                if (action instanceof LoadingAction) {
+                    ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+                }
                 discovered.clearTransactions();
             }else if(phase == PlayerPhase.ACTIVATING){
                 componentToActivate = discovered.getComponentChoices().toArray(ComponentChoice[]::new);
-                ((ActivatingAction)action).setComponentToActivate(componentToActivate);
+                if (action instanceof ActivatingAction) {
+                    ((ActivatingAction)action).setComponentToActivate(componentToActivate);
+                }
                 discovered.clearComponentChoices();
             }
             if(phase != PlayerPhase.SPACESHIP){
@@ -634,8 +637,10 @@ public class CardDiscoveredController extends GuiGamePageController {
                 discovered.unloadResourceToGranted(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
                 resetAfterUnloadTransaction();
                 drawAll();
-            }else if(phase == PlayerPhase.ACTIVATING){
+            }
+            else if(phase == PlayerPhase.ACTIVATING){
                 discovered.clearComponentChoices();
+                action.executeII();
             }
             else{
                 action.executeII();
@@ -652,5 +657,6 @@ public class CardDiscoveredController extends GuiGamePageController {
     @FXML
     public void autoLoad() {
         discovered.autoloadResources();
+        drawAll();
     }
 }

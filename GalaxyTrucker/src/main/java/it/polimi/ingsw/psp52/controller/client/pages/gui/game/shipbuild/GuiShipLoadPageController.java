@@ -2,7 +2,6 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
-import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.Resource;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
@@ -11,7 +10,6 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiResourceDrawer;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -28,7 +26,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
 
     @FXML private Label result;
     @FXML private BorderPane contentRoot;
-    @FXML private TabPane generalTabPane;
     @FXML private VBox buffersVBox;
     @FXML private Button unload_button;
     @FXML private Button commit_button;
@@ -36,7 +33,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
 
     @FXML private ImageView spaceshipIcon;
     @FXML private GridPane spaceshipGridPane;
-    private Component selectedComponent = null;
     private int componentTransactionRow = -1;
     private int componentTransactionCol = -1;
     private int tempComponentTransactionSlotIndex = -1;
@@ -327,5 +323,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
     @FXML
     public void autoLoad() {
         shipLoad.autoloadResources();
+        drawAll();
     }
 }

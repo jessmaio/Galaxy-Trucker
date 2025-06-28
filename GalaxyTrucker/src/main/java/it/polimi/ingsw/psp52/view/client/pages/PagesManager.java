@@ -3,6 +3,7 @@ package it.polimi.ingsw.psp52.view.client.pages;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiPageController;
 import it.polimi.ingsw.psp52.view.client.pages.tui.*;
 import it.polimi.ingsw.psp52.view.client.pages.tui.game.*;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -69,28 +70,31 @@ public class PagesManager {
             }
         }
         else {
-            try {
-                FXMLLoader loader = new FXMLLoader(
-                        Objects.requireNonNull(getClass().getResource(
-                                "/it/polimi/ingsw/psp52/" + pageName + ".fxml"))
-                );
-                Parent newPage = loader.load();
-                Object ctrl = loader.getController();
-                if (ctrl instanceof GuiPageController guiPageController) {
-                    this.currentPage = guiPageController;
-                    guiPageController.loadWithParams(params);
-                    if (scene == null) {
-                        scene = new Scene(newPage);
-                        Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
-                        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
+            Map<String, Object> finalParams = params;
+            Platform.runLater(() -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(
+                            Objects.requireNonNull(getClass().getResource(
+                                    "/it/polimi/ingsw/psp52/" + pageName + ".fxml"))
+                    );
+                    Parent newPage = loader.load();
+                    Object ctrl = loader.getController();
+                    if (ctrl instanceof GuiPageController guiPageController) {
+                        this.currentPage = guiPageController;
+                        guiPageController.loadWithParams(finalParams);
+                        if (scene == null) {
+                            scene = new Scene(newPage);
+                            Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
+                            scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
+                        }
+                        scene.setRoot(newPage);
+                        guiPageController.updateBackgroundForScene(pageName);
                     }
-                    scene.setRoot(newPage);
-                    guiPageController.updateBackgroundForScene(pageName);
                 }
-            }
-            catch (Exception e) {
-                System.out.println("Error loading page: " + pageName + " - " + e.getMessage());
-            }
+                catch (Exception e) {
+                    System.out.println("Error loading page: " + pageName + " - " + e.getMessage());
+                }
+            });
         }
     }
 }

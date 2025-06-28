@@ -7,7 +7,7 @@ public enum ConnectionType {
     public static ConnectionType fromString(String type) {
         return switch (type) {
             case "rmi", "RMI" -> RMI;
-            case "tcp", "TCP" -> TCP;
+            case "tcp", "TCP", "socket", "Socket" -> TCP;
             default -> null;
         };
     }

@@ -24,6 +24,7 @@ public class ClientViewSocket extends ClientView {
     private final Object syncMessageLock = new Object();
 
     public ClientViewSocket(String host, Integer port) {
+        super();
         try {
             host = host == null ? Client.defaultHosts.get(ConnectionType.TCP) : host;
             port = port == null ? Client.defaultPorts.get(ConnectionType.TCP) : port;
@@ -31,7 +32,6 @@ public class ClientViewSocket extends ClientView {
                 throw new RuntimeException("Invalid TCP port number");
             }
             this.socket = new Socket(host, port);
-            this.socket.setSoTimeout(defaultConnectionTimeout);
             this.outputStream = new ObjectOutputStream(socket.getOutputStream());
             this.outputStream.flush();
             this.inputStream = new ObjectInputStream(socket.getInputStream());
@@ -39,10 +39,8 @@ public class ClientViewSocket extends ClientView {
             new Thread(this::listenLoop).start();
         }
         catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        finally {
             close();
+            throw new RuntimeException(e);
         }
     }
 
@@ -80,19 +78,24 @@ public class ClientViewSocket extends ClientView {
     }
 
     private void listenLoop() {
-        while (true) {
-            Message<?> message = receiveMessage();
-            if (message != null) {
-                switch (message.getMode()) {
-                    case ASYNCHRONOUS -> new Thread(() -> receiveMessage(message)).start();
-                    case SYNCHRONOUS, CHECK_CONNECTION -> {
-                        synchronized (syncMessageLock) {
-                            syncMessage = message;
-                            syncMessageLock.notify();
+        try {
+            while (true) {
+                Message<?> message = receiveMessage();
+                if (message != null) {
+                    switch (message.getMode()) {
+                        case ASYNCHRONOUS -> new Thread(() -> receiveMessage(message)).start();
+                        case SYNCHRONOUS, CHECK_CONNECTION -> {
+                            synchronized (syncMessageLock) {
+                                syncMessage = message;
+                                syncMessageLock.notify();
+                            }
                         }
                     }
                 }
             }
+        }
+        catch (Exception e) {
+            close();
         }
     }
 

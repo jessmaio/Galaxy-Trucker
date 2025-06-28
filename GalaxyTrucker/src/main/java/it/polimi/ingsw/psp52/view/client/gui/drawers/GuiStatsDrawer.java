@@ -4,7 +4,8 @@ import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.model.PlayerColor;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Engine;
-import it.polimi.ingsw.psp52.view.client.tui.drawers.BoardDrawer;
+import it.polimi.ingsw.psp52.model.resources.Crew;
+import it.polimi.ingsw.psp52.model.resources.CrewType;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -38,7 +39,6 @@ public final class GuiStatsDrawer {
                 }else{
                     switch (j) {
                         case 0 -> stackPane.getChildren().add(
-                                //TODO: player.isConnected() invece di "true"
                                 drawPlayerRocket(players.get(i).getColor(), players.get(i).isConnected()));
                         case 1 -> {
                                 double firepower = players.get(i).getSpaceship().getCannons().stream().mapToDouble(Cannon::getFirepower).sum();
@@ -49,10 +49,10 @@ public final class GuiStatsDrawer {
                                 stackPane.getChildren().add(new Label(String.valueOf(firepower)));
                             }
                         case 2 -> {
-                                int enginePower = p.getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
+                                int enginePower = players.get(i).getSpaceship().getEngines().stream().mapToInt(Engine::getEnginePower).sum();
                                 if (enginePower > 0) {
                                     Crew brownAlien = new Crew(CrewType.BROWN_ALIEN);
-                                    enginePower += brownAlien.count(p) * 2;
+                                    enginePower += brownAlien.count(players.get(i)) * 2;
                                 }
                                 stackPane.getChildren().add(new Label(String.valueOf(enginePower)));
                             }

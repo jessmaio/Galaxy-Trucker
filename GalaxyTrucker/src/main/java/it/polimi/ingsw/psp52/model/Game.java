@@ -209,8 +209,6 @@ public class Game implements Serializable {
         Collections.shuffle(components);
         // Randomly rotates components
         for (Component component : components) {
-            //TODO:
-            component.discover();
             for (int i = 0; i < random.nextInt(4); i++) {
                 component.rotate(Direction.LEFT);
             }
