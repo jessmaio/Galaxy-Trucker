@@ -79,13 +79,13 @@ public class PagesManager {
                 if (ctrl instanceof GuiPageController guiPageController) {
                     this.currentPage = guiPageController;
                     guiPageController.loadWithParams(params);
-                    guiPageController.updateBackgroundForScene(pageName);
                     if (scene == null) {
                         scene = new Scene(newPage);
                         Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
                         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
                     }
                     scene.setRoot(newPage);
+                    guiPageController.updateBackgroundForScene(pageName);
                 }
             }
             catch (Exception e) {

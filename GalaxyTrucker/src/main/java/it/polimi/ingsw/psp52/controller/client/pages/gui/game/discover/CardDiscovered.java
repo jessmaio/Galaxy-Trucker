@@ -8,11 +8,15 @@ import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
+import it.polimi.ingsw.psp52.model.Player;
+import it.polimi.ingsw.psp52.model.cards.Card;
 import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.components.Shield;
+import it.polimi.ingsw.psp52.view.client.pages.tui.game.CardDiscoveredPage;
 import it.polimi.ingsw.psp52.view.messages.Message;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourcePlacement;
 import it.polimi.ingsw.psp52.view.messages.dto.ResourceTransaction;
@@ -31,17 +35,35 @@ public class CardDiscovered extends GuiGamePage {
 
     @Override
     public void setGame(Game game) {
+        updateGameStatus(game, false);
+    }
+
+    public void updateGameStatus(Game game, boolean forced) {
+        if (!forced && game.getSerial() <= currentGameSerial) {
+            return;
+        }
         if (game.getPhase() != gamePhase) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
             ClientController.getInstance().getPagesManager().loadPage("game/" + game.getPhase().name().toLowerCase(), params);
+            return;
         }
-        else if (currentGameSerial < game.getSerial()) {
-            this.game = game;
-            this.player = findPlayer();
-            this.currentGameSerial = game.getSerial();
-            new ClientPlayerController(this.player);
+        this.game = game;
+        this.player = findPlayer();
+        new ClientPlayerController(this.player);
+        if (!forced) {
+            this.componentChoices.forEach((c) -> validateChoice(c, true));
             this.player.getController().storeResources(transactions);
+        }
+        currentGameSerial = game.getSerial();
+    }
+
+    public void chooseSpaceship(int spaceshipPieceIndex, Card card) {
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(card.getCardActionBaseName() + "spaceship/choose", spaceshipPieceIndex));
+        System.out.println(card.getCardActionBaseName() + spaceshipPieceIndex);
+        if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            throw new IllegalStateException("Error: " + response.getDescription());
         }
     }
 
@@ -50,7 +72,7 @@ public class CardDiscovered extends GuiGamePage {
                 index, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setGame(game);
+            updateGameStatus(game, true);
             return null;
         }
         else{
@@ -63,7 +85,7 @@ public class CardDiscovered extends GuiGamePage {
                 0, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setGame(game);
+            updateGameStatus(game, true);
             return null;
         }
         else{
@@ -76,7 +98,7 @@ public class CardDiscovered extends GuiGamePage {
                 0, row, col, slot);
         if (player.getController().storeResources(List.of(newTransaction))) {
             transactions.add(newTransaction);
-            setGame(game);
+            updateGameStatus(game, true);
             return null;
         }
         else{
@@ -90,7 +112,7 @@ public class CardDiscovered extends GuiGamePage {
         newTransactions.add(new ResourceTransaction(ResourcePlacement.GRANTED_BUFFER, ResourcePlacement.COMPONENT, getPlayer().getGrantedResources().size(), rowTo, colTo, slotTo));
         if (player.getController().storeResources(newTransactions)) {
             transactions.addAll(newTransactions);
-            setGame(game);
+            updateGameStatus(game, true);
             return null;
         }
         else{
@@ -107,6 +129,10 @@ public class CardDiscovered extends GuiGamePage {
 */
     public List<ResourceTransaction> getTransactions() {
         return transactions;
+    }
+
+    public void clearTransactions(){
+        transactions.clear();
     }
 
     private boolean validateChoice(ComponentChoice choice, boolean activate) {
@@ -135,7 +161,7 @@ public class CardDiscovered extends GuiGamePage {
         ComponentChoice choice = new ComponentChoice(row, col);
         if (validateChoice(choice, true)) {
             componentChoices.add(choice);
-            setGame(game);
+            updateGameStatus(game, true);
         }
     }
 
@@ -143,7 +169,7 @@ public class CardDiscovered extends GuiGamePage {
         ComponentChoice choice = new ComponentChoice(row, col);
         if (validateChoice(choice, false)) {
             componentChoices.remove(choice);
-            setGame(game);
+            updateGameStatus(game, true);
         }
     }
 
@@ -151,11 +177,7 @@ public class CardDiscovered extends GuiGamePage {
         return componentChoices;
     }
 
-    private void confirmActivation() {
-        ComponentChoice[] componentChoices;
-        componentChoices = this.componentChoices.toArray(ComponentChoice[]::new);
-        this.componentChoices.clear();
-        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(getGame().getDiscoveredCard().getCardActionBaseName() + "activate-components", componentChoices));
+    public void clearComponentChoices() {
+        componentChoices.clear();
     }
 }

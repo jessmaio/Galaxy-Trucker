@@ -19,6 +19,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <BorderPane fx:id="contentRoot" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover.CardDiscoveredController">
    <center>
@@ -54,7 +55,32 @@
                                  <content>
                                     <AnchorPane>
                                        <children>
-                                          <ImageView fx:id="spaceshipIcon" fitHeight="550.0" fitWidth="833.0" layoutX="82.0" layoutY="71.0" preserveRatio="true" AnchorPane.leftAnchor="82.0" AnchorPane.topAnchor="71.0">
+                                          <HBox fx:id="buffersHBox" spacing="59.0">
+                                             <children>
+                                                <ScrollPane prefHeight="60.0" prefWidth="350.0">
+                                                   <content>
+                                                      <TilePane fx:id="grantedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
+                                                         <padding>
+                                                            <Insets bottom="5.0" left="5.0" top="5.0" />
+                                                         </padding>
+                                                      </TilePane>
+                                                   </content>
+                                                </ScrollPane>
+                                                <ScrollPane prefHeight="60.0" prefWidth="350.0">
+                                                   <content>
+                                                      <TilePane fx:id="revokedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
+                                                         <padding>
+                                                            <Insets bottom="5.0" left="5.0" top="5.0" />
+                                                         </padding>
+                                                      </TilePane>
+                                                   </content>
+                                                </ScrollPane>
+                                             </children>
+                                             <padding>
+                                                <Insets left="82.0" top="5.0" />
+                                             </padding>
+                                          </HBox>
+                                          <ImageView fx:id="spaceshipIcon" fitHeight="550.0" layoutX="82.0" layoutY="71.0" preserveRatio="true" AnchorPane.leftAnchor="82.0" AnchorPane.topAnchor="71.0">
                                              <viewport>
                                                 <Rectangle2D />
                                              </viewport>
@@ -74,15 +100,6 @@
                                                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                              <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                            </rowConstraints>
-                                          </GridPane>
-                                          <GridPane fx:id="reservedGridPane" layoutX="625.0" layoutY="88.0" prefHeight="100.0" prefWidth="200.0" AnchorPane.leftAnchor="625.0" AnchorPane.topAnchor="88.0">
-                                            <columnConstraints>
-                                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                                            </columnConstraints>
-                                            <rowConstraints>
                                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                             </rowConstraints>
                                           </GridPane>
@@ -115,70 +132,79 @@
                   </TabPane>
                </center>
                <right>
-                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" prefWidth="350.0" spacing="30.0" BorderPane.alignment="CENTER">
+                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" prefWidth="360.0" spacing="5.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
-                        <HBox fx:id="deckHBox" alignment="CENTER">
+                        <HBox fx:id="deckHBox" alignment="CENTER_LEFT" spacing="20.0">
                            <children>
                               <StackPane fx:id="cardDisplayed" />
-                              <AnchorPane>
+                              <VBox alignment="CENTER" spacing="5.0">
                                  <children>
-                                    <ImageView fx:id="rocketIcon" fitHeight="70.0" layoutX="70.0" layoutY="46.0" pickOnBounds="true" preserveRatio="true" rotate="45.0" />
+                                    <GridPane fx:id="statsGridPane" prefWidth="130.0">
+                                      <columnConstraints>
+                                          <ColumnConstraints hgrow="SOMETIMES" />
+                                          <ColumnConstraints hgrow="SOMETIMES" />
+                                        <ColumnConstraints hgrow="SOMETIMES" />
+                                        <ColumnConstraints hgrow="SOMETIMES" />
+                                      </columnConstraints>
+                                    </GridPane>
+                                    <Label fx:id="playerName">
+                                       <font>
+                                          <Font size="36.0" />
+                                       </font>
+                                    </Label>
                                  </children>
-                              </AnchorPane>
+                              </VBox>
                            </children>
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
                         </HBox>
-                        <VBox fx:id="buffersVBox" alignment="CENTER_LEFT" prefWidth="320.0" spacing="10.0">
-                           <children>
-                              <ScrollPane prefHeight="60.0">
-                                 <content>
-                                    <TilePane fx:id="grantedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
-                                       <padding>
-                                          <Insets bottom="5.0" left="5.0" top="5.0" />
-                                       </padding>
-                                    </TilePane>
-                                 </content>
-                              </ScrollPane>
-                              <ScrollPane prefHeight="60.0">
-                                 <content>
-                                    <TilePane fx:id="revokedResourcesTilePane" hgap="5.0" prefColumns="99" prefRows="1" vgap="5.0">
-                                       <padding>
-                                          <Insets bottom="5.0" left="5.0" top="5.0" />
-                                       </padding></TilePane>
-                                 </content>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
-                        <HBox fx:id="planetsHBox" spacing="10.0">
-                           <children>
-                              <RadioButton fx:id="planet1" mnemonicParsing="false" styleClass="planetschoice" text="I PIANETA" />
-                              <RadioButton fx:id="planet2" mnemonicParsing="false" styleClass="planetschoice" text="II PIANETA" />
-                              <RadioButton fx:id="planet3" mnemonicParsing="false" styleClass="planetschoice" text="III PIANETA" />
-                              <RadioButton fx:id="planet4" mnemonicParsing="false" styleClass="planetschoice" text="IV PIANETA" />
-                           </children>
-                        </HBox>
-                        <HBox fx:id="buttonHBox" alignment="CENTER" spacing="20.0">
+                        <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="20.0">
                            <children>
                               <Button fx:id="play_button" mnemonicParsing="false" onAction="#playCardAction" prefWidth="80.0" />
                               <Button fx:id="play_IIbutton" mnemonicParsing="false" onAction="#playCardAction" prefWidth="80.0" />
+                              <Button fx:id="autoload_button" mnemonicParsing="false" onAction="#autoLoad" text="AUTOLOAD" />
                               <ImageView fx:id="trashBinIcon" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../../../../../images/assets/trash-bin.png" />
                                  </image></ImageView>
                            </children>
                            <padding>
-                              <Insets left="10.0" />
+                              <Insets bottom="5.0" left="10.0" top="5.0" />
                            </padding>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </HBox>
-                        <Label fx:id="diceResult" />
-                        <HBox fx:id="diceHBox" alignment="CENTER" spacing="5.0">
+                        <Label fx:id="credits_label" text="CREDITS" />
+                        <ScrollPane prefHeight="60.0" prefWidth="360.0">
+                           <content>
+                              <AnchorPane fx:id="creditsAnchorPane" />
+                           </content>
+                           <padding>
+                              <Insets left="5.0" top="5.0" />
+                           </padding>
+                        </ScrollPane>
+                        <HBox fx:id="planetsHBox" alignment="CENTER" spacing="10.0" visible="false">
                            <children>
-                              <ImageView fx:id="dice1" pickOnBounds="true" preserveRatio="true" />
-                              <ImageView fx:id="dice2" pickOnBounds="true" preserveRatio="true" />
+                              <RadioButton fx:id="planet1" mnemonicParsing="false" styleClass="planetschoice" text="1" />
+                              <RadioButton fx:id="planet2" mnemonicParsing="false" styleClass="planetschoice" text="2" />
+                              <RadioButton fx:id="planet3" mnemonicParsing="false" styleClass="planetschoice" text="3" />
+                              <RadioButton fx:id="planet4" mnemonicParsing="false" styleClass="planetschoice" text="4" />
                            </children>
+                        </HBox>
+                        <HBox spacing="5.0">
+                           <VBox.margin>
+                              <Insets left="40.0" right="40.0" />
+                           </VBox.margin>
+                           <children>
+                              <StackPane fx:id="dice1Pane" />
+                              <StackPane fx:id="dice2Pane" />
+                           </children>
+                           <padding>
+                              <Insets left="85.0" />
+                           </padding>
                         </HBox>
                      </children>
                      <BorderPane.margin>
@@ -190,7 +216,10 @@
                   <Label fx:id="status_label" BorderPane.alignment="CENTER">
                      <BorderPane.margin>
                         <Insets bottom="5.0" />
-                     </BorderPane.margin></Label>
+                     </BorderPane.margin>
+                     <font>
+                        <Font size="30.0" />
+                     </font></Label>
                </bottom>
             </BorderPane>
          </children>

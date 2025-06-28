@@ -203,12 +203,14 @@ public class MeteorsCard extends Card {
             List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
             p.setSpaceshipPieces(spaceshipPieces);
             if (spaceshipPieces.size() > 1) {
-                p.setPlayerPhase(PlayerPhase.CHOOSING);
+                p.setPlayerPhase(PlayerPhase.SPACESHIP);
                 registerAction(p,
                         "spaceship/choose",
                         this::chooseSpaceship,
                         Integer.class,
                         Void.class);
+            }else{
+                p.setPlayerPhase(PlayerPhase.WAITING);
             }
         }
         meteorsThrown++;
@@ -228,8 +230,14 @@ public class MeteorsCard extends Card {
             return new Message<>(ServerMessageType.ERROR, "Invalid index", null);
         }
         player.setSpaceship(spaceshipPieces.get(index));
-        getGame().resetTurn();
-        newTurnStart();
+        player.setPlayerPhase(PlayerPhase.WAITING);
+        if (getGame().getActivePlayers().stream().anyMatch((p) -> p.getSpaceshipPieces().size() > 1)) {
+            getGame().updateSerial();
+        }
+        else {
+            getGame().resetTurn();
+            newTurnStart();
+        }
         return new Message<>(ServerMessageType.ACK, null);
     }
 }

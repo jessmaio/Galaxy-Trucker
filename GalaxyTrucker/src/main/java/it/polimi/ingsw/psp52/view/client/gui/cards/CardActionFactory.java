@@ -10,6 +10,7 @@ public final class CardActionFactory {
             return switch (playerPhase){
                 case IDLE -> new ContinueAction(card);
                 case CHOOSING -> new ChoosingAction(card);
+                case SPACESHIP -> new SpaceshipAction(card);
                 case LANDING -> new LandingAction(card);
                 case THROWING -> new ThrowingAction(card);
                 case ACTIVATING -> new ActivatingAction(card);

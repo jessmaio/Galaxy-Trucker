@@ -1,7 +1,13 @@
 package it.polimi.ingsw.psp52.model;
 
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CabinVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ComponentVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
 import it.polimi.ingsw.psp52.model.components.Cabin;
+import it.polimi.ingsw.psp52.model.components.Cannon;
 import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.components.Engine;
 import it.polimi.ingsw.psp52.model.resources.CrewType;
 
 import java.io.Serializable;
@@ -187,5 +193,47 @@ public class Spaceship implements Serializable {
                 }
             }
         }
+    }
+
+    public List<Cannon> getCannons() {
+        List<Cannon> cannons = new ArrayList<>();
+        ComponentVisitor cv = new CannonVisitor();
+        for (Tile[] tileRow : getTiles()) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    cannons.add((Cannon) c);
+                }
+            }
+        }
+        return cannons;
+    }
+
+    public List<Engine> getEngines() {
+        List<Engine> engines = new ArrayList<>();
+        ComponentVisitor cv = new EngineVisitor();
+        for (Tile[] tileRow : getTiles()) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    engines.add((Engine) c);
+                }
+            }
+        }
+        return engines;
+    }
+
+    public List<Cabin> getCabins() {
+        List<Cabin> cabins = new ArrayList<>();
+        ComponentVisitor cv = new CabinVisitor();
+        for (Tile[] tileRow : getTiles()) {
+            for (Tile tile : tileRow) {
+                Component c = tile.getComponent();
+                if (c != null && cv.visit(c)) {
+                    cabins.add((Cabin) c);
+                }
+            }
+        }
+        return cabins;
     }
 }

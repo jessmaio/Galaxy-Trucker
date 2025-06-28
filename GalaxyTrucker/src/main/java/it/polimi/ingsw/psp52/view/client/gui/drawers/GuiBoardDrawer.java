@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.view.client.gui.drawers;
 
 import it.polimi.ingsw.psp52.model.*;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
@@ -22,9 +23,16 @@ public class GuiBoardDrawer {
         this.rocketsContainerPane = rocketsContainerPane;
     }
 
-    private ImageView createRocket(PlayerColor playerColor) {
+    private ImageView createRocket(PlayerColor playerColor, boolean connected) {
+        String color;
+        if(connected) {
+            color = playerColor.toString().toLowerCase();
+        }
+        else{
+            color = "grey";
+        }
         ImageView rocket = new ImageView(new Image(Objects.requireNonNull(getClass()
-                .getResourceAsStream("/images/rockets/" + playerColor.toString().toLowerCase() + "-rocket.png"))));
+                .getResourceAsStream("/images/rockets/" + color + "-rocket.png"))));
         rocket.setFitHeight(35);
         rocket.setPreserveRatio(true);
         return rocket;
@@ -36,8 +44,8 @@ public class GuiBoardDrawer {
         rocket.setRotate(rotation);
     }
 
-    private void placeRocket(PlayerColor playerColor, int position) {
-        ImageView rocket = createRocket(playerColor);
+    private void placeRocket(PlayerColor playerColor, int position, boolean connected) {
+        ImageView rocket = createRocket(playerColor, connected);
         rocketsContainerPane.getChildren().add(rocket);
         setRocketPosition(rocket, boardPositions[position].getX(),
                 boardPositions[position].getY(), boardPositions[position].getRotation());
@@ -47,7 +55,8 @@ public class GuiBoardDrawer {
         rocketsContainerPane.getChildren().clear();
         for (Player player : players) {
             if(player.getPosition() != -1){
-                placeRocket(player.getColor(), player.getPosition());
+                //TODO: player.isConnected() invece di "true"
+                placeRocket(player.getColor(), player.getPosition(), true);
             }
         }
     }

@@ -11,7 +11,6 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane fx:id="contentRoot" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild.GuiShipFixPageController">
@@ -69,24 +68,6 @@
                               <Insets top="150.0" />
                            </VBox.margin>
                         </ScrollPane>
-                        <VBox>
-                           <children>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="grantedResourcesTilePane" prefColumns="1" prefRows="1">
-                                       <padding>
-                                          <Insets bottom="10.0" left="5.0" top="10.0" />
-                                       </padding>
-                                    </TilePane>
-                                 </content>
-                              </ScrollPane>
-                              <ScrollPane>
-                                 <content>
-                                    <TilePane fx:id="revokedResourcesTilePane" prefColumns="99" prefRows="1" />
-                                 </content>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                      </children>
                   </VBox>
                </right>

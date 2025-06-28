@@ -11,6 +11,7 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiResourceDrawer;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -109,8 +110,10 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 return;
             }
             if (game != null && shipLoad.needsUpdate(game.getSerial())) {
-                shipLoad.setGame(game);
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() -> {
+                    shipLoad.setGame(game);
+                    drawAll();
+                });
             }
         }
     }
@@ -319,5 +322,10 @@ public class GuiShipLoadPageController extends GuiGamePageController {
             revokedResourcesTilePane.setPrefColumns(1);
         }
         commit_button.setDisable(true);
+    }
+
+    @FXML
+    public void autoLoad() {
+
     }
 }

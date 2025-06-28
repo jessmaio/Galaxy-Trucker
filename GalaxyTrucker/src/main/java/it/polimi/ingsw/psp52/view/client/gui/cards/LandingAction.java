@@ -8,7 +8,7 @@ import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
 public class LandingAction extends DefaultAction{
     private final int planetCount;
-    private int selectedPlanet = 0;
+    private int selectedPlanet = -1;
 
     public LandingAction(Card card){
         super(card);
@@ -21,7 +21,7 @@ public class LandingAction extends DefaultAction{
 
     @Override
     public void execute(){
-        if (selectedPlanet > -1 || selectedPlanet < planetCount) {
+        if (selectedPlanet > -1 && selectedPlanet < planetCount) {
             Message<?> response = ClientController.getInstance().getClientView().sendMessage(
                     new Message<>(card.getCardActionBaseName() + "land", selectedPlanet)
             );

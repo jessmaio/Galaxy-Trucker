@@ -66,6 +66,7 @@ public abstract class GuiGamePageController extends GuiPageController {
         for (Player player : allPlayers) {
             if (!player.equals(currentPlayer)) {
                 Tab tab = new Tab();
+                tab.setClosable(false);
                 Label username = new Label(player.getUser().getDisplayUsername(10));
                 username.setTextFill(Color.valueOf(player.getColor().toString().toLowerCase()));
                 tab.setGraphic(username);

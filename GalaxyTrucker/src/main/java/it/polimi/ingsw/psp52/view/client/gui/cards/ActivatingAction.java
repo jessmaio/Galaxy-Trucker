@@ -33,9 +33,10 @@ public class ActivatingAction extends DefaultAction {
     @Override
     public void executeII() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(card.getCardActionBaseName() + "activate-components", null)
+                new Message<>(card.getCardActionBaseName() + "activate-components", new ComponentChoice[0])
         );
         if (!response.getType().equals(ServerMessageType.ACK.name())) {
+            System.out.println(response.getDescription());
             throw new IllegalStateException("Error: " + response.getDescription());
         }
     }

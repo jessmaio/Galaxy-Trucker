@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game;
 
+import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
 import it.polimi.ingsw.psp52.view.messages.dto.GameResults;
@@ -7,15 +8,19 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
-import java.util.Arrays;
-import java.util.Map;
+import java.util.*;
 
 public class GuiEndOfGamePageController extends GuiGamePageController {
     private final GuiEndOfGamePage endOfGame  = new GuiEndOfGamePage();
     private GameResults[] gameResults;
-    //private Player player = gameResults[0].player();
+    private Player player;
 
     @FXML private GridPane tableGridPane;
     @FXML private TilePane discardPileTilePane;
@@ -25,7 +30,10 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
     public void loadWithParams(Map<String, Object> params) {
         try {
             gameResults = (GameResults[]) params.get("game_results");
-            System.out.println("Result: " + Arrays.stream(gameResults).toList());
+            Arrays.stream(gameResults)
+                    .map(GameResults::player)
+                    .filter((p) -> p.getUser().equals(ClientController.getInstance().getUser()))
+                    .findFirst().ifPresent((p) -> this.player = p);
         }
         catch (ClassCastException e) {
             System.out.println("Error load with Params End Game: " + e.getMessage());
@@ -77,45 +85,56 @@ public class GuiEndOfGamePageController extends GuiGamePageController {
         }
     }
 
-    /*
     private void drawDiscardPile(){
-        if (endOfGame.getPlayer() == null) {
-            return;
-        }
-        if(!endOfGame.getPlayer().getDiscardPile().isEmpty()){
+        if(!player.getDiscardPile().isEmpty()){
             GuiComponentDrawer genericDrawer = new GuiComponentDrawer();
             discardPileTilePane.setHgap(10);
             discardPileTilePane.setVgap(10);
             discardPileTilePane.setPadding(new Insets(20, 0, 20, 20));
-            discardPileTilePane.setPrefColumns(endOfGame.getPlayer().getDiscardPile().size());
-            for (int i = 0; i < endOfGame.getPlayer().getDiscardPile().size(); i++) {
+            discardPileTilePane.setPrefColumns(player.getDiscardPile().size());
+            for (int i = 0; i < player.getDiscardPile().size(); i++) {
                 StackPane componentPane = new StackPane();
-                genericDrawer.drawComponent(endOfGame.getPlayer().getDiscardPile().get(i), componentPane, 100, 100, true);
+                genericDrawer.drawComponent(player.getDiscardPile().get(i), componentPane, 100, 100, true);
                 discardPileTilePane.getChildren().add(componentPane);
             }
         }else{
             discardPileScrollPane.setVisible(false);
         }
     }
-    */
 
     @Override
     protected void drawAll(){
         drawTable();
-        //drawDiscardPile();
+        drawDiscardPile();
     }
 
     private void addToStackPane(StackPane stackPane, int index, GameResults gameResults) {
         Label label = new Label();
+        label.setFont(Font.font(24));
         switch (index) {
-            case 0 -> label.setText(gameResults.player().getUser().getDisplayUsername(10));
+            case 0 -> {
+                label.setTextFill(Color.valueOf(gameResults.player().getColor().toString().toLowerCase()));
+                label.setText(gameResults.player().getUser().getDisplayUsername(10));}
             case 1 -> label.setText(String.valueOf(gameResults.finishReward()));
             case 2 -> label.setText(String.valueOf(gameResults.goodsValue()));
-            case 3 -> label.setText(String.valueOf(gameResults.bestShipAward()));
+            case 3 -> drawBestShipAward(stackPane, gameResults.bestShipAward());
             case 4 -> label.setText(String.valueOf(gameResults.componentsPenalty()));
             case 5 -> label.setText(String.valueOf(gameResults.totalCredits()));
         }
-        stackPane.getChildren().add(label);
+        if(stackPane.getChildren().isEmpty()){
+            stackPane.getChildren().add(label);
+        }
+    }
+
+    private void drawBestShipAward(StackPane stackPane, int bestShipAward){
+        if(bestShipAward != 0){
+            ImageView bestShipAwardIcon = new ImageView(new Image(Objects.requireNonNull(getClass()
+                    .getResourceAsStream("/images/rockets/launch.png"))));
+            bestShipAwardIcon.setFitHeight(30);
+            bestShipAwardIcon.setFitWidth(30);
+            bestShipAwardIcon.setPreserveRatio(true);
+            stackPane.getChildren().add(bestShipAwardIcon);
+        }
     }
 
     @FXML

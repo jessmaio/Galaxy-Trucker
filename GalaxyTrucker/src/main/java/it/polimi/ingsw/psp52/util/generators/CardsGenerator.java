@@ -55,7 +55,6 @@ public final class CardsGenerator {
                         ))
                 )
         ));
-        /*
         firstFlightCards.add(new CombatZoneCard("cards/GT-cards_I_IT_0116.jpg",
                 GameLevel.FIRST_FLIGHT,
                 3,
@@ -65,7 +64,6 @@ public final class CardsGenerator {
                         new IncomingFire(IncomingFireType.CANNON_HEAVY, Direction.DOWN)
                 )
         ));
-        */
         firstFlightCards.add(new AbandonedShipCard("cards/GT-cards_I_IT_0118.jpg",
                 GameLevel.FIRST_FLIGHT,
                 1,

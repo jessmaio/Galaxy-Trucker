@@ -149,8 +149,10 @@ public class GuiShipBuildPageController extends GuiGamePageController {
                 return;
             }
             if (game != null && shipBuild.needsUpdate(game.getSerial())) {
-                shipBuild.setGame(game);
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() ->{
+                    shipBuild.setGame(game);
+                    drawAll();
+                });
             }
         }
         else if (message.getType().equals(ServerMessageType.HOURGLASS.name())) {
@@ -294,9 +296,11 @@ public class GuiShipBuildPageController extends GuiGamePageController {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getHand() == null) {
                         shipBuild.takeComponent(index);
-                        if(shipBuild.getPlayer().getHand() != null){
-                            generalTabPane.getSelectionModel().select(0);
-                        }
+                        Platform.runLater(() -> {
+                            if(shipBuild.getPlayer().getHand() != null){
+                                generalTabPane.getSelectionModel().select(0);
+                            }
+                        });
                     }
                 }
             });

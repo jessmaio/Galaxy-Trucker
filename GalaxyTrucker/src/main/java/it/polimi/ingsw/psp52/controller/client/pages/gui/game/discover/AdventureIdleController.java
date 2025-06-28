@@ -3,10 +3,7 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiCardDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
-import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawerFactory;
+import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.animation.RotateTransition;
@@ -19,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
@@ -30,11 +28,15 @@ public class AdventureIdleController extends GuiGamePageController {
     @FXML private ImageView boardIcon;
     @FXML private ImageView spaceshipIcon;
     @FXML private ImageView rocketIcon;
+    @FXML private GridPane statsGridPane;
+    @FXML private Label playerName;
 
     @FXML private GridPane spaceshipGridPane;
     @FXML private AnchorPane rocketsContainerPane;
     @FXML private TabPane otherPlayersTabPane;
     @FXML private StackPane cardDisplayed;
+
+    @FXML private AnchorPane creditsAnchorPane;
 
     @FXML private Button draw_button;
 
@@ -81,7 +83,9 @@ public class AdventureIdleController extends GuiGamePageController {
         addSpaceshipClickListener(spaceshipGridPane);
         boardDrawer = new GuiBoardDrawer(adventureIdle.getGame().getBoard().getPath(), adventureIdle.getGame().getLevel(), rocketsContainerPane);
         addOtherPlayersSpaceships(adventureIdle.getGame().getPlayers(), adventureIdle.getPlayer(), otherPlayersTabPane);
-        boardDrawer.drawPlayerRocket(rocketIcon, adventureIdle.getPlayer().getColor());
+        //boardDrawer.drawPlayerRocket(rocketIcon, adventureIdle.getPlayer().getColor());
+        playerName.setText(adventureIdle.getPlayer().getUser().getDisplayUsername(10));
+        playerName.setTextFill(Color.valueOf(adventureIdle.getPlayer().getColor().toString().toLowerCase()));
     }
 
     @Override
@@ -89,6 +93,8 @@ public class AdventureIdleController extends GuiGamePageController {
         drawSpaceship(adventureIdle.getPlayer().getSpaceship().getTiles(), spaceshipGridPane, 100, 100, true);
         drawOtherSpaceships();
         drawRocketsOnBoard(boardDrawer, adventureIdle.getGame().getPlayers());
+        CreditDrawer.drawCredits(creditsAnchorPane, adventureIdle.getPlayer().getCredits());
+        GuiStatsDrawer.drawStats(statsGridPane, adventureIdle.getGame().getActivePlayers());
     }
 
     private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent, boolean slotClickable) {
@@ -182,8 +188,10 @@ public class AdventureIdleController extends GuiGamePageController {
             }
             if (game == null) return;
             if (adventureIdle.needsUpdate(game.getSerial())) {
-                adventureIdle.setGame(game);
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() -> {
+                    adventureIdle.setGame(game);
+                    drawAll();
+                });
             }
         }
 

@@ -39,7 +39,7 @@
                                  <children>
                                     <Label text="Player">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -48,7 +48,7 @@
                                  <children>
                                     <Label text="Finish">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -57,7 +57,7 @@
                                  <children>
                                     <Label text="Goods">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -66,7 +66,7 @@
                                  <children>
                                     <Label text="Best ship">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -75,7 +75,7 @@
                                  <children>
                                     <Label text="Components">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -84,7 +84,7 @@
                                  <children>
                                     <Label text="Credits">
                                        <font>
-                                          <Font size="24.0" />
+                                          <Font size="30.0" />
                                        </font>
                                     </Label>
                                  </children>
@@ -93,7 +93,7 @@
                         </GridPane>
                      </children>
                   </AnchorPane>
-                  <ScrollPane fx:id="discardPileScrollPane" prefHeight="140.0">
+                  <ScrollPane fx:id="discardPileScrollPane" prefHeight="150.0">
                      <content>
                         <TilePane fx:id="discardPileTilePane" prefColumns="0" prefRows="0" />
                      </content>

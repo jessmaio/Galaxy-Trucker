@@ -16,6 +16,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <BorderPane fx:id="contentRoot" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover.AdventureIdleController">
    <center>
@@ -112,22 +113,34 @@
                   </TabPane>
                </center>
                <right>
-                  <VBox fx:id="rightSideVBox" spacing="30.0" BorderPane.alignment="CENTER">
+                  <VBox fx:id="rightSideVBox" prefWidth="360.0" spacing="5.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
-                        <HBox fx:id="deckHBox" alignment="CENTER">
-                           <children>
-                              <StackPane fx:id="cardDisplayed" />
-                              <AnchorPane>
-                                 <children>
-                                    <ImageView fx:id="rocketIcon" fitHeight="70.0" layoutX="70.0" layoutY="46.0" pickOnBounds="true" preserveRatio="true" rotate="45.0" />
-                                 </children>
-                              </AnchorPane>
-                           </children>
-                           <VBox.margin>
-                              <Insets />
-                           </VBox.margin>
-                        </HBox>
+                         <HBox fx:id="deckHBox" alignment="CENTER_LEFT" spacing="20.0">
+                             <children>
+                                 <StackPane fx:id="cardDisplayed" />
+                                 <VBox alignment="CENTER" spacing="5.0">
+                                     <children>
+                                         <GridPane fx:id="statsGridPane" prefWidth="130.0">
+                                             <columnConstraints>
+                                                 <ColumnConstraints hgrow="SOMETIMES" />
+                                                 <ColumnConstraints hgrow="SOMETIMES" />
+                                                 <ColumnConstraints hgrow="SOMETIMES" />
+                                                 <ColumnConstraints hgrow="SOMETIMES" />
+                                             </columnConstraints>
+                                         </GridPane>
+                                         <Label fx:id="playerName">
+                                             <font>
+                                                 <Font size="36.0" />
+                                             </font>
+                                         </Label>
+                                     </children>
+                                 </VBox>
+                             </children>
+                             <VBox.margin>
+                                 <Insets />
+                             </VBox.margin>
+                         </HBox>
                         <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="10.0">
                            <children>
                               <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="80.0" text="DRAW">
@@ -140,11 +153,20 @@
                                     <Insets />
                                  </HBox.margin>
                               </Button>
+                               <ImageView fx:id="trashBinIcon" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" visible="false" />
                            </children>
                            <padding>
-                              <Insets left="10.0" />
+                              <Insets bottom="5.0" left="10.0" top="5.0" />
                            </padding>
                         </HBox>
+                         <ScrollPane prefHeight="60.0" prefWidth="360.0">
+                             <content>
+                                 <AnchorPane fx:id="creditsAnchorPane" />
+                             </content>
+                             <padding>
+                                 <Insets left="5.0" top="5.0" />
+                             </padding>
+                         </ScrollPane>
                      </children>
                      <BorderPane.margin>
                         <Insets right="5.0" />

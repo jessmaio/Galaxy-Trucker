@@ -2,9 +2,18 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.CannonVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.EngineVisitor;
+import it.polimi.ingsw.psp52.controller.spaceshipvisitors.ShieldVisitor;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.cards.Card;
+import it.polimi.ingsw.psp52.model.cards.PlanetsCard;
+import it.polimi.ingsw.psp52.model.components.Cannon;
+import it.polimi.ingsw.psp52.model.components.Component;
+import it.polimi.ingsw.psp52.model.components.Engine;
+import it.polimi.ingsw.psp52.model.components.Shield;
 import it.polimi.ingsw.psp52.model.resources.Resource;
+import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
 import it.polimi.ingsw.psp52.view.client.gui.cards.*;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -17,24 +26,33 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.*;
 
 public class CardDiscoveredController extends GuiGamePageController {
     @FXML private Label status_label;
-    @FXML private Label diceResult;
+
+    @FXML private StackPane dice1Pane;
+    @FXML private StackPane dice2Pane;
+    @FXML private GridPane statsGridPane;
+    @FXML private Label playerName;
+    @FXML private TabPane generalTabPane;
+    @FXML private Button autoload_button;
+    private Tab fixTab = new Tab("Fix");
+
+    //shipFix
+    private final List<GridPane> spaceshipsGridPanes = new ArrayList<>();
+    private int selectedSpaceshipIndex = 0;
+    private boolean notAdded = true;
 
     @FXML private ImageView boardIcon;
     @FXML private ImageView spaceshipIcon;
-    @FXML private ImageView rocketIcon;
     @FXML private ImageView trashBinIcon;
 
     @FXML private GridPane spaceshipGridPane;
@@ -45,9 +63,11 @@ public class CardDiscoveredController extends GuiGamePageController {
     @FXML private Button play_button;
     @FXML private Button play_IIbutton;
 
-    @FXML private VBox buffersVBox;
+    @FXML private HBox buffersHBox;
     @FXML private HBox planetsHBox;
     private final ToggleGroup planetsToggleGroup = new ToggleGroup();
+
+    @FXML private AnchorPane creditsAnchorPane;
 
     private final CardDiscovered discovered = new CardDiscovered();
 
@@ -74,8 +94,10 @@ public class CardDiscoveredController extends GuiGamePageController {
         super.setContentRoot(this.contentRoot);
         setVisibility(play_button,false);
         setVisibility(play_IIbutton,false);
-        setVisibility(trashBinIcon,false);
-        setVisibility(buffersVBox,false);
+        //setVisibility(trashBinIcon,false);
+        autoload_button.setVisible(false);
+        trashBinIcon.setVisible(false);
+        setVisibility(buffersHBox,false);
         setVisibility(planetsHBox,false);
 
         planetSelection();
@@ -100,13 +122,112 @@ public class CardDiscoveredController extends GuiGamePageController {
             drawAll();
             playCard(discovered.getGame().getDiscoveredCard());
             Platform.runLater(() -> {
-                if (discovered.getPlayer() != discovered.getGame().getTurn().getFirst()) {
+                if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
                     status_label.setText("Wait for your Turn");
+                    status_label.setTextFill(Color.RED);
                 } else {
                     status_label.setText("It's your Turn !");
+                    status_label.setTextFill(Color.GREEN);
                 }
+                updatePlanetsSelection();
             });
 
+        }
+    }
+
+    private void drawSpaceshipPieces(List<Spaceship> spaceships) {
+        if(!spaceshipsGridPanes.isEmpty() && spaceships != null) {
+            for (int i = 0; i < spaceships.size(); i++) {
+                drawSpaceship(spaceships.get(i).getTiles(), spaceshipsGridPanes.get(i), 100, 100, true);
+            }
+        }
+    }
+
+    private void initializeSpecificSpaceship(Spaceship spaceship, ImageView spaceshipIcon, GridPane spaceshipGridPane) {
+        spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
+                .getResourceAsStream("/images/" + spaceship.getIcon()))));
+        for (int i = 0; i < spaceship.getTiles().length; i++) {
+            for (int j = 0; j < spaceship.getTiles()[0].length; j++) {
+                if (spaceship.getTiles()[i][j] instanceof BuildingTile) {
+                    StackPane stackPane = new StackPane();
+                    spaceshipGridPane.add(stackPane, j, i);
+                }
+            }
+        }
+    }
+
+    private ScrollPane createScrollPaneSpaceships(Spaceship spaceship, GridPane gridPane) {
+        for(int i = 0; i < 5; i++){
+            RowConstraints rowConstraints = new RowConstraints();
+            rowConstraints.setPrefHeight(100);
+            rowConstraints.setVgrow(Priority.SOMETIMES);
+            gridPane.getRowConstraints().add(rowConstraints);
+        }
+        for(int i = 0; i < 7; i++){
+            ColumnConstraints colConstraints = new ColumnConstraints();
+            colConstraints.setPrefWidth(100);
+            colConstraints.setHgrow(Priority.SOMETIMES);
+            gridPane.getColumnConstraints().add(colConstraints);
+        }
+        gridPane.setPrefHeight(500);
+        gridPane.setPrefWidth(700);
+
+        AnchorPane anchorPane = new AnchorPane();
+
+        ImageView imageView = new ImageView();
+        imageView.setFitHeight(550);
+        imageView.setFitWidth(833);
+        imageView.setPreserveRatio(true);
+        imageView.setPickOnBounds(true);
+        imageView.setLayoutX(82);
+        imageView.setLayoutY(71);
+        initializeSpecificSpaceship(spaceship, imageView, gridPane);
+
+        anchorPane.getChildren().add(imageView);
+
+        anchorPane.getChildren().add(gridPane);
+
+        AnchorPane.setLeftAnchor(gridPane, 112.0);
+        AnchorPane.setTopAnchor(gridPane, 95.0);
+
+        ScrollPane scrollPane = new ScrollPane();
+        scrollPane.setContent(anchorPane);
+        return scrollPane;
+    }
+
+    private void addSpaceshipPiecesTabs(List<Spaceship> spaceships, TabPane tabPane) {
+        for (int i = 0; i < spaceships.size(); i++) {
+            Tab tab = new Tab();
+            tab.setClosable(false);
+            tab.setText("Ship " + (i + 1));
+            GridPane spaceshipGridPane = new GridPane();
+            tab.setContent(createScrollPaneSpaceships(spaceships.get(i), spaceshipGridPane));
+            spaceshipsGridPanes.add(spaceshipGridPane);
+            tabPane.getTabs().add(tab);
+        }
+    }
+
+    private void addShipFixTabPane(){
+        TabPane tabPane = new TabPane();
+        addSpaceshipPiecesTabs(discovered.getPlayer().getSpaceshipPieces(), tabPane);
+        tabPane.getSelectionModel().selectedIndexProperty().addListener((_, _, newValue) -> {
+            selectedSpaceshipIndex = newValue.intValue();
+        });
+        fixTab.setContent(tabPane);
+        generalTabPane.getTabs().add(fixTab);
+    }
+
+    private void updatePlanetsSelection(){
+        if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LANDING){
+            try{
+                PlanetsCard planetsCard = (PlanetsCard) discovered.getGame().getDiscoveredCard();
+                int planetsNumber = planetsCard.getPlanets().size();
+                for(int i = 3; i > planetsNumber - 1; i--){
+                    planetsHBox.getChildren().remove(i);
+                }
+            }catch (ClassCastException e){
+                //do nothing
+            }
         }
     }
 
@@ -117,7 +238,9 @@ public class CardDiscoveredController extends GuiGamePageController {
         addSpaceshipClickListener(spaceshipGridPane);
         boardDrawer = new GuiBoardDrawer(discovered.getGame().getBoard().getPath(), discovered.getGame().getLevel(), rocketsContainerPane);
         addOtherPlayersSpaceships(discovered.getGame().getPlayers(), discovered.getPlayer(), otherPlayersTabPane);
-        boardDrawer.drawPlayerRocket(rocketIcon, discovered.getPlayer().getColor());
+        //boardDrawer.drawPlayerRocket(rocketIcon, discovered.getPlayer().getColor());
+        playerName.setText(discovered.getPlayer().getUser().getDisplayUsername(10));
+        playerName.setTextFill(Color.valueOf(discovered.getPlayer().getColor().toString().toLowerCase()));
         addTrashBinClickListener(trashBinIcon);
     }
 
@@ -126,13 +249,25 @@ public class CardDiscoveredController extends GuiGamePageController {
         drawSpaceship(discovered.getPlayer().getSpaceship().getTiles(), spaceshipGridPane, 100, 100, true);
         drawOtherSpaceships();
         drawRocketsOnBoard(boardDrawer, discovered.getGame().getPlayers());
+        DiceDrawer.drawDices(dice1Pane, dice2Pane, discovered.getGame().getDiceValues());
+        /*
         if (discovered.getGame().getDiceValues()[0] != null) {
             diceResult.setText("Dice Result: " + Arrays.stream(discovered.getGame().getDiceValues()).toList());
         } else {
             diceResult.setText("");
         }
+        */
         drawResourcesBufferTilePane(grantedResourcesTilePane, discovered.getPlayer().getGrantedResources(), true);
         drawResourcesBufferTilePane(revokedResourcesTilePane, discovered.getPlayer().getRevokedResources(), false);
+        CreditDrawer.drawCredits(creditsAnchorPane, discovered.getPlayer().getCredits());
+        GuiStatsDrawer.drawStats(statsGridPane, discovered.getGame().getActivePlayers());
+        if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING){
+            play_button.setDisable(true);
+            play_IIbutton.setDisable(true);
+        }else{
+            play_button.setDisable(false);
+            play_IIbutton.setDisable(false);
+        }
     }
 
     private void drawSpaceship(Tile[][] spaceshipTiles, GridPane spaceshipGridPane, double hComponent, double wComponent, boolean slotClickable) {
@@ -161,15 +296,12 @@ public class CardDiscoveredController extends GuiGamePageController {
     @Override
     protected void addSpaceshipPaneClickListener(StackPane cellPane, int col, int row) {
         if (cellPane != null) {
-            AtomicInteger clickCount = new AtomicInteger();
             cellPane.setOnMouseClicked(_ -> {
                 if (discovered.getPlayer().getSpaceship().getTiles()[row][col] != null &&
                         discovered.getPlayer().getSpaceship().getTiles()[row][col].getComponent() != null) {
                     if(tempComponentTransactionSlotIndex != -1 &&
                             discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING){
                         if(selectedBufferResource != null) {
-                            status_label.setText("load granted " + discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource)
-                                    + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
                             discovered.loadResource(discovered.getPlayer().getGrantedResources().indexOf(selectedBufferResource), row, col, tempComponentTransactionSlotIndex);
                             selectedBufferResource = null;
                             drawAll();
@@ -181,22 +313,18 @@ public class CardDiscoveredController extends GuiGamePageController {
                                 componentTransactionCol = col;
                                 actualComponentTransactionSlotIndex = tempComponentTransactionSlotIndex;
                                 resourcePane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
-                                status_label.setText("Selected Row: " + componentTransactionRow + " Col: " + componentTransactionCol + " Index: " + actualComponentTransactionSlotIndex);
                                 trashBinIcon.setVisible(true);
                             }
                             else{
                                 if(componentTransactionRow == row && componentTransactionCol == col
                                         && actualComponentTransactionSlotIndex == tempComponentTransactionSlotIndex){
                                     resourcePane.setStyle("");
-                                    status_label.setText("De-selected Row: " + row + " Col: " + col);
                                     resetComponentSlotSelection();
                                     trashBinIcon.setVisible(false);
                                 }
                                 else if(resourcePane.getChildren().isEmpty()){
                                     StackPane movedFromResourcePane = (StackPane) cellPane.getChildren().get(actualComponentTransactionSlotIndex + 1);
                                     movedFromResourcePane.setStyle("");
-                                    status_label.setText("move " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
-                                            + " to " + row + " " + col + " " + tempComponentTransactionSlotIndex);
                                     discovered.moveResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex,
                                             row, col, tempComponentTransactionSlotIndex);
                                     resetComponentSlotSelection();
@@ -207,11 +335,28 @@ public class CardDiscoveredController extends GuiGamePageController {
                         }
                         tempComponentTransactionSlotIndex = -1;
                     }else if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.ACTIVATING){
-                        clickCount.getAndIncrement();
-                        if(clickCount.get() % 2 != 0){
-                            discovered.activateComponent(row, col);
-                        }else{
-                            discovered.deactivateComponent(row, col);
+                        Component component = discovered.getPlayer().getSpaceship()
+                                .getTiles()[row][col].getComponent();
+                        boolean isActive = false;
+                        boolean validActivation = false;
+                        if (new CannonVisitor().visit(component)) {
+                            isActive = ((Cannon) component).isActive();
+                            validActivation = true;
+                        }
+                        else if (new EngineVisitor().visit(component)) {
+                            isActive = ((Engine) component).isActive();
+                            validActivation = true;
+                        }
+                        else if (new ShieldVisitor().visit(component)) {
+                            isActive = ((Shield) component).isActive();
+                            validActivation = true;
+                        }
+                        if(validActivation){
+                            if(!isActive){
+                                discovered.activateComponent(row, col);
+                            }else{
+                                discovered.deactivateComponent(row, col);
+                            }
                         }
                         drawAll();
                     }
@@ -233,12 +378,10 @@ public class CardDiscoveredController extends GuiGamePageController {
                     if(selectedBufferResource == null) {
                         selectedBufferResource = discovered.getPlayer().getGrantedResources().get(index);
                         cellPane.setStyle("-fx-effect: dropshadow(gaussian, rgb(250, 0, 0), 5, 0.8, 0, 0)");
-                        status_label.setText("Selected on granted, index: " + index);
                     }
                     else if(selectedBufferResource == discovered.getPlayer().getGrantedResources().get(index)){
                         selectedBufferResource = null;
                         cellPane.setStyle("");
-                        status_label.setText("De-selected granted, index: " + index);
                     }
                 }
             });
@@ -247,10 +390,9 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     private void addTrashBinClickListener(ImageView trashBinIcon){
         trashBinIcon.setOnMouseClicked(_ -> {
-            status_label.setText("unload " + componentTransactionRow + " " + componentTransactionCol + " " + actualComponentTransactionSlotIndex
-                    + " to revoked");
             discovered.revokeResource(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
             resetAfterUnloadTransaction();
+            trashBinIcon.setVisible(false);
             drawAll();
         });
     }
@@ -302,6 +444,7 @@ public class CardDiscoveredController extends GuiGamePageController {
     private void drawDeck(Game game){
         if (discovered.getGame().getPiles().getFirst().getCards().getLast() == null){
             status_label.setText("No more cards in the deck");
+            status_label.setTextFill(Color.BLACK);
             return;
         }
         Card card = discovered.getGame().getPiles().getFirst().getCards().getLast();
@@ -338,7 +481,7 @@ public class CardDiscoveredController extends GuiGamePageController {
         planetsToggleGroup.selectedToggleProperty().addListener((observable, oldVal, newVal) -> {
             if (newVal != null) {
                 selectedPlanet = (int) newVal.getUserData();
-                status_label.setText("Selected Planet: " + (selectedPlanet + 1));
+                //status_label.setText("Selected Planet: " + (selectedPlanet + 1));
             } else {
                 selectedPlanet = -1;
             }
@@ -359,20 +502,39 @@ public class CardDiscoveredController extends GuiGamePageController {
             if (discovered.needsUpdate(game.getSerial())) {
                 if (game.getPhase() == GamePhase.ADVENTURE_IDLE) drawDeck(game);
                 else {
-                    discovered.setGame(game);
-                    Platform.runLater(this::drawAll);
+                    Platform.runLater(() -> {
+                        discovered.setGame(game);
+                        drawAll();
+                    });
                 }
             }
             Platform.runLater(() -> {
-                if (discovered.getPlayer() != discovered.getGame().getTurn().getFirst()) {
-                    status_label.setText("Wait for your Turn");
-                    //setVisibility(play_button, false);
-                    //setVisibility(play_IIbutton, false);
-                } else {
-                    status_label.setText("It's your Turn !");
-                    playCard(discovered.getGame().getDiscoveredCard());
+                autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
+                if (discovered.getPlayer().hasAbandoned()) {
+                    status_label.setText("You abandoned the flight: wait until it's finished");
                 }
-
+                if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
+                    if(notAdded){
+                        notAdded = false;
+                        splitSpaceship();
+                        playCard(discovered.getGame().getDiscoveredCard());
+                    }
+                }else{
+                    notAdded = true;
+                    spaceshipFixed();
+                    if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                        status_label.setText("Wait for your Turn");
+                        status_label.setTextFill(Color.RED);
+                        //setVisibility(play_button, false);
+                        //setVisibility(play_IIbutton, false);
+                        updatePlanetsSelection();
+                    } else {
+                        status_label.setText("It's your Turn !");
+                        status_label.setTextFill(Color.GREEN);
+                        updatePlanetsSelection();
+                        playCard(discovered.getGame().getDiscoveredCard());
+                    }
+                }
             });
         }
 
@@ -382,11 +544,29 @@ public class CardDiscoveredController extends GuiGamePageController {
                 gameResults = (GameResults[]) message.getBody();
                 Map<String, Object> params = new HashMap<>();
                 params.put("game_results", gameResults);
-                ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
+                Platform.runLater(() -> {
+                    ClientController.getInstance().getPagesManager().loadPage("game/" + GamePhase.END_OF_GAME.name().toLowerCase(), params);
+                });
             } catch (ClassCastException e) {
                 System.out.println("Error set Game: " + e.getMessage());
             }
         }
+    }
+
+    private void splitSpaceship(){
+        addShipFixTabPane();
+        drawSpaceshipPieces(discovered.getPlayer().getSpaceshipPieces());
+        status_label.setText("Choose your spaceship");
+        status_label.setTextFill(Color.RED);
+        spaceshipGridPane.setVisible(false);
+        spaceshipIcon.setVisible(false);
+        generalTabPane.getSelectionModel().selectLast();
+    }
+
+    private void spaceshipFixed(){
+        spaceshipGridPane.setVisible(true);
+        spaceshipIcon.setVisible(true);
+        generalTabPane.getTabs().remove(fixTab);
     }
 
     private void playCard(Card card){
@@ -398,7 +578,7 @@ public class CardDiscoveredController extends GuiGamePageController {
             if (action instanceof LandingAction) {
                 setVisibility(planetsHBox, true);
             } else if (action instanceof LoadingAction) {
-                setVisibility(buffersVBox, true);
+                setVisibility(buffersHBox, true);
             } else {
                 setVisibility(planetsHBox, false);
                 planetsToggleGroup.selectToggle(null);
@@ -436,21 +616,41 @@ public class CardDiscoveredController extends GuiGamePageController {
             if(phase == PlayerPhase.LOADING){
                 resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
                 ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+                discovered.clearTransactions();
             }else if(phase == PlayerPhase.ACTIVATING){
                 componentToActivate = discovered.getComponentChoices().toArray(ComponentChoice[]::new);
                 ((ActivatingAction)action).setComponentToActivate(componentToActivate);
+                discovered.clearComponentChoices();
             }
-            action.execute();
+            if(phase != PlayerPhase.SPACESHIP){
+                action.execute();
+            }else{
+                discovered.chooseSpaceship(selectedSpaceshipIndex, card);
+                selectedSpaceshipIndex = 0;
+            }
             playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIbutton) {
             if(phase == PlayerPhase.LOADING){
                 discovered.unloadResourceToGranted(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
                 resetAfterUnloadTransaction();
                 drawAll();
-            }else{
+            }else if(phase == PlayerPhase.ACTIVATING){
+                discovered.clearComponentChoices();
+            }
+            else{
                 action.executeII();
             }
             playCard(discovered.getGame().getDiscoveredCard());
         }
+        Platform.runLater(() -> {
+            if(discovered.getPlayer().getPlayerPhase() != PlayerPhase.LANDING){
+                setVisibility(planetsHBox, false);
+            }
+        });
+    }
+
+    @FXML
+    public void autoLoad() {
+
     }
 }
