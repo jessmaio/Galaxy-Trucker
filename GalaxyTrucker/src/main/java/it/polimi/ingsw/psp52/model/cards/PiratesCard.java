@@ -287,7 +287,7 @@ public class PiratesCard extends Card {
         List<Spaceship> spaceshipPieces = p.getSpaceship().getSpaceshipPieces(p, true);
         p.setSpaceshipPieces(spaceshipPieces);
         if (spaceshipPieces.size() > 1) {
-            p.setPlayerPhase(PlayerPhase.CHOOSING);
+            p.setPlayerPhase(PlayerPhase.SPACESHIP);
             registerAction(p,
                     "spaceship/choose",
                     this::chooseSpaceship,

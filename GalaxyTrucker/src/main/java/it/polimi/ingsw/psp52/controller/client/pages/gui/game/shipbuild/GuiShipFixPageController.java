@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiComponentDrawer;
@@ -94,12 +95,14 @@ public class GuiShipFixPageController extends GuiGamePageController {
                 return;
             }
             if (game != null && shipFix.needsUpdate(game.getSerial())) {
-                shipFix.setGame(game);
-                //reload shipFixPage
-                if(shipFix.getPlayer().getSpaceshipPieces().size() > oldSpaceshipPiecesSize){
-                    shipFix.setForcedGame(game);
-                }
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() -> {
+                    shipFix.setGame(game);
+                    //reload shipFixPage
+                    if(shipFix.getPlayer().getSpaceshipPieces().size() > oldSpaceshipPiecesSize){
+                        shipFix.setForcedGame(game);
+                    }
+                    drawAll();
+                });
             }
         }
     }
@@ -178,6 +181,7 @@ public class GuiShipFixPageController extends GuiGamePageController {
     private void addSpaceshipPiecesTabs(List<Spaceship> spaceships) {
         for (int i = 0; i < spaceships.size(); i++) {
             Tab tab = new Tab();
+            tab.setClosable(false);
             tab.setText("Spaceship " + (i + 1));
             GridPane spaceshipGridPane = new GridPane();
             tab.setContent(createScrollPaneSpaceships(spaceships.get(i), spaceshipGridPane));
@@ -202,6 +206,7 @@ public class GuiShipFixPageController extends GuiGamePageController {
 
     private void addMainSpaceshipTab(){
         Tab tab = new Tab();
+        tab.setClosable(false);
         tab.setText("Spaceship");
         GridPane spaceshipGridPane = new GridPane();
         tab.setContent(createScrollPaneSpaceships(shipFix.getPlayer().getSpaceship(), spaceshipGridPane));

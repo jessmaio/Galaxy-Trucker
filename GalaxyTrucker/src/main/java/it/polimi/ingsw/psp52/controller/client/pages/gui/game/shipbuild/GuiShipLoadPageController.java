@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.model.components.Component;
 import it.polimi.ingsw.psp52.model.resources.Resource;
@@ -10,6 +11,7 @@ import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiResourceDrawer;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -20,7 +22,6 @@ import javafx.scene.layout.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Stack;
 
 public class GuiShipLoadPageController extends GuiGamePageController {
     private final GuiShipLoadPage shipLoad = new GuiShipLoadPage();
@@ -85,7 +86,6 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 initializeResourcesBufferTilePane(revokedResourcesTilePane, shipLoad.getPlayer().getRevokedResources(), 1);
                 drawTrashBin();
                 addTrashBinClickListener(trashBinIcon);
-                trashBinIcon.setVisible(false);
             }
             else{
                 for(int i = 0; i < 2; i++){
@@ -93,6 +93,7 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 }
                 commit_button.setDisable(true);
             }
+            trashBinIcon.setVisible(false);
             unload_button.setDisable(true);
             drawAll();
         }
@@ -109,8 +110,10 @@ public class GuiShipLoadPageController extends GuiGamePageController {
                 return;
             }
             if (game != null && shipLoad.needsUpdate(game.getSerial())) {
-                shipLoad.setGame(game);
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() -> {
+                    shipLoad.setGame(game);
+                    drawAll();
+                });
             }
         }
     }
@@ -166,6 +169,7 @@ public class GuiShipLoadPageController extends GuiGamePageController {
     private void drawResourcesBufferTilePane(TilePane resourcesTilePane, List<Resource> resources, boolean clickable) {
         if(resourcesTilePane != null && resources != null) {
             resourcesTilePane.getChildren().clear();
+            resourcesTilePane.setPrefColumns(resources.size());
             for (int i = 0; i < resources.size(); i++) {
                 StackPane stackPane = new StackPane();
                 resourcesTilePane.getChildren().add(stackPane);
@@ -318,5 +322,10 @@ public class GuiShipLoadPageController extends GuiGamePageController {
             revokedResourcesTilePane.setPrefColumns(1);
         }
         commit_button.setDisable(true);
+    }
+
+    @FXML
+    public void autoLoad() {
+
     }
 }

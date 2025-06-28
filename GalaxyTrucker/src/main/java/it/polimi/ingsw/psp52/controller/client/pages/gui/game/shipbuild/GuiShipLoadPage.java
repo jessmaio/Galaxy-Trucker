@@ -2,6 +2,7 @@ package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.controller.client.ClientPlayerController;
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
 import it.polimi.ingsw.psp52.model.Game;
 import it.polimi.ingsw.psp52.model.GamePhase;
 import it.polimi.ingsw.psp52.view.messages.Message;
@@ -30,9 +31,7 @@ public class GuiShipLoadPage extends GuiGamePage {
         }
         else if (currentGameSerial < game.getSerial()) {
             this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
+            this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
             new ClientPlayerController(this.player);
             this.player.getController().storeResources(transactions);

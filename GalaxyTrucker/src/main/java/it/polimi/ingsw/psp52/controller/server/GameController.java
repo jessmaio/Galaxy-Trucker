@@ -188,22 +188,22 @@ public class GameController {
         }
 
         // Componenti fittizi con connettori universali
-        Engine engine1 = new Engine("engine1", new EnumMap<>(universalConnectors), 1, 0);
-        Engine engine2 = new Engine("engine2", new EnumMap<>(universalConnectors), 1, 0);
-        Engine engine3 = new Engine("engine3", new EnumMap<>(universalConnectors), 2, 1);
-        CargoHold cargo1 = new CargoHold("cargo1", new EnumMap<>(universalConnectors), "Special", 2);
-        CargoHold cargo2 = new CargoHold("cargo2", new EnumMap<>(universalConnectors), "Standard", 3);
-        BatteryUnit battery = new BatteryUnit("battery", new EnumMap<>(universalConnectors), 2);
-        BatteryUnit battery1 = new BatteryUnit("battery1", new EnumMap<>(universalConnectors), 2);
-        BatteryUnit battery2 = new BatteryUnit("battery2", new EnumMap<>(universalConnectors), 2);
-        Cannon cannon1 = new Cannon("cannon1", new EnumMap<>(universalConnectors), 1f, 0);
-        Cannon cannon2 = new Cannon("cannon2", new EnumMap<>(universalConnectors), 1f, 0);
-        Cannon cannon3 = new Cannon("cannon3", new EnumMap<>(universalConnectors), 2f, 1);
-        Cannon cannon4 = new Cannon("cannon4", new EnumMap<>(universalConnectors), 2f, 1);
-        Cabin cabin1 = new Cabin( "cabin1", new EnumMap<>(universalConnectors), 2);
-        Cabin cabin2 = new Cabin( "cabin2", new EnumMap<>(universalConnectors), 2);
-        Shield shield = new Shield("shield", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
-        Shield shield1 = new Shield("shield1", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
+        Engine engine1 = new Engine("tiles/GT-new_tiles_16_for web83.jpg", new EnumMap<>(universalConnectors), 1, 0);
+        Engine engine2 = new Engine("tiles/GT-new_tiles_16_for web83.jpg", new EnumMap<>(universalConnectors), 1, 0);
+        Engine engine3 = new Engine("tiles/GT-new_tiles_16_for web97.jpg", new EnumMap<>(universalConnectors), 2, 1);
+        CargoHold cargo1 = new CargoHold("tiles/GT-new_tiles_16_for web69.jpg", new EnumMap<>(universalConnectors), "Special", 2);
+        CargoHold cargo2 = new CargoHold("tiles/GT-new_tiles_16_for web32.jpg", new EnumMap<>(universalConnectors), "Standard", 3);
+        BatteryUnit battery = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
+        BatteryUnit battery1 = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
+        BatteryUnit battery2 = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
+        Cannon cannon1 = new Cannon("tiles/GT-new_tiles_16_for web116.jpg", new EnumMap<>(universalConnectors), 1f, 0);
+        Cannon cannon2 = new Cannon("tiles/GT-new_tiles_16_for web116.jpg", new EnumMap<>(universalConnectors), 1f, 0);
+        Cannon cannon3 = new Cannon("tiles/GT-new_tiles_16_for web130.jpg", new EnumMap<>(universalConnectors), 2f, 1);
+        Cannon cannon4 = new Cannon("tiles/GT-new_tiles_16_for web130.jpg", new EnumMap<>(universalConnectors), 2f, 1);
+        Cabin cabin1 = new Cabin( "tiles/GT-new_tiles_16_for web43.jpg", new EnumMap<>(universalConnectors), 2);
+        Cabin cabin2 = new Cabin( "tiles/GT-new_tiles_16_for web43.jpg", new EnumMap<>(universalConnectors), 2);
+        Shield shield = new Shield("tiles/GT-new_tiles_16_for web153.jpg", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
+        Shield shield1 = new Shield("tiles/GT-new_tiles_16_for web153.jpg", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
 
         // Discover per visualizzarli
         engine1.discover();

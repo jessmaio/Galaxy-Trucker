@@ -1,6 +1,7 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePage;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.view.messages.Message;
 import it.polimi.ingsw.psp52.view.messages.dto.ComponentChoice;
@@ -55,8 +56,13 @@ public class GuiShipBuildPage extends GuiGamePage {
 
     public String rotateHourglass() {
         Message<?> response = ClientController.getInstance().getClientView().sendMessage(
-                new Message<>(gamePhase.name() + "/hourglass/rotate", null)
-        );
+                new Message<>(gamePhase.name() + "/hourglass/rotate", null));
+        return response.getDescription();
+    }
+
+    public String fastship(){
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(
+                new Message<>(gamePhase.name() + "/board/fastship", null));
         return response.getDescription();
     }
 }

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
+package it.polimi.ingsw.psp52.controller.client.pages.gui.game;
 
 import it.polimi.ingsw.psp52.controller.client.ClientController;
 import it.polimi.ingsw.psp52.model.Game;
@@ -23,6 +23,7 @@ public abstract class GuiGamePage {
     }
 
     public void setGame(Game game) {
+        if (game == null) return;
         if (game.getPhase() != gamePhase) {
             Map<String, Object> params = new HashMap<>();
             params.put("game", game);
@@ -30,11 +31,17 @@ public abstract class GuiGamePage {
         }
         else if (currentGameSerial < game.getSerial()) {
             this.game = game;
-            this.player = game.getActivePlayers().stream().filter(p -> p.getUser()
-                            .equals(ClientController.getInstance().getUser()))
-                    .toList().getFirst();
+            this.player = findPlayer();
             this.currentGameSerial = game.getSerial();
         }
+    }
+
+    protected Player findPlayer() {
+        return getGame().getActivePlayers()
+                .stream()
+                .filter(p -> p.getUser().equals(ClientController.getInstance().getUser()))
+                .findFirst()
+                .orElse(null);
     }
 
     public Player getPlayer() {

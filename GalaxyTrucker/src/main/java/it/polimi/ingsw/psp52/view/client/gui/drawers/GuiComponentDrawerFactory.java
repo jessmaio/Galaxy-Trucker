@@ -16,6 +16,7 @@ public final class GuiComponentDrawerFactory {
                 case CargoHold ch -> new GuiCargoHoldDrawer(ch);
                 case Cannon c -> new GuiCannonDrawer(c);
                 case Engine e -> new GuiEngineDrawer(e);
+                case Shield s -> new GuiShieldDrawer(s);
                 default -> new GuiComponentDrawer();
             };
         }

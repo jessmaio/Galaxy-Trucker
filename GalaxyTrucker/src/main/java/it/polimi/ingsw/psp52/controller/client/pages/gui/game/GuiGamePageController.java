@@ -1,10 +1,11 @@
-package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
+package it.polimi.ingsw.psp52.controller.client.pages.gui.game;
 
 import it.polimi.ingsw.psp52.controller.client.pages.gui.GuiPageController;
 import it.polimi.ingsw.psp52.model.BuildingTile;
 import it.polimi.ingsw.psp52.model.GameLevel;
 import it.polimi.ingsw.psp52.model.Player;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -65,6 +66,7 @@ public abstract class GuiGamePageController extends GuiPageController {
         for (Player player : allPlayers) {
             if (!player.equals(currentPlayer)) {
                 Tab tab = new Tab();
+                tab.setClosable(false);
                 Label username = new Label(player.getUser().getDisplayUsername(10));
                 username.setTextFill(Color.valueOf(player.getColor().toString().toLowerCase()));
                 tab.setGraphic(username);
@@ -152,6 +154,13 @@ public abstract class GuiGamePageController extends GuiPageController {
 
     protected void drawAll(){
 
+    }
+
+    protected void setVisibility(Node node, Boolean show){
+        Platform.runLater(() -> {
+            node.setVisible(show);
+            node.setManaged(show);
+        });
     }
 
 }

@@ -67,8 +67,8 @@ public class GuiBeforeStartPageController extends GuiPageController {
                 return;
             }
             if (game != null && beforeStart.needsUpdate(game.getSerial())) {
-                beforeStart.setGame(game);
                 Platform.runLater(() -> {
+                    beforeStart.setGame(game);
                     players.setAll(beforeStart.getGame().getPlayers());
                     if (beforeStart.isHost()) {
                         int n = beforeStart.getGame().getActivePlayers().size();

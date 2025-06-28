@@ -14,6 +14,7 @@ public final class CardsGenerator {
     private static final EnumMap<GameLevel, List<Card>> cardsByLevel = new EnumMap<>(GameLevel.class);
     static {
         List<Card> firstFlightCards = new ArrayList<>(8);
+
         firstFlightCards.add(new SmugglersCard("cards/GT-cards_I_IT_012.jpg",
                 GameLevel.FIRST_FLIGHT,
                 1,
@@ -25,7 +26,9 @@ public final class CardsGenerator {
                 )
         ));
         firstFlightCards.add(new StardustCard("cards/GT-cards_I_IT_014.jpg", GameLevel.FIRST_FLIGHT));
+
         firstFlightCards.add(new OpenSpaceCard("cards/GT-cards_I_IT_015.jpg", GameLevel.FIRST_FLIGHT));
+
         firstFlightCards.add(new MeteorsCard("cards/GT-cards_I_IT_019.jpg",
                 GameLevel.FIRST_FLIGHT,
                 List.of(
@@ -76,6 +79,7 @@ public final class CardsGenerator {
                         new Good(GoodType.GREEN)
                 )
         ));
+
         cardsByLevel.put(GameLevel.FIRST_FLIGHT, firstFlightCards);
 
         List<Card> oneCards = new ArrayList<>(12);

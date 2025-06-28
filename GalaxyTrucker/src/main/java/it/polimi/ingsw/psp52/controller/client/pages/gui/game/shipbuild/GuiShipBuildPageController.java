@@ -1,5 +1,6 @@
 package it.polimi.ingsw.psp52.controller.client.pages.gui.game.shipbuild;
 
+import it.polimi.ingsw.psp52.controller.client.pages.gui.game.GuiGamePageController;
 import it.polimi.ingsw.psp52.model.*;
 import it.polimi.ingsw.psp52.util.generators.ComponentsGenerator;
 import it.polimi.ingsw.psp52.view.client.gui.drawers.GuiBoardDrawer;
@@ -11,6 +12,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.RotateTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -147,8 +149,10 @@ public class GuiShipBuildPageController extends GuiGamePageController {
                 return;
             }
             if (game != null && shipBuild.needsUpdate(game.getSerial())) {
-                shipBuild.setGame(game);
-                Platform.runLater(this::drawAll);
+                Platform.runLater(() ->{
+                    shipBuild.setGame(game);
+                    drawAll();
+                });
             }
         }
         else if (message.getType().equals(ServerMessageType.HOURGLASS.name())) {
@@ -292,9 +296,11 @@ public class GuiShipBuildPageController extends GuiGamePageController {
                 if (shipBuild.getPlayer().getPosition() == -1) {
                     if (shipBuild.getPlayer().getHand() == null) {
                         shipBuild.takeComponent(index);
-                        if(shipBuild.getPlayer().getHand() != null){
-                            generalTabPane.getSelectionModel().select(0);
-                        }
+                        Platform.runLater(() -> {
+                            if(shipBuild.getPlayer().getHand() != null){
+                                generalTabPane.getSelectionModel().select(0);
+                            }
+                        });
                     }
                 }
             });
@@ -434,5 +440,9 @@ public class GuiShipBuildPageController extends GuiGamePageController {
 
     private void endAllPlayersBuild(){
         result.setText("End build");
+    }
+
+    public void fastship() {
+        shipBuild.fastship();
     }
 }
