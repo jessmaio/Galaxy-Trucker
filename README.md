@@ -62,6 +62,7 @@ We've implemented the main **basic** features and **3 additional** features:
 | Multiple Games                       |      ✅      |
 | Resilience to Clients disconnections |      ✅      |
 | Server Persistence                   |      ⛔      |
+
 [Project Requirements PDF](readmeFiles/documents/requirements.pdf)
 
 ## 🔧 How to Use
