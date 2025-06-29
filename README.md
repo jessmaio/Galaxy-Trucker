@@ -33,9 +33,9 @@ This project is a `Java 23` version of [**Galaxy Trucker**](https://www.craniocr
   - [Draw a components from table](deliverables/sd-2-attach-component.png)
   - [Attach component to spaceship](deliverables/sd-3-draw-component.png)
 
-All players can use a **Terminal User Interface** (`TUI`) or a **Graphic User Interface** (`GUI`)
+All players can use a **Terminal User Interface** (`TUI`) or a **Graphic User Interface** (`GUI`).
 
-A game can also host `TUI` clients and `GUI` clients **together**
+A game can also host `TUI` clients and `GUI` clients **together**.
 
 ### ⚙️ Tools
 
@@ -67,6 +67,49 @@ We've implemented the main **basic** features and **3 additional** features:
 
 ## 🔧 How to Use
 
+The project was made using **Java 23**: it is required to run the application jars.
+
+**From Intellij IDEA (Maven required)**
+
+1. Open Terminal on project directory
+2. Run `mvn clean`
+3. Run `mvn package`
+4. Go to directory `/target`
+5. Launch Server:
+   ```bash
+   java -jar PSP52-1.0-server.jar
+   ```
+   Options:
+    - `--rmi-port`: sets custom RMI port (default 1099)
+    - `--socket-port`: sets custom TCP port (default 45000)
+6. Launch Client (`TUI`):
+   ```bash
+   java -jar PSP52-1.0-client.jar --cli
+   ```
+7. Launch Server (`GUI`):
+   ```bash
+   java -jar PSP52-1.0-client.jar
+   ```
+
+**From Repo clone**
+
+1. Download Server, CLI and GUI jar files from `/deliverables/final/jar` folder
+2. Open Terminal on project directory
+3. Launch Server:
+   ```bash
+   java -jar PSP52-1.0-server.jar
+   ```
+   Options:
+  - `--rmi-port`: sets custom RMI port (default 1099)
+  - `--socket-port`: sets custom TCP port (default 45000)
+4. Launch Client (`TUI`):
+   ```bash
+   java -jar PSP52-1.0-client.jar --cli
+   ```
+5. Launch Server (`GUI`):
+   ```bash
+   java -jar PSP52-1.0-client.jar
+   ```
 
 [**Game Rules (EN)**](readmeFiles/documents/galaxy-trucker-rules-en.pdf) - [**Regole del Gioco (IT)**](readmeFiles/documents/galaxy-trucker-rules-it.pdf)
 
@@ -74,7 +117,7 @@ We've implemented the main **basic** features and **3 additional** features:
 ## 📸 Game Screenshots
 
 
-Here some **screenshots** from `TUI` and `GUI` during game phases
+Here some **screenshots** from `TUI` and `GUI` during game phases:
 - Connection
 <div style="display: flex; justify-content: center; gap: 20px;">
     <img src="readmeFiles/images/logo-icon.png" alt="GUI connection" width="200">
