@@ -29,6 +29,7 @@ public class GuiComponentDrawer {
                 icon.setFitHeight(height);
                 icon.setFitWidth(width);
                 icon.setPreserveRatio(true);
+                icon.setSmooth(true);
                 pane.getChildren().clear();
                 pane.getChildren().add(icon);
                 addClickablePanes(component, pane, height, width);

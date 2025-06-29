@@ -18,6 +18,7 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
@@ -129,7 +130,12 @@ public class GuiShipBuildPageController extends GuiGamePageController {
             addOtherPlayersSpaceships(shipBuild.getGame().getPlayers(), shipBuild.getPlayer(), otherPlayersTabPane);
 
             String color = shipBuild.getPlayer().getColor().toString().toLowerCase();
-            progressBarTimer.setStyle("-fx-accent: " + "light" + color);
+            switch (color) {
+                case "blue" -> color = "lightblue";
+                case "green" -> color = "lightgreen";
+                case "red" -> timerLabel.setTextFill(Color.WHITE);
+            }
+            progressBarTimer.setStyle("-fx-accent: " + color);
             timerLabel.setVisible(false);
             if (!game.getLevel().equals(GameLevel.TWO)) {
                 rightSideVBox.getChildren().remove(hourglassVBox);

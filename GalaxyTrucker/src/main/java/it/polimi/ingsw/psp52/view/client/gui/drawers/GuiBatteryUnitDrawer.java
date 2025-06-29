@@ -42,6 +42,8 @@ public class GuiBatteryUnitDrawer extends GuiComponentDrawer {
         GuiResourceDrawer.drawResource(batteryUnit.getBattery(0), battery1, 43*heightPerc, 18*widthPerc, false);
         GuiResourceDrawer.drawResource(batteryUnit.getBattery(1), battery2, 43*heightPerc, 18*widthPerc, false);
 
+        battery1.setRotate(180);
+
         pane.getChildren().add(battery1);
         pane.getChildren().add(battery2);
     }
@@ -68,6 +70,9 @@ public class GuiBatteryUnitDrawer extends GuiComponentDrawer {
         GuiResourceDrawer.drawResource(batteryUnit.getBattery(0), battery1, 43*heightPerc, 18*widthPerc, false);
         GuiResourceDrawer.drawResource(batteryUnit.getBattery(1), battery2, 43*heightPerc, 18*widthPerc, false);
         GuiResourceDrawer.drawResource(batteryUnit.getBattery(2), battery3, 43*heightPerc, 18*widthPerc, false);
+
+        battery1.setRotate(180);
+        battery3.setRotate(180);
 
         pane.getChildren().add(battery1);
         pane.getChildren().add(battery2);

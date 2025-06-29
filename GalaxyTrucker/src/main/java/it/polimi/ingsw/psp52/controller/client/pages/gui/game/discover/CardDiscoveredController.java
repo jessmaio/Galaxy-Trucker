@@ -24,6 +24,7 @@ import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -75,7 +76,7 @@ public class CardDiscoveredController extends GuiGamePageController {
     private final GuiCardDrawer cardDrawer = new GuiCardDrawer();
 
     private int tempComponentTransactionSlotIndex = -1;
-    private final int cardSize = 300;
+    private final int cardSize = 270;
 
     private int componentTransactionRow = -1;
     private int componentTransactionCol = -1;
@@ -118,18 +119,19 @@ public class CardDiscoveredController extends GuiGamePageController {
             }
             discovered.setGame(currentGame);
             initializeGame();
+            for(Node node : planetsHBox.getChildren()){
+                setVisibility(node, true);
+            }
             drawAll();
             playCard(discovered.getGame().getDiscoveredCard());
-            Platform.runLater(() -> {
-                if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
-                    status_label.setText("Wait for your Turn");
-                    status_label.setTextFill(Color.RED);
-                } else {
-                    status_label.setText("It's your Turn !");
-                    status_label.setTextFill(Color.GREEN);
-                }
-                updatePlanetsSelection();
-            });
+            if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                status_label.setText("Wait for your Turn");
+                status_label.setTextFill(Color.RED);
+            } else {
+                status_label.setText("It's your Turn !");
+                status_label.setTextFill(Color.GREEN);
+            }
+            updatePlanetsSelection();
 
         }
     }
@@ -222,7 +224,7 @@ public class CardDiscoveredController extends GuiGamePageController {
                 PlanetsCard planetsCard = (PlanetsCard) discovered.getGame().getDiscoveredCard();
                 int planetsNumber = planetsCard.getPlanets().size();
                 for(int i = 3; i > planetsNumber - 1; i--){
-                    planetsHBox.getChildren().remove(i);
+                    setVisibility(planetsHBox.getChildren().get(i), false);
                 }
             }catch (ClassCastException e){
                 //do nothing
@@ -237,9 +239,12 @@ public class CardDiscoveredController extends GuiGamePageController {
         addSpaceshipClickListener(spaceshipGridPane);
         boardDrawer = new GuiBoardDrawer(discovered.getGame().getBoard().getPath(), discovered.getGame().getLevel(), rocketsContainerPane);
         addOtherPlayersSpaceships(discovered.getGame().getPlayers(), discovered.getPlayer(), otherPlayersTabPane);
-        //boardDrawer.drawPlayerRocket(rocketIcon, discovered.getPlayer().getColor());
         playerName.setText(discovered.getPlayer().getUser().getDisplayUsername(10));
-        playerName.setTextFill(Color.valueOf(discovered.getPlayer().getColor().toString().toLowerCase()));
+        Color color = Color.valueOf(discovered.getPlayer().getColor().toString().toLowerCase());
+        if(color == Color.YELLOW){
+            color = Color.DARKGOLDENROD;
+        }
+        playerName.setTextFill(color);
         addTrashBinClickListener(trashBinIcon);
     }
 
@@ -249,20 +254,20 @@ public class CardDiscoveredController extends GuiGamePageController {
         drawOtherSpaceships();
         drawRocketsOnBoard(boardDrawer, discovered.getGame().getPlayers());
         DiceDrawer.drawDices(dice1Pane, dice2Pane, discovered.getGame().getDiceValues());
-        /*
-        if (discovered.getGame().getDiceValues()[0] != null) {
-            diceResult.setText("Dice Result: " + Arrays.stream(discovered.getGame().getDiceValues()).toList());
-        } else {
-            diceResult.setText("");
-        }
-        */
         drawResourcesBufferTilePane(grantedResourcesTilePane, discovered.getPlayer().getGrantedResources(), true);
         drawResourcesBufferTilePane(revokedResourcesTilePane, discovered.getPlayer().getRevokedResources(), false);
         CreditDrawer.drawCredits(creditsAnchorPane, discovered.getPlayer().getCredits());
         GuiStatsDrawer.drawStats(statsGridPane, discovered.getGame().getActivePlayers());
-        if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING){
+        if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING || discovered.getPlayer().hasAbandoned()){
             play_button.setDisable(true);
             play_IIbutton.setDisable(true);
+        }else if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.ACTIVATING){
+            if (!discovered.getComponentChoices().isEmpty()) {
+                play_button.setDisable(false);
+            }else{
+                play_button.setDisable(true);
+            }
+            play_IIbutton.setDisable(false);
         }else{
             play_button.setDisable(false);
             play_IIbutton.setDisable(false);
@@ -508,30 +513,32 @@ public class CardDiscoveredController extends GuiGamePageController {
                 }
             }
             Platform.runLater(() -> {
-                autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
-                if (discovered.getPlayer().hasAbandoned()) {
-                    status_label.setText("You abandoned the flight: wait until it's finished");
-                }
-                if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
-                    if(notAdded){
-                        notAdded = false;
-                        splitSpaceship();
-                        playCard(discovered.getGame().getDiscoveredCard());
+                if(!discovered.getPlayer().hasAbandoned()){
+                    autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
+                    if (discovered.getPlayer().hasAbandoned()) {
+                        status_label.setText("You abandoned the flight: wait until it's finished");
                     }
-                }else{
-                    notAdded = true;
-                    spaceshipFixed();
-                    if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
-                        status_label.setText("Wait for your Turn");
-                        status_label.setTextFill(Color.RED);
-                        //setVisibility(play_button, false);
-                        //setVisibility(play_IIbutton, false);
-                        updatePlanetsSelection();
-                    } else {
-                        status_label.setText("It's your Turn !");
-                        status_label.setTextFill(Color.GREEN);
-                        updatePlanetsSelection();
-                        playCard(discovered.getGame().getDiscoveredCard());
+                    if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
+                        if(notAdded){
+                            notAdded = false;
+                            splitSpaceship();
+                            playCard(discovered.getGame().getDiscoveredCard());
+                        }
+                    }else{
+                        notAdded = true;
+                        spaceshipFixed();
+                        if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                            status_label.setText("Wait for your Turn");
+                            status_label.setTextFill(Color.RED);
+                            //setVisibility(play_button, false);
+                            //setVisibility(play_IIbutton, false);
+                            updatePlanetsSelection();
+                        } else {
+                            status_label.setText("It's your Turn !");
+                            status_label.setTextFill(Color.GREEN);
+                            updatePlanetsSelection();
+                            playCard(discovered.getGame().getDiscoveredCard());
+                        }
                     }
                 }
             });
@@ -636,6 +643,7 @@ public class CardDiscoveredController extends GuiGamePageController {
             if(phase == PlayerPhase.LOADING){
                 discovered.unloadResourceToGranted(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
                 resetAfterUnloadTransaction();
+                trashBinIcon.setVisible(false);
                 drawAll();
             }
             else if(phase == PlayerPhase.ACTIVATING){

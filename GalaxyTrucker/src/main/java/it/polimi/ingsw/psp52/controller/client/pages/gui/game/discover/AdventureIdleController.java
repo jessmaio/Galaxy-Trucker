@@ -45,7 +45,7 @@ public class AdventureIdleController extends GuiGamePageController {
     private GuiBoardDrawer boardDrawer;
     private final GuiCardDrawer cardDrawer = new GuiCardDrawer();
 
-    private final int cardSize = 300;
+    private final int cardSize = 270;
 
     @FXML
     public void initialize() {
@@ -85,7 +85,11 @@ public class AdventureIdleController extends GuiGamePageController {
         addOtherPlayersSpaceships(adventureIdle.getGame().getPlayers(), adventureIdle.getPlayer(), otherPlayersTabPane);
         //boardDrawer.drawPlayerRocket(rocketIcon, adventureIdle.getPlayer().getColor());
         playerName.setText(adventureIdle.getPlayer().getUser().getDisplayUsername(10));
-        playerName.setTextFill(Color.valueOf(adventureIdle.getPlayer().getColor().toString().toLowerCase()));
+        Color color = Color.valueOf(adventureIdle.getPlayer().getColor().toString().toLowerCase());
+        if(color == Color.YELLOW){
+            color = Color.DARKGOLDENROD;
+        }
+        playerName.setTextFill(color);
     }
 
     @Override

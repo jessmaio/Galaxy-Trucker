@@ -68,7 +68,11 @@ public abstract class GuiGamePageController extends GuiPageController {
                 Tab tab = new Tab();
                 tab.setClosable(false);
                 Label username = new Label(player.getUser().getDisplayUsername(10));
-                username.setTextFill(Color.valueOf(player.getColor().toString().toLowerCase()));
+                Color color = Color.valueOf(player.getColor().toString().toLowerCase());
+                if(color == Color.YELLOW){
+                    color = Color.DARKGOLDENROD;
+                }
+                username.setTextFill(color);
                 tab.setGraphic(username);
                 tab.setContent(createScrollPaneSpaceship(player, new GridPane()));
                 otherPlayersTabPane.getTabs().add(tab);
@@ -79,6 +83,7 @@ public abstract class GuiGamePageController extends GuiPageController {
     protected void initializeSpaceship(Player player, ImageView spaceshipIcon, GridPane spaceshipGridPane) {
         spaceshipIcon.setImage(new Image(Objects.requireNonNull(getClass()
                 .getResourceAsStream("/images/" + player.getSpaceship().getIcon()))));
+        spaceshipIcon.setSmooth(true);
         for (int i = 0; i < player.getSpaceship().getTiles().length; i++) {
             for (int j = 0; j < player.getSpaceship().getTiles()[0].length; j++) {
                 if (player.getSpaceship().getTiles()[i][j] instanceof BuildingTile) {
@@ -98,6 +103,7 @@ public abstract class GuiGamePageController extends GuiPageController {
             boardIcon.setImage(new Image(Objects.requireNonNull(getClass()
                     .getResourceAsStream("/images/cardboard/cardboard-first_flight.png"))));
         }
+        boardIcon.setSmooth(true);
     }
 
     protected StackPane getGridPaneCell(GridPane gridPane, int row, int column) {

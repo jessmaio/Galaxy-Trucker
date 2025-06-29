@@ -113,7 +113,7 @@
                   </TabPane>
                </center>
                <right>
-                  <VBox fx:id="rightSideVBox" prefWidth="360.0" spacing="5.0" BorderPane.alignment="CENTER">
+                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" prefWidth="360.0" spacing="5.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
                          <HBox fx:id="deckHBox" alignment="CENTER_LEFT" spacing="20.0">
@@ -141,7 +141,7 @@
                                  <Insets />
                              </VBox.margin>
                          </HBox>
-                        <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="10.0">
+                        <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="20.0">
                            <children>
                               <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="80.0" text="DRAW">
                                  <HBox.margin>
@@ -159,6 +159,7 @@
                               <Insets bottom="5.0" left="10.0" top="5.0" />
                            </padding>
                         </HBox>
+                         <Label fx:id="credits_label" text="CREDITS" />
                          <ScrollPane prefHeight="60.0" prefWidth="360.0">
                              <content>
                                  <AnchorPane fx:id="creditsAnchorPane" />

@@ -23,6 +23,7 @@ public final class GuiResourceDrawer {
             resourceIcon.setFitHeight(height);
             resourceIcon.setFitWidth(width);
             resourceIcon.setPreserveRatio(true);
+            resourceIcon.setSmooth(true);
             pane.getChildren().add(resourceIcon);
         }
         else if (voidAndVisible){

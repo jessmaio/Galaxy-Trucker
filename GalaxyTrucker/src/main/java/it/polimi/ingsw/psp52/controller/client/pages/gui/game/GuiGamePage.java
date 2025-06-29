@@ -37,7 +37,7 @@ public abstract class GuiGamePage {
     }
 
     protected Player findPlayer() {
-        return getGame().getActivePlayers()
+        return getGame().getPlayers()
                 .stream()
                 .filter(p -> p.getUser().equals(ClientController.getInstance().getUser()))
                 .findFirst()

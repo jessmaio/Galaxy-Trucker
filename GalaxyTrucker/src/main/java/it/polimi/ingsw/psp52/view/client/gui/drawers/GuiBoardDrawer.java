@@ -35,6 +35,7 @@ public class GuiBoardDrawer {
                 .getResourceAsStream("/images/rockets/" + color + "-rocket.png"))));
         rocket.setFitHeight(35);
         rocket.setPreserveRatio(true);
+        rocket.setSmooth(true);
         return rocket;
     }
 
@@ -88,6 +89,7 @@ public class GuiBoardDrawer {
         circleIcon.setLayoutX(x-(radius));
         circleIcon.setLayoutY(y-(radius));
         circleIcon.setPreserveRatio(true);
+        circleIcon.setSmooth(true);
         circleIcon.setOpacity(0.0);
         return circleIcon;
     }
