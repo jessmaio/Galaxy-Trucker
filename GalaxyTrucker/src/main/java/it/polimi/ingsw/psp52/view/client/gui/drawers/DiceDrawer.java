@@ -14,6 +14,7 @@ public final class DiceDrawer {
         if(face != null && face > 0 && face <= 6){
             ImageView faceIcon = new ImageView(new Image(Objects.requireNonNull(GuiResourceDrawer.class
                     .getResourceAsStream("/images/dice/" + face + ".png"))));
+            faceIcon.setStyle("-fx-effect: dropshadow(gaussian, black, 4, 0.5, 0, 0);");
             faceIcon.setFitHeight(50);
             faceIcon.setFitWidth(50);
             faceIcon.setPreserveRatio(true);

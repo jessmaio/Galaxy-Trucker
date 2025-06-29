@@ -1,9 +1,12 @@
 package it.polimi.ingsw.psp52.view.client.gui.drawers;
 
 import it.polimi.ingsw.psp52.model.resources.Resource;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+
 
 import java.util.Objects;
 
@@ -23,6 +26,16 @@ public final class GuiResourceDrawer {
             resourceIcon.setFitHeight(height);
             resourceIcon.setFitWidth(width);
             resourceIcon.setPreserveRatio(true);
+
+            DropShadow borderGlow = new DropShadow();
+            borderGlow.setOffsetX(0);
+            borderGlow.setOffsetY(0);
+            borderGlow.setColor(Color.rgb(255, 255, 255, 0.9));
+            borderGlow.setWidth(5);
+            borderGlow.setHeight(5);
+            borderGlow.setRadius(5);
+
+            resourceIcon.setEffect(borderGlow);
             pane.getChildren().add(resourceIcon);
         }
         else if (voidAndVisible){

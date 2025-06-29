@@ -18,10 +18,17 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.image.Image?>
 <BorderPane fx:id="contentRoot" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.psp52.controller.client.pages.gui.game.discover.AdventureIdleController">
    <center>
       <StackPane prefHeight="150.0" prefWidth="200.0">
          <children>
+             <ImageView fitHeight="92.0" fitWidth="214.0" layoutX="705.0" layoutY="574.0" pickOnBounds="true" preserveRatio="true">
+                 <image>
+                     <Image url="@../../../../../images/assets/team.png" />
+                 </image>
+                 <StackPane.alignment>BOTTOM_RIGHT</StackPane.alignment>
+             </ImageView>
             <BorderPane prefHeight="200.0" prefWidth="200.0">
                <center>
                   <TabPane fx:id="generalTabPane" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
@@ -113,10 +120,10 @@
                   </TabPane>
                </center>
                <right>
-                  <VBox fx:id="rightSideVBox" prefWidth="360.0" spacing="5.0" BorderPane.alignment="CENTER">
+                  <VBox fx:id="rightSideVBox" alignment="TOP_CENTER" prefWidth="380.0" spacing="15.0" BorderPane.alignment="CENTER">
                      <children>
                         <TabPane fx:id="otherPlayersTabPane" tabClosingPolicy="UNAVAILABLE" />
-                         <HBox fx:id="deckHBox" alignment="CENTER_LEFT" spacing="20.0">
+                         <HBox fx:id="deckHBox" alignment="CENTER_LEFT" spacing="18.0">
                              <children>
                                  <StackPane fx:id="cardDisplayed" />
                                  <VBox alignment="CENTER" spacing="5.0">
@@ -143,29 +150,30 @@
                          </HBox>
                         <HBox fx:id="buttonHBox" alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="80.0" text="DRAW">
+                              <Button fx:id="draw_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#drawCard" prefWidth="90.0" text="DRAW">
                                  <HBox.margin>
                                     <Insets />
                                  </HBox.margin>
                               </Button>
-                              <Button fx:id="abandon_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#abandonTrip" prefWidth="80.0" text="ABANDON">
+                              <Button fx:id="abandon_button" contentDisplay="CENTER" mnemonicParsing="false" onAction="#abandonTrip" prefWidth="90.0" text="ABANDON">
                                  <HBox.margin>
                                     <Insets />
                                  </HBox.margin>
                               </Button>
                                <ImageView fx:id="trashBinIcon" fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" visible="false" />
                            </children>
-                           <padding>
-                              <Insets bottom="5.0" left="10.0" top="5.0" />
-                           </padding>
+                           <VBox.margin>
+                              <Insets left="10.0" />
+                           </VBox.margin>
                         </HBox>
-                         <ScrollPane prefHeight="60.0" prefWidth="360.0">
+                        <Label fx:id="credits_label" prefWidth="339.0" text="CREDITS" />
+                         <ScrollPane prefWidth="360.0">
                              <content>
-                                 <AnchorPane fx:id="creditsAnchorPane" />
+                                 <AnchorPane fx:id="creditsAnchorPane">
+                                 <padding>
+                                    <Insets left="5.0" top="5.0" />
+                                 </padding></AnchorPane>
                              </content>
-                             <padding>
-                                 <Insets left="5.0" top="5.0" />
-                             </padding>
                          </ScrollPane>
                      </children>
                      <BorderPane.margin>
@@ -177,9 +185,13 @@
                   <Label fx:id="status_label" BorderPane.alignment="CENTER">
                      <BorderPane.margin>
                         <Insets bottom="5.0" />
-                     </BorderPane.margin></Label>
+                     </BorderPane.margin>
+                     <font>
+                        <Font size="30.0" />
+                     </font></Label>
                </bottom>
             </BorderPane>
+
          </children>
       </StackPane>
    </center>
