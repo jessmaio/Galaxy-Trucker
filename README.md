@@ -106,7 +106,7 @@ The project was made using **Java 23**: it is required to run the application ja
    ```bash
    java -jar PSP52-1.0-client.jar --cli
    ```
-5. Launch Server (`GUI`):
+5. Launch Client (`GUI`):
    ```bash
    java -jar PSP52-1.0-client.jar
    ```
