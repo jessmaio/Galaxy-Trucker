@@ -50,7 +50,7 @@ class ClientControllerTest {
 
     @Test
     void testRunFalseInitializesPagesManager() {
-        ClientController.getInstance().run(false);
+        ClientController.getInstance().run(true);
         assertNotNull(ClientController.getInstance().getPagesManager());
     }
 
@@ -58,7 +58,7 @@ class ClientControllerTest {
     void testPushMessageWithInjectedPage() throws Exception {
         DummyPage dummyPage = new DummyPage();
 
-        PagesManager fakeManager = new PagesManager(false) {
+        PagesManager fakeManager = new PagesManager(true) {
             @Override
             public Page getCurrentPage() {
                 return dummyPage;

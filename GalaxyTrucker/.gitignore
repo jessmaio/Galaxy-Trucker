@@ -90,3 +90,6 @@ src/main/resources/audio/
 
 # Application files
 users.csv
+
+# Jar builds
+META-INF/
