@@ -71,6 +71,28 @@ public class PagesManager {
         }
         else {
             Map<String, Object> finalParams = params;
+            if (scene == null) {
+                try {
+                    FXMLLoader loader = new FXMLLoader(
+                            Objects.requireNonNull(getClass().getResource(
+                                    "/it/polimi/ingsw/psp52/" + pageName + ".fxml"))
+                    );
+                    Parent newPage = loader.load();
+                    Object ctrl = loader.getController();
+                    if (ctrl instanceof GuiPageController guiPageController) {
+                        this.currentPage = guiPageController;
+                        guiPageController.loadWithParams(finalParams);
+                        scene = new Scene(newPage);
+                        Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
+                        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
+                        scene.setRoot(newPage);
+                        guiPageController.updateBackgroundForScene(pageName);
+                    }
+                }
+                catch (Exception e) {
+                    System.out.println("Error loading page: " + pageName + " - " + e.getMessage());
+                }
+            }
             Platform.runLater(() -> {
                 try {
                     FXMLLoader loader = new FXMLLoader(
@@ -82,11 +104,6 @@ public class PagesManager {
                     if (ctrl instanceof GuiPageController guiPageController) {
                         this.currentPage = guiPageController;
                         guiPageController.loadWithParams(finalParams);
-                        if (scene == null) {
-                            scene = new Scene(newPage);
-                            Font.loadFont(Objects.requireNonNull(getClass().getResource("/style/fonts/OrgovanBrush.otf")).toExternalForm(), 12);
-                            scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/style/style.css")).toExternalForm());
-                        }
                         scene.setRoot(newPage);
                         guiPageController.updateBackgroundForScene(pageName);
                     }
