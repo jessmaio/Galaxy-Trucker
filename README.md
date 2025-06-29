@@ -27,11 +27,11 @@ This project is a `Java 23` version of [**Galaxy Trucker**](https://www.craniocr
 - Server and Client `.jar files`
 - Implementation and tests `source code`
 - `Java Documentation`
-- Complete [**`UML` class diagram**](deliverables/final/model-class-diagram.png)
+- Complete [**`UML` class diagram**](deliverables/final/final/model-class-diagram.png)
 - **`UML` sequence diagram** of following actions:
-  - [Join a game](deliverables/sd-1-game-access.png)
-  - [Draw a components from table](deliverables/sd-2-attach-component.png)
-  - [Attach component to spaceship](deliverables/sd-3-draw-component.png)
+  - [Join a game](deliverables/final/sd-1-game-access.png)
+  - [Draw a components from table](deliverables/final/sd-2-attach-component.png)
+  - [Attach component to spaceship](deliverables/final/sd-3-draw-component.png)
 
 All players can use a **Terminal User Interface** (`TUI`) or a **Graphic User Interface** (`GUI`).
 
@@ -112,44 +112,3 @@ The project was made using **Java 23**: it is required to run the application ja
    ```
 
 [**Game Rules (EN)**](readmeFiles/documents/galaxy-trucker-rules-en.pdf) - [**Regole del Gioco (IT)**](readmeFiles/documents/galaxy-trucker-rules-it.pdf)
-
-
-## 📸 Game Screenshots
-
-
-Here some **screenshots** from `TUI` and `GUI` during game phases:
-- Connection
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI connection" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI connection" width="200">
-</div>
-
-- Login / Sing Up
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI login / sing up" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI login / sing up" width="200">
-</div>
-
-- Lobby
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI lobby / sing up" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI lobby / sing up" width="200">
-</div>
-
-- Building Spaceship
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI building spaceship / sing up" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI building spaceship / sing up" width="200">
-</div>
-
-- Adventure
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI adventure / sing up" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI adventure / sing up" width="200">
-</div>
-
-- End Game
-<div style="display: flex; justify-content: center; gap: 20px;">
-    <img src="readmeFiles/images/logo-icon.png" alt="GUI end game / sing up" width="200">
-    <img src="readmeFiles/images/logo-icon.png" alt="TUI end gam / sing up" width="200">
-</div>
