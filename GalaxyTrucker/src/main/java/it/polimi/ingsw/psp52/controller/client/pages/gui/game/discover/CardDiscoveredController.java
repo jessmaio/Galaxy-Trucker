@@ -513,11 +513,11 @@ public class CardDiscoveredController extends GuiGamePageController {
                 }
             }
             Platform.runLater(() -> {
-                if(!discovered.getPlayer().hasAbandoned()){
-                    autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
-                    if (discovered.getPlayer().hasAbandoned()) {
-                        status_label.setText("You abandoned the flight: wait until it's finished");
-                    }
+                autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
+                if (discovered.getPlayer().hasAbandoned()) {
+                    status_label.setText("You abandoned the flight: wait until it's finished");
+                    status_label.setTextFill(Color.RED);
+                }else{
                     if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
                         if(notAdded){
                             notAdded = false;
