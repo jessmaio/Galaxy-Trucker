@@ -447,8 +447,4 @@ public class GuiShipBuildPageController extends GuiGamePageController {
     private void endAllPlayersBuild(){
         result.setText("End build");
     }
-
-    public void fastship() {
-        shipBuild.fastship();
-    }
 }

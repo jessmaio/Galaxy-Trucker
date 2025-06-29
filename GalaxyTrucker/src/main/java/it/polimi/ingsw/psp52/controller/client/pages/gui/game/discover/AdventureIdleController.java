@@ -20,7 +20,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 
-import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -225,6 +224,7 @@ public class AdventureIdleController extends GuiGamePageController {
                 setVisibility(draw_button, false);
                 setVisibility(abandon_button, false);
             }else {
+                setVisibility(draw_button, true);
                 status_label.setText("Draw a card !");
                 status_label.setTextFill(Color.GREEN);
             }

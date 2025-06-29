@@ -199,83 +199,6 @@ public class GameController {
         return new Message<>(ServerMessageType.ERROR, "Can't exit from game", null);
     }
 
-
-
-    // TODO: remove in final version
-    private synchronized Message<String> fastship(VirtualView virtualView, Void body) {
-        Player p = virtualView.getUser().getPlayer();
-        Spaceship spaceship = p.getSpaceship();
-        Tile[][] tiles = spaceship.getTiles();
-
-        EnumMap<Direction, Connector> universalConnectors = new EnumMap<>(Direction.class);
-        for (Direction dir : Direction.values()) {
-            universalConnectors.put(dir, new Connector(ConnectorType.UNIVERSAL));
-        }
-
-        // Componenti fittizi con connettori universali
-        Engine engine1 = new Engine("tiles/GT-new_tiles_16_for web83.jpg", new EnumMap<>(universalConnectors), 1, 0);
-        Engine engine2 = new Engine("tiles/GT-new_tiles_16_for web83.jpg", new EnumMap<>(universalConnectors), 1, 0);
-        Engine engine3 = new Engine("tiles/GT-new_tiles_16_for web97.jpg", new EnumMap<>(universalConnectors), 2, 1);
-        CargoHold cargo1 = new CargoHold("tiles/GT-new_tiles_16_for web69.jpg", new EnumMap<>(universalConnectors), "Special", 2);
-        CargoHold cargo2 = new CargoHold("tiles/GT-new_tiles_16_for web32.jpg", new EnumMap<>(universalConnectors), "Standard", 3);
-        BatteryUnit battery = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
-        BatteryUnit battery1 = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
-        BatteryUnit battery2 = new BatteryUnit("tiles/GT-new_tiles_16_for web7.jpg", new EnumMap<>(universalConnectors), 2);
-        Cannon cannon1 = new Cannon("tiles/GT-new_tiles_16_for web116.jpg", new EnumMap<>(universalConnectors), 1f, 0);
-        Cannon cannon2 = new Cannon("tiles/GT-new_tiles_16_for web116.jpg", new EnumMap<>(universalConnectors), 1f, 0);
-        Cannon cannon3 = new Cannon("tiles/GT-new_tiles_16_for web130.jpg", new EnumMap<>(universalConnectors), 2f, 1);
-        Cannon cannon4 = new Cannon("tiles/GT-new_tiles_16_for web130.jpg", new EnumMap<>(universalConnectors), 2f, 1);
-        Cabin cabin1 = new Cabin( "tiles/GT-new_tiles_16_for web43.jpg", new EnumMap<>(universalConnectors), 2);
-        Cabin cabin2 = new Cabin( "tiles/GT-new_tiles_16_for web43.jpg", new EnumMap<>(universalConnectors), 2);
-        Shield shield = new Shield("tiles/GT-new_tiles_16_for web153.jpg", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
-        Shield shield1 = new Shield("tiles/GT-new_tiles_16_for web153.jpg", new EnumMap<>(universalConnectors), new HashSet<>(Set.of(Direction.UP, Direction.RIGHT)), 1);
-
-        // Discover per visualizzarli
-        engine1.discover();
-        engine2.discover();
-        engine3.discover();
-        cargo1.discover();
-        cargo2.discover();
-        battery.discover();
-        battery1.discover();
-        battery2.discover();
-        cannon1.discover();
-        cannon2.discover();
-        cannon3.discover();
-        cannon4.discover();
-        cabin1.discover();
-        cabin2.discover();
-        shield.discover();
-        shield1.discover();
-
-        // Rotazione
-        shield1.rotate(Direction.RIGHT);
-        shield1.rotate(Direction.RIGHT);
-
-        // Posizionamento
-        tiles[3][3].addComponent(tiles, engine1, true);
-        tiles[4][2].addComponent(tiles, engine2, true);
-        tiles[4][5].addComponent(tiles, engine3, true);
-        tiles[2][2].addComponent(tiles, battery, true);
-        tiles[2][4].addComponent(tiles, cargo1, true);
-        tiles[3][4].addComponent(tiles, cargo2, true);
-        tiles[1][3].addComponent(tiles, cannon1, true);
-        tiles[1][2].addComponent(tiles, cannon2, true);
-        tiles[2][1].addComponent(tiles, cannon3, true);
-        tiles[2][5].addComponent(tiles, cannon4, true);
-        tiles[1][4].addComponent(tiles, shield, true);
-        tiles[3][1].addComponent(tiles, cabin1, true);
-        tiles[3][5].addComponent(tiles, cabin2, true);
-        tiles[4][1].addComponent(tiles, battery1, true);
-        tiles[4][4].addComponent(tiles, battery2, true);
-        tiles[3][2].addComponent(tiles, shield1, true);
-
-        game.updateSerial();
-        return new Message<>(ServerMessageType.ACK, null);
-    }
-
-
-
     /**
      * Places the player's rocket on the first available starting position of the board.
      * If all the active players have placed their rocket, progresses to the next game phase.
@@ -674,10 +597,6 @@ public class GameController {
 
                     view.getDispatcher().registerHandler(game.getPhase().name() + "/board/place-rocket",
                             this::placeRocket, Void.class, String.class);
-
-                    // TODO: remove in final version
-                    view.getDispatcher().registerHandler(game.getPhase().name() + "/board/fastship",
-                            this::fastship, Void.class, String.class);
 
                     if (game.getBoard().getHourglassSlots() != null && game.getBoard().getHourglassSlots().length > 0) {
                         view.getDispatcher().registerHandler(game.getPhase().name() + "/hourglass/rotate",

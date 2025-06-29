@@ -107,8 +107,14 @@ public class Server {
 
     public static void main(String[] args) {
         if (args.length % 2 != 0 || args.length > 4) {
-            System.err.println("Usage: java Server [--rmi-port <rmi_port>] [--socket-port <socket_port>]");
+            System.err.println("Usage: java -jar <server_jar> [--rmi-host <ip_address>] [--rmi-port <rmi_port>] [--socket-port <socket_port>]");
             return;
+        }
+
+        String rmiHost = getOptionValue(args, "rmi-host");
+        if (rmiHost != null) {
+            System.setProperty("java.rmi.server.hostname", rmiHost);
+            System.out.println("Using RMI hostname: " + rmiHost);
         }
 
         String rmiPortString = getOptionValue(args, "rmi-port");
