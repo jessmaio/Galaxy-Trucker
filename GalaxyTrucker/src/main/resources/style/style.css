@@ -12,6 +12,10 @@
     -fx-stroke-type: outside;
     -fx-stroke-width: 2.5;
 }
+.root{
+    -fx-font-family: 'Orgovan Brush';
+}
+
 /* Background */
 .initial-background{
     -fx-background-color: #9966CC;
@@ -36,7 +40,7 @@
     -fx-padding: 10;
 }
 .list-view .list-cell:selected{
-    -fx-background-color: rgba(64, 29, 111, 0.5);
+    -fx-background-color: #401D6F;
     -fx-text-fill: white;
 }
 .list-view:focused .list-cell:selected{
@@ -49,7 +53,7 @@
     -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
-.text-field, .combo-box, .choice-box, scroll-pane{
+.text-field, .combo-box, .choice-box, .customBorders{
     -fx-background-color: white;
     -fx-background-radius: 5;
     -fx-border-color: gray;
@@ -66,6 +70,7 @@
     -fx-border-color: gray;
     -fx-background-insets: 0;
     -fx-border-insets: 0;
+    -fx-text-fill: black;
 }
 .button:hover{
     -fx-background-color: #401D6F;

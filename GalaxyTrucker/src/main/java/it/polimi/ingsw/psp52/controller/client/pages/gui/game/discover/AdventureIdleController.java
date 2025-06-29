@@ -22,6 +22,7 @@ import javafx.util.Duration;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 public class AdventureIdleController extends GuiGamePageController {
     @FXML private Label status_label;
@@ -39,6 +40,7 @@ public class AdventureIdleController extends GuiGamePageController {
     @FXML private AnchorPane creditsAnchorPane;
 
     @FXML private Button draw_button;
+    @FXML private Button abandon_button;
 
     private final AdventureIdle adventureIdle = new AdventureIdle();
 
@@ -69,10 +71,21 @@ public class AdventureIdleController extends GuiGamePageController {
             adventureIdle.setGame(currentGame);
             initializeGame(currentGame);
             drawAll();
-            Player leader = adventureIdle.getGame().getPlayers().getFirst();
-            if (adventureIdle.getPlayer() != leader) {
-                setVisibility(draw_button, false);
-            }
+
+            Player leader = adventureIdle.getGame().getActivePlayers().stream().filter(player ->
+                            player.getPlayerPhase().equals(PlayerPhase.IDLE))
+                    .findFirst().orElseThrow(() -> new NoSuchElementException("No Leader player found"));
+
+            Platform.runLater(() -> {
+                if (adventureIdle.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                    status_label.setText("Wait for " + leader.getUser().getUsername() + " to draw a card");
+                    setVisibility(draw_button, false);
+                    status_label.setTextFill(Color.RED);
+                } else {
+                    status_label.setText("Draw a card !");
+                    status_label.setTextFill(Color.GREEN);
+                }
+            });
         }
     }
 
@@ -181,7 +194,10 @@ public class AdventureIdleController extends GuiGamePageController {
 
     @Override
     public void forwardMessage(Message<?> message) {
-        Player leader = adventureIdle.getGame().getPlayers().getFirst();
+        Player leader = adventureIdle.getGame().getActivePlayers().stream().filter(player ->
+                        player.getPlayerPhase().equals(PlayerPhase.IDLE))
+                .findFirst().orElseThrow(() -> new NoSuchElementException("No Leader player found"));
+
         if (message.getType().equals(ServerMessageType.GAME_MODEL.name())) {
             Game game;
             try {
@@ -200,12 +216,17 @@ public class AdventureIdleController extends GuiGamePageController {
         }
 
         Platform.runLater(() -> {
-            if (adventureIdle.getPlayer() != leader){
-                setVisibility(draw_button, false);
+            if (adventureIdle.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
                 status_label.setText("Wait for " + leader.getUser().getUsername() + " to draw a card");
-            } else {
-                setVisibility(draw_button, true);
+                setVisibility(draw_button, false);
+                status_label.setTextFill(Color.RED);
+            } else if (adventureIdle.getPlayer().hasAbandoned()) {
+                status_label.setText("You've abandoned the trip: wait until it's finished");
+                setVisibility(draw_button, false);
+                setVisibility(abandon_button, false);
+            }else {
                 status_label.setText("Draw a card !");
+                status_label.setTextFill(Color.GREEN);
             }
         });
     }

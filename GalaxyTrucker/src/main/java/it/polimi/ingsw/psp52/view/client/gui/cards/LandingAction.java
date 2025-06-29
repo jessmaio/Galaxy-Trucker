@@ -8,7 +8,7 @@ import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
 
 public class LandingAction extends DefaultAction{
     private final int planetCount;
-    private int selectedPlanet = -1;
+    private int selectedPlanet;
 
     public LandingAction(Card card){
         super(card);
@@ -17,6 +17,10 @@ public class LandingAction extends DefaultAction{
 
     public void setSelectedPlanet(int selectedPlanet) {
         this.selectedPlanet = selectedPlanet;
+    }
+
+    public int getPlanetCount() {
+        return planetCount;
     }
 
     @Override

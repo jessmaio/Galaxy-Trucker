@@ -64,6 +64,7 @@ public class CardDiscoveredController extends GuiGamePageController {
     @FXML private Button play_IIbutton;
 
     @FXML private HBox buffersHBox;
+    @FXML private HBox diceHBox;
     @FXML private HBox planetsHBox;
     private final ToggleGroup planetsToggleGroup = new ToggleGroup();
 
@@ -72,7 +73,6 @@ public class CardDiscoveredController extends GuiGamePageController {
     private final CardDiscovered discovered = new CardDiscovered();
 
     private GuiBoardDrawer boardDrawer;
-    private GuiComponentDrawer specificDrawer;
     private final GuiCardDrawer cardDrawer = new GuiCardDrawer();
 
     private int tempComponentTransactionSlotIndex = -1;
@@ -84,17 +84,17 @@ public class CardDiscoveredController extends GuiGamePageController {
     private Resource selectedBufferResource = null;
     @FXML private TilePane grantedResourcesTilePane;
     @FXML private TilePane revokedResourcesTilePane;
+    @FXML private ScrollPane grantedScrollPane;
+    @FXML private ScrollPane revokedScrollPane;
 
-    private ComponentChoice[] componentToActivate = null;
-    private ResourceTransaction[] resourceTransactions = null;
     private int selectedPlanet = -1;
+    private int planetCount = 0;
 
     @FXML
     public void initialize() {
         super.setContentRoot(this.contentRoot);
         setVisibility(play_button,false);
         setVisibility(play_IIbutton,false);
-        //setVisibility(trashBinIcon,false);
         autoload_button.setVisible(false);
         trashBinIcon.setVisible(false);
         setVisibility(buffersHBox,false);
@@ -123,15 +123,20 @@ public class CardDiscoveredController extends GuiGamePageController {
                 setVisibility(node, true);
             }
             drawAll();
-            playCard(discovered.getGame().getDiscoveredCard());
-            if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
-                status_label.setText("Wait for your Turn");
-                status_label.setTextFill(Color.RED);
-            } else {
-                status_label.setText("It's your Turn !");
-                status_label.setTextFill(Color.GREEN);
-            }
-            updatePlanetsSelection();
+            if (!discovered.getPlayer().hasAbandoned()) playCard(discovered.getGame().getDiscoveredCard());
+
+            Platform.runLater(() -> {
+                if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                    status_label.setText("Wait for your Turn");
+                    status_label.setTextFill(Color.RED);
+                } else if (discovered.getPlayer().hasAbandoned()) {
+                    status_label.setText("You've abandoned the trip: wait until it's finished");
+                    status_label.setTextFill(Color.RED);
+                }else {
+                    status_label.setText("It's your Turn !");
+                    status_label.setTextFill(Color.GREEN);
+                }
+            });
 
         }
     }
@@ -280,7 +285,7 @@ public class CardDiscoveredController extends GuiGamePageController {
                 for (int j = 0; j < spaceshipTiles[i].length; j++) {
                     StackPane gridPaneCell = getGridPaneCell(spaceshipGridPane, i, j);
                     if(gridPaneCell != null){
-                        specificDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[i][j].getComponent());
+                        GuiComponentDrawer specificDrawer = GuiComponentDrawerFactory.factory(spaceshipTiles[i][j].getComponent());
                         specificDrawer.drawComponent(spaceshipTiles[i][j].getComponent(), gridPaneCell, hComponent, wComponent, true);
                         if(slotClickable) {
                             //setting Resources Slots Click Listeners
@@ -485,7 +490,6 @@ public class CardDiscoveredController extends GuiGamePageController {
         planetsToggleGroup.selectedToggleProperty().addListener((observable, oldVal, newVal) -> {
             if (newVal != null) {
                 selectedPlanet = (int) newVal.getUserData();
-                //status_label.setText("Selected Planet: " + (selectedPlanet + 1));
             } else {
                 selectedPlanet = -1;
             }
@@ -514,31 +518,26 @@ public class CardDiscoveredController extends GuiGamePageController {
             }
             Platform.runLater(() -> {
                 autoload_button.setVisible(discovered.getPlayer().getPlayerPhase() == PlayerPhase.LOADING);
-                if (discovered.getPlayer().hasAbandoned()) {
-                    status_label.setText("You abandoned the flight: wait until it's finished");
-                    status_label.setTextFill(Color.RED);
+
+                if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
+                    if(notAdded){
+                        notAdded = false;
+                        splitSpaceship();
+                        playCard(discovered.getGame().getDiscoveredCard());
+                    }
                 }else{
-                    if(discovered.getPlayer().getPlayerPhase() == PlayerPhase.SPACESHIP){
-                        if(notAdded){
-                            notAdded = false;
-                            splitSpaceship();
-                            playCard(discovered.getGame().getDiscoveredCard());
-                        }
-                    }else{
-                        notAdded = true;
-                        spaceshipFixed();
-                        if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
-                            status_label.setText("Wait for your Turn");
-                            status_label.setTextFill(Color.RED);
-                            //setVisibility(play_button, false);
-                            //setVisibility(play_IIbutton, false);
-                            updatePlanetsSelection();
-                        } else {
-                            status_label.setText("It's your Turn !");
-                            status_label.setTextFill(Color.GREEN);
-                            updatePlanetsSelection();
-                            playCard(discovered.getGame().getDiscoveredCard());
-                        }
+                    notAdded = true;
+                    spaceshipFixed();
+                    if (discovered.getPlayer().getPlayerPhase() == PlayerPhase.WAITING) {
+                        status_label.setText("Wait for your Turn");
+                        status_label.setTextFill(Color.RED);
+                    } else if (discovered.getPlayer().hasAbandoned()) {
+                        status_label.setText("You've abandoned the trip: wait until it's finished");
+                        status_label.setTextFill(Color.RED);
+                    } else {
+                        status_label.setText("It's your Turn !");
+                        status_label.setTextFill(Color.GREEN);
+                        playCard(discovered.getGame().getDiscoveredCard());
                     }
                 }
             });
@@ -577,20 +576,43 @@ public class CardDiscoveredController extends GuiGamePageController {
 
     private void playCard(Card card){
         CardAction action = CardActionFactory.factory(discovered.getPlayer().getPlayerPhase(), card);
-        Platform.runLater(() -> {
-            updateButton(play_button, action.getButtonLabel());
-            updateButton(play_IIbutton, action.getIIButtonLabel());
+        Platform.runLater(() -> updateUI(action));
+    }
 
-            if (action instanceof LandingAction) {
-                setVisibility(planetsHBox, true);
-            } else if (action instanceof LoadingAction) {
-                setVisibility(buffersHBox, true);
-            } else {
-                setVisibility(planetsHBox, false);
-                planetsToggleGroup.selectToggle(null);
-                selectedPlanet = -1;
+    private void updateUI(CardAction action) {
+        updateButton(play_button, action.getButtonLabel());
+        updateButton(play_IIbutton, action.getIIButtonLabel());
+        setVisibility(planetsHBox, false);
+        setVisibility(trashBinIcon, false);
+        setVisibility(buffersHBox, false);
+        planetsToggleGroup.selectToggle(null);
+        selectedPlanet = -1;
+
+        switch (action) {
+            case LoadingAction _ -> {
+                boolean hasGranted = !discovered.getPlayer().getGrantedResources().isEmpty();
+                boolean hasRevoked = !discovered.getPlayer().getRevokedResources().isEmpty();
+                setVisibility(buffersHBox, hasGranted || hasRevoked);
+                setVisibility(grantedScrollPane, hasGranted);
+                setVisibility(revokedScrollPane, hasRevoked);
+                setVisibility(trashBinIcon, hasRevoked);
             }
-        });
+            case LandingAction landingAction -> {
+                planetCount = landingAction.getPlanetCount();
+                planetsHBox.getChildren().clear();
+                for (int i = 0; i < planetCount; i++) {
+                    RadioButton radioButton = new RadioButton("Planet " + (i + 1));
+                    radioButton.setUserData(i);
+                    planetsHBox.getChildren().add(radioButton);
+                }
+                planetSelection();
+                setVisibility(planetsHBox, true);
+            }
+            case ThrowingAction _ -> {
+                setVisibility(diceHBox, true);
+            }
+            default -> {}
+        }
     }
 
     private void updateButton(Button button, String label){
@@ -607,40 +629,47 @@ public class CardDiscoveredController extends GuiGamePageController {
         PlayerPhase phase = discovered.getPlayer().getPlayerPhase();
 
         CardAction action = CardActionFactory.factory(phase, card);
-        switch (action) {
-            case ActivatingAction activatingAction when componentToActivate != null ->
-                    activatingAction.setComponentToActivate(componentToActivate);
-            case LoadingAction loadingAction when resourceTransactions != null ->
-                    loadingAction.setResourceTransactions(resourceTransactions);
-            case LandingAction landingAction when selectedPlanet != -1 ->
-                    landingAction.setSelectedPlanet(selectedPlanet);
-            default -> {}
-        }
-
         Button playButton = (Button) event.getSource();
+
+        ComponentChoice[] componentToActivate = discovered.getComponentChoices().toArray(ComponentChoice[]::new);
+        ResourceTransaction[] resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
+
         if (playButton == play_button) {
-            if(phase == PlayerPhase.LOADING){
-                resourceTransactions = discovered.getTransactions().toArray(ResourceTransaction[]::new);
-                if (action instanceof LoadingAction) {
-                    ((LoadingAction)action).setResourceTransactions(resourceTransactions);
+            switch (action){
+                case ActivatingAction activatingAction -> {
+                    if (componentToActivate.length == 0) {
+                        status_label.setText("No components to activate");
+                        return;
+                    }
+                    activatingAction.setComponentToActivate(componentToActivate);
+                    discovered.clearComponentChoices();
                 }
-                discovered.clearTransactions();
-            }else if(phase == PlayerPhase.ACTIVATING){
-                componentToActivate = discovered.getComponentChoices().toArray(ComponentChoice[]::new);
-                if (action instanceof ActivatingAction) {
-                    ((ActivatingAction)action).setComponentToActivate(componentToActivate);
+                case LoadingAction loadingAction -> {
+                    if (resourceTransactions.length == 0) {
+                        status_label.setText("No resources to load");
+                        return;
+                    }
+                    loadingAction.setResourceTransactions(resourceTransactions);
+                    discovered.clearTransactions();
                 }
-                discovered.clearComponentChoices();
+                case LandingAction landingAction -> {
+                    if (selectedPlanet == -1) {
+                        status_label.setText("Select a planet to land on");
+                        return;
+                    }
+                    landingAction.setSelectedPlanet(selectedPlanet);
+                }
+                default -> {}
             }
             if(phase != PlayerPhase.SPACESHIP){
                 action.execute();
-            }else{
-                discovered.chooseSpaceship(selectedSpaceshipIndex, card);
-                selectedSpaceshipIndex = 0;
+            } else {
+            discovered.chooseSpaceship(selectedSpaceshipIndex, card);
+            selectedSpaceshipIndex = 0;
             }
             playCard(discovered.getGame().getDiscoveredCard());
         } else if (playButton == play_IIbutton) {
-            if(phase == PlayerPhase.LOADING){
+            if (phase == PlayerPhase.LOADING) {
                 discovered.unloadResourceToGranted(componentTransactionRow, componentTransactionCol, actualComponentTransactionSlotIndex);
                 resetAfterUnloadTransaction();
                 trashBinIcon.setVisible(false);
@@ -655,11 +684,6 @@ public class CardDiscoveredController extends GuiGamePageController {
             }
             playCard(discovered.getGame().getDiscoveredCard());
         }
-        Platform.runLater(() -> {
-            if(discovered.getPlayer().getPlayerPhase() != PlayerPhase.LANDING){
-                setVisibility(planetsHBox, false);
-            }
-        });
     }
 
     @FXML
