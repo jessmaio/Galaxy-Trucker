@@ -1,0 +1,80 @@
+package it.polimi.ingsw.psp52.view.client.pages.tui;
+
+import it.polimi.ingsw.psp52.controller.client.ClientController;
+import it.polimi.ingsw.psp52.model.User;
+import it.polimi.ingsw.psp52.view.client.tui.commands.Command;
+import it.polimi.ingsw.psp52.view.messages.ServerMessageType;
+import it.polimi.ingsw.psp52.view.messages.dto.UserCredentials;
+import it.polimi.ingsw.psp52.util.console.ConsoleUtils;
+import it.polimi.ingsw.psp52.view.messages.Message;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class AccessPage extends TUIPage {
+    public AccessPage() {
+        super();
+        commands.add(new Command("login", "Logs in to the specified account", this::login));
+        commands.add(new Command("signup", "Creates a new account", this::signup));
+    }
+
+    @Override
+    public void loadWithParams(Map<String, Object> params) {
+        ConsoleUtils.printToAndRestore("""
+                GALAXY TRUCKER
+                
+                Log in or sign up
+                """, 1, 1);
+    }
+
+    @Override
+    protected void help(String[] args) {
+        int commandsSize = commands.size();
+        int startIndex = ConsoleUtils.getHeight() - 1 - commandsSize;
+        int maxCommandLength = commands.stream().mapToInt(c -> c.command().length()).max().orElse(0);
+        int padding = maxCommandLength + 4;
+        for (Command c : commands) {
+            String line = String.format("%-" + padding + "s%s", c.command(), c.description());
+            ConsoleUtils.printToAndRestore(line, startIndex, 1);
+            startIndex++;
+        }
+    }
+
+    private void login(String[] args) {
+        if (args.length != 2) {
+            printCommandResult("SYNTAX: login <username> <password>");
+            return;
+        }
+        String username = args[0];
+        String password = args[1];
+        UserCredentials credentials = new UserCredentials(username, password);
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("users/login", credentials));
+        if (response.getType().equals(ServerMessageType.USER.name())) {
+            User user = (User) response.getBody();
+            ClientController.getInstance().setUser(user);
+            ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
+        }
+        else {
+            printCommandResult(response.getDescription());
+        }
+    }
+
+    private void signup(String[] args) {
+        if (args.length != 2) {
+            printCommandResult("SYNTAX: signup <username> <password>");
+            return;
+        }
+        String username = args[0];
+        String password = args[1];
+        UserCredentials credentials = new UserCredentials(username, password);
+        Message<?> response = ClientController.getInstance().getClientView().sendMessage(new Message<>("users/signup", credentials));
+        if (response.getType().equals(ServerMessageType.USER.name())) {
+            User user = (User) response.getBody();
+            ClientController.getInstance().setUser(user);
+            ClientController.getInstance().getPagesManager().loadPage("play", new HashMap<>());
+        }
+        else {
+            printCommandResult(response.getDescription());
+        }
+    }
+}
