@@ -1,25 +1,23 @@
 <div align="center">
     <img src="readmeFiles/images/logo-icon.png" alt="Galaxy Trucker" width="500" style="margin-top: 10px">
 </div>
-
----
-<div style="text-align: center;">
-    <h2>
-        Software Engineering Project 2025
-    </h2>
-    <h4>
-        POLITECNICO DI MILANO
-    </h4>
+<h2 align="center">
+    Software Engineering Project 2025
+</h2>
+<h4 align="center">
+    POLITECNICO DI MILANO
+</h4>
+<p align="center">
     <em>A digital implementation of Galaxy Trucker made by</em><br>
     <a href="https://github.com/RiccardoPaleari">Riccardo Paleari</a><br>
     <a href="https://github.com/j-maio">Jessica Maio</a><br>
     <a href="https://github.com/matteo-mariano00">Matteo Mariano</a><br>
     <a href="https://github.com/clanciano">Christian Lanciano</a>
-</div>
+</p>
 
 ## 🕹️ Project
 
----
+
 This project is a `Java 23` version of [**Galaxy Trucker**](https://www.craniocreations.it/prodotto/galaxy-trucker) game by [**Cranio Creations**](https://www.craniocreations.it)
 - Working with **Client-Server** architecture 🌐
 - Supports **2 - 4 players** 👥
@@ -41,7 +39,7 @@ A game can also host `TUI` clients and `GUI` clients **together**
 
 ### ⚙️ Tools
 
----
+
 | Library  | Utility                                              |
 |----------|------------------------------------------------------|
 | `Maven`  | Java **build** automation and project **management** |
@@ -50,7 +48,7 @@ A game can also host `TUI` clients and `GUI` clients **together**
 
 ## 🛸 Features
 
----
+
 We've implemented the main **basic** features and **3 additional** features:
 
 | Feature                              | Implemented |
@@ -68,13 +66,13 @@ We've implemented the main **basic** features and **3 additional** features:
 
 ## 🔧 How to Use
 
----
+
 [**Game Rules (EN)**](readmeFiles/documents/galaxy-trucker-rules-en.pdf) - [**Regole del Gioco (IT)**](readmeFiles/documents/galaxy-trucker-rules-it.pdf)
 
 
 ## 📸 Game Screenshots
 
----
+
 Here some **screenshots** from `TUI` and `GUI` during game phases
 - Connection
 <div style="display: flex; justify-content: center; gap: 20px;">
