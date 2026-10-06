@@ -1,0 +1,27 @@
+package model.components;
+
+import model.Direction;
+import controller.spaceshipvisitors.ComponentVisitor;
+
+import java.util.EnumMap;
+
+public class SewerPipes extends Component {
+    public SewerPipes(String icon,
+                      EnumMap<Direction, Connector> connectors) {
+        super("Sewer Pipes", icon, connectors);
+    }
+
+    private SewerPipes(SewerPipes sewerPipes) {
+        super(sewerPipes);
+    }
+
+    @Override
+    public Component copy() {
+        return new SewerPipes(this);
+    }
+
+    @Override
+    public boolean testType(ComponentVisitor visitor) {
+        return visitor.isDefault(this);
+    }
+}

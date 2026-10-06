@@ -93,3 +93,4 @@ users.csv
 
 # Jar builds
 META-INF/
+dependency-reduced-pom.xml

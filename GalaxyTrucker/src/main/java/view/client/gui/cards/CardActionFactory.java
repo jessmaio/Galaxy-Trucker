@@ -1,0 +1,23 @@
+package view.client.gui.cards;
+
+import model.PlayerPhase;
+import model.cards.Card;
+
+public final class CardActionFactory {
+
+    public static CardAction factory (PlayerPhase playerPhase, Card card) {
+        if (card != null) {
+            return switch (playerPhase){
+                case IDLE -> new ContinueAction(card);
+                case CHOOSING -> new ChoosingAction(card);
+                case SPACESHIP -> new SpaceshipAction(card);
+                case LANDING -> new LandingAction(card);
+                case THROWING -> new ThrowingAction(card);
+                case ACTIVATING -> new ActivatingAction(card);
+                case LOADING -> new LoadingAction(card);
+                default -> new DefaultAction();
+            };
+        }
+        return new DefaultAction();
+    }
+}

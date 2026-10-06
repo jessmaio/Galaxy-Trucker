@@ -13,18 +13,41 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.10.2</junit.version>
+        <javafx.version>23.0.2</javafx.version>
+        <!-- Apple Silicon by default; the "mac-intel" profile below switches it -->
+        <mac.javafx.classifier>mac-aarch64</mac.javafx.classifier>
+        <client.classifier>client</client.classifier>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>23.0.2</version>
+            <version>${javafx.version}</version>
         </dependency>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>23.0.2</version>
+            <version>${javafx.version}</version>
+        </dependency>
+        <!-- JavaFX native libraries for every platform, so one jar runs everywhere -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>win</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>linux</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>${mac.javafx.classifier}</classifier>
         </dependency>
         <dependency>
             <groupId>org.controlsfx</groupId>
@@ -65,7 +88,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>it.polimi.ingsw.psp52.GUIApplication</mainClass>
+                            <mainClass>app.GUIApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
@@ -89,10 +112,13 @@
                         </goals>
                         <configuration>
                             <shadedArtifactAttached>true</shadedArtifactAttached>
-                            <shadedClassifierName>client</shadedClassifierName>
+                            <shadedClassifierName>${client.classifier}</shadedClassifierName>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>it.polimi.ingsw.psp52.Client</mainClass>
+                                    <mainClass>app.Client</mainClass>
+                                    <manifestEntries>
+                                        <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                                    </manifestEntries>
                                 </transformer>
                             </transformers>
                             <filters>
@@ -123,7 +149,7 @@
                             <shadedClassifierName>server</shadedClassifierName>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>it.polimi.ingsw.psp52.Server</mainClass>
+                                    <mainClass>app.Server</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -132,4 +158,16 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Build for Intel Macs: mvn clean package -Pmac-intel
+             Output: target/PSP52-1.0-client-mac-intel.jar -->
+        <profile>
+            <id>mac-intel</id>
+            <properties>
+                <mac.javafx.classifier>mac</mac.javafx.classifier>
+                <client.classifier>client-mac-intel</client.classifier>
+            </properties>
+        </profile>
+    </profiles>
 </project>

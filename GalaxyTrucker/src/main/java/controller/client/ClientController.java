@@ -1,0 +1,52 @@
+package controller.client;
+
+import model.User;
+import view.client.network.ClientView;
+import view.client.pages.PagesManager;
+import view.messages.Message;
+
+public class ClientController {
+    private final static ClientController instance = new ClientController();
+
+    private ClientView clientView;
+
+    private User user;
+
+    private PagesManager pagesManager;
+
+    private ClientController() {
+
+    }
+
+    public static ClientController getInstance() {
+        return instance;
+    }
+
+    public PagesManager getPagesManager() {
+        return pagesManager;
+    }
+
+    public ClientView getClientView() {
+        return clientView;
+    }
+
+    public void setClientView(ClientView clientView) {
+        this.clientView = clientView;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public void run(boolean cli) {
+        pagesManager = new PagesManager(cli);
+    }
+
+    public void pushMessage(Message<?> message) {
+        pagesManager.getCurrentPage().forwardMessage(message);
+    }
+}

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane fx:id="contentRoot" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="800.0" prefWidth="1280.0" stylesheets="@../../../../style/style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.client.pages.gui.GuiLobbyPageController">
+   <center>
+      <StackPane prefHeight="849.0" prefWidth="1433.0" BorderPane.alignment="CENTER">
+         <children>
+            <HBox alignment="CENTER" spacing="70.0">
+               <children>
+                  <VBox alignment="TOP_CENTER" maxHeight="450.0" maxWidth="400.0" minWidth="350.0" spacing="60.0">
+                     <children>
+                        <StackPane alignment="TOP_CENTER" maxHeight="131.0" maxWidth="400.0" minWidth="350.0">
+                           <children>
+                              <Text boundsType="LOGICAL_VERTICAL_CENTER" styleClass="borderText" text="Lobby" />
+                              <Label styleClass="title" text="Lobby" />
+                           </children>
+                        </StackPane>
+                        <VBox alignment="TOP_CENTER" prefWidth="220.0" spacing="30.0" styleClass="main-section">
+                           <children>
+                              <StackPane>
+                                 <children>
+                                    <Label contentDisplay="TOP" text="Create new game">
+                                       <font>
+                                          <Font size="20.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </StackPane>
+                              <VBox alignment="BOTTOM_LEFT" spacing="10.0" VBox.vgrow="ALWAYS">
+                                 <children>
+                                    <Label alignment="TOP_LEFT" text="Game name:" />
+                                    <TextField fx:id="newGameField" maxHeight="-Infinity" maxWidth="1.7976931348623157E308" prefHeight="35.0" prefWidth="220.0" promptText="new game" styleClass="text-field">
+                                       <font>
+                                          <Font size="15.0" />
+                                       </font>
+                                    </TextField>
+                                    <Label text="Game level:" />
+                                    <ComboBox fx:id="newGameLevel" maxHeight="-Infinity" maxWidth="1.7976931348623157E308" prefHeight="35.0" prefWidth="220.0" styleClass="combo-box" />
+                                    <Button fx:id="createButton" mnemonicParsing="false" onAction="#createGameAction" prefHeight="35.0" prefWidth="100.0" text="Create">
+                                       <font>
+                                          <Font size="15.0" />
+                                       </font>
+                                    </Button>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_CENTER" maxHeight="450.0" maxWidth="350.0" minWidth="350.0" spacing="10.0" styleClass="main-section">
+                     <children>
+                        <StackPane>
+                           <children>
+                              <Label text="Join a Game">
+                                 <font>
+                                    <Font size="20.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                        </StackPane>
+                        <ListView fx:id="gameListView" styleClass="inner-section" VBox.vgrow="ALWAYS" />
+                        <HBox alignment="CENTER" spacing="20.0" VBox.vgrow="ALWAYS">
+                           <children>
+                              <Button fx:id="joinButton" mnemonicParsing="false" onAction="#joinGameAction" prefHeight="35.0" prefWidth="100.0" text="Join" HBox.hgrow="ALWAYS">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                              <ComboBox fx:id="filterGameList" maxHeight="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="35.0" prefWidth="100.0" styleClass="combo-box" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </children>
+      </StackPane>
+   </center>
+   <bottom>
+      <Label fx:id="status_label" alignment="BOTTOM_CENTER" BorderPane.alignment="CENTER" />
+   </bottom>
+</BorderPane>
